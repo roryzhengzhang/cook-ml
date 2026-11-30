@@ -1,0 +1,27 @@
+{
+  "name": "16e tensor parallel attention with experts",
+  "title": "The same eight tokens with attention split by heads",
+  "subtitle": "GPU g holds expert g, key-value heads 2g-1 and 2g, and all eight tokens; top-1 routing from the balancing example; each token vector is 8 KiB",
+  "steps": [
+    {
+      "caption": "Step 1. All four GPUs start with the same eight token vectors. Each GPU runs attention for its own 8 query heads on all eight tokens, with no communication.",
+      "image": "/images/steps/16e-tensor-parallel-attention-with-experts/step-01.png"
+    },
+    {
+      "caption": "Step 2. Each GPU multiplies its heads' outputs by its rows of the output projection, and one all-reduce adds the four partial sums. The 64 KiB message costs 96 KiB from each GPU.",
+      "image": "/images/steps/16e-tensor-parallel-attention-with-experts/step-02.png"
+    },
+    {
+      "caption": "Step 3. Each GPU runs its own copy of the router and reaches the same choices as before. Tokens 1, 2, 4 and 6 want expert 1, tokens 3 and 7 expert 2, token 5 expert 3 and token 8 expert 4. No token moves.",
+      "image": "/images/steps/16e-tensor-parallel-attention-with-experts/step-03.png"
+    },
+    {
+      "caption": "Step 4. Each GPU runs its expert on the tokens that chose it, scales the outputs by their gate weights and leaves zeros elsewhere. GPU 1 still does 4 tokens of work against 1 on GPUs 3 and 4.",
+      "image": "/images/steps/16e-tensor-parallel-attention-with-experts/step-04.png"
+    },
+    {
+      "caption": "Step 5. A second all-reduce adds the four partial outputs, another 96 KiB from each GPU. Every token has one nonzero term, so every GPU ends with all eight MoE outputs.",
+      "image": "/images/steps/16e-tensor-parallel-attention-with-experts/step-05.png"
+    }
+  ]
+}

@@ -19,6 +19,10 @@ Each layer of the stack runs out of something different, and the chapter takes t
 
 A GPU has two separate speed limits, one for arithmetic and one for moving bytes from memory. A computation runs into whichever it reaches first. The **roofline model** draws both limits on one chart. Williams, Waterman and Patterson introduced it in 2009. The horizontal axis is [arithmetic intensity](/tutorials/llm-fundamentals/inference-and-decoding/#memory-bandwidth-bound-decoding), the FLOPs performed per byte read. The vertical axis is the attainable FLOPs per second. A computation with intensity $I$ can run no faster than $\min(F, \beta I)$, where $F$ is peak compute and $\beta$ is memory bandwidth. The chart therefore has a sloped roof on the left and a flat roof on the right. The two meet at the ridge point $F/\beta$.
 
+![Roofline model](/images/llm-deep-dive/16h-roofline-model.png)
+
+Each side of the ridge has its own remedy. Left of it, the ceiling is bandwidth times intensity, so a chip with twice the arithmetic and the same memory would not run any faster there. The only ways up are more bytes per second or more FLOPs from every byte. Right of the ridge the bytes no longer matter, and only faster arithmetic helps. On the H100 the ridge sits at 295 FLOPs per byte. A computation that does 1 FLOP per byte is capped at 3.35 TFLOP/s, 0.34% of what the chip can compute, however well its kernel is written.
+
 The model's value is that it places a workload before anyone writes a kernel. Decode with empty contexts reads the weights once per step and does $2N$ FLOPs per sequence, where $N$ is the parameter count. With $b$ sequences in the batch and 2 bytes per weight, the intensity is $2Nb / 2N = b$. Prefill of $n$ tokens has intensity close to $n$. The H100 numbers in this chapter are 989 TFLOP/s of dense bf16 arithmetic, 3.35 TB/s of bandwidth and 80 GB of memory, all assumptions about one H100 SXM.
 
 ### Practice: Three decode batch sizes on the roofline
@@ -37,6 +41,25 @@ The steps below place 7B decode at three batch sizes, with contexts short enough
 </details>
 
 The walkthrough idealizes both roofs. Real kernels reach perhaps 70% to 90% of peak bandwidth and less of peak arithmetic, so the practical ridge moves and its position has to be measured. The shape survives, though. Decode at the batch sizes servers actually run sits on the sloped roof, and prefill sits on the flat one. The Fundamentals chapter derives the 4.0 ms floor itself. What the roofline adds is the reason almost every technique in this chapter is about either raising decode's intensity or keeping prefill from stealing decode's time.
+
+<details class="cm-collapse" id="what-sets-arithmetic-intensity">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">What sets arithmetic intensity</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+Intensity counts how many times each byte is used after it arrives from memory. The model fixes how many FLOPs a computation needs, so intensity changes only when the same bytes serve more arithmetic or the same arithmetic needs fewer bytes. Five things move it.
+
+**Reuse across the batch.** A weight read once serves every token in the step. For example, one 2-byte weight of the 7B does 2 FLOPs for one token at batch 1, 128 FLOPs for 64 tokens at batch 64, and about 8,192 FLOPs for a 4,096-token prefill. The intensity goes from 1 to 64 to about 4,096 while the arithmetic per token stays the same. That is how the walkthrough above raised the useful work 256 times inside the same 4.02 ms read.
+
+**Shared or private data.** Batching helps only with bytes that every sequence uses. The weights are shared, but each sequence's key-value cache is its own, so every new sequence brings new cache bytes along with its FLOPs. The [cache reads](#cache-reads) section shows that this caps decode intensity at $2N/(tc)$, which is 6.3 for the 7B at 4,096 tokens.
+
+**Query heads per key-value head.** Inside attention, each cached byte is used once by every query head that reads it. The ratio $h/h_{\text{kv}}$ is 1 for the 7B and 8 for the 70B under [grouped-query attention](/tutorials/llm-fundamentals/attention-and-positional-information/#head-sharing). [Multi-head latent attention](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#multi-head-latent-attention) goes further and reaches about 242 FLOPs per byte with DeepSeek-V3's 128 heads.
+
+**Bytes per number.** The same FLOPs on narrower numbers move fewer bytes. A weight does 2 FLOPs per token in any format, so batch-1 decode has an intensity of 1 with bf16 weights, 2 with FP8 weights and 4 with 4-bit weights. That is why low-bit [quantization formats](/tutorials/llm-deep-dive/inference-systems-at-scale/#quantization-formats) speed up memory-bound decode even though the arithmetic does not change.
+
+**Which bytes reach main memory.** Only traffic to and from HBM counts, and data that stays in on-chip memory between steps costs nothing. A plain attention kernel writes the full score table to HBM and reads it back, which adds bytes and lowers the intensity. [FlashAttention](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#flashattention) keeps the scores on chip. **Kernel fusion** joins consecutive operations into one kernel, so their intermediate results never leave the chip either. Neither changes the FLOPs, and both cut the bytes. The same computation can therefore show different intensities depending on which traffic a count includes. Published decode estimates range from about 1 to several dozen FLOPs per byte for this reason, and all of them sit far below the ridge.
+
+The hardware never enters the intensity. It sets the ridge, the bar that intensity has to clear, which some texts call the GPU's **ops:byte ratio**. On the H100 that bar is 295.
+
+</details>
 
 ## Cache reads
 The walkthrough above ignored the cache, and real contexts make that wrong quickly. Every sequence reads its own keys and values at every step, and unlike the weights, that read is not shared across the batch. For the 7B with 16 sequences at 4,096 tokens each, the cache is $16 \times 2 \text{ GiB} = 34.4$ GB against 13.48 GB of weights. The step reads 47.8 GB in 14.3 ms, and 72% of those bytes are cache. Adding more sequences multiplies the cache term while the weight term stays fixed.
