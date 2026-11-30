@@ -106,8 +106,6 @@ LoRA attaches in parallel instead. Its branch reads the same input as a frozen m
 
 LoRA computes $h = W x + \tfrac{\alpha}{r} B A x$ with $W$ frozen, and Fundamentals worked one rank-one layer by hand. The starting values of $A$ and $B$ and the scale $\alpha / r$ are two choices made before training starts, and they decide how that layer learns.
 
-The [story-model LoRA lab](/tutorials/llm-fundamentals/notebook/#lora) attaches an adapter to the first block’s query projection. Its first factor starts with small random entries and its second starts at zero, so the adapter initially adds zero. After three updates, the lab checks that the second factor has changed and the original projection is still identical.
-
 The usual initialization draws $A$ at random and sets $B$ to zero, so the adapted model starts identical to the base. In the Hugging Face PEFT library, the entries of $A$ have size about $1/\sqrt{d_{\text{in}}}$. The gradient for $A$ is proportional to $B$, so on the first step only $B$ moves, and both factors train from the second step on. Zero for both would freeze them forever, since each factor's gradient contains the other. Random values for both would start from a perturbed model that early training has to undo.
 
 The scale exists so that changing the rank does not change how fast the model moves. The **LoRA scale** is the factor $\alpha / r$ in front of $BA$, where $\alpha$ is a constant fixed once and $r$ is the rank. Without it, a rank 64 adapter would change the model's outputs about eight times faster than a rank 8 adapter at the same learning rate, and every change of rank would need a new learning rate search.

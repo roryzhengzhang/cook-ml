@@ -1,4 +1,4 @@
-# Train a story model from scratch
+# Train an example story model from scratch
 
 This project builds a byte-level tokenizer and an 11-million-parameter Transformer in PyTorch. Pretraining teaches the model to continue short stories. Supervised fine-tuning teaches it to write a story from a request. Both checkpoints answer the same held-out prompts so their results can be compared.
 

@@ -1,22 +1,22 @@
 ---
 title: "LLM Deep Dive"
-description: "The story model from LLM Fundamentals has 11 million parameters, and its whole training state takes 176 MB. At larger scales the same calculations lead to different choices."
+description: "The example story model from LLM Fundamentals has 11 million parameters, and its whole training state takes 176 MB. At larger scales the same calculations lead to different choices."
 sidebar:
   order: 0
   label: "Overview"
 lastUpdated: 2026-11-16
 ---
 
-The [story model](/tutorials/llm-fundamentals/#story-model) from LLM Fundamentals has 11 million parameters, and its whole training state takes 176 MB. At larger scales the same calculations lead to different choices. Llama 2 7B fits on a single 80 GB GPU for inference, while its AdamW training state alone takes 108 GB before activations. Llama 2 70B needs about 1.1 TB of training state, so training spans many GPUs. Serving a model that size to a few hundred concurrent users also takes careful scheduling. LLM Fundamentals explains what each part of a large language model does. LLM Deep Dive shows how those parts behave under real limits, such as contexts of a hundred thousand tokens, thousands of accelerators, a budget that pays for 13 billion active parameters out of 47 billion, a domain the base model has barely seen, and a latency target on every request.
+The [example story model](/tutorials/llm-fundamentals/#story-model) from LLM Fundamentals has 11 million parameters, and its whole training state takes 176 MB. At larger scales the same calculations lead to different choices. Llama 2 7B fits on a single 80 GB GPU for inference, while its AdamW training state alone takes 108 GB before activations. Llama 2 70B needs about 1.1 TB of training state, so training spans many GPUs. Serving a model that size to a few hundred concurrent users also takes careful scheduling. LLM Fundamentals explains what each part of a large language model does. LLM Deep Dive shows how those parts behave under real limits, such as contexts of a hundred thousand tokens, thousands of accelerators, a budget that pays for 13 billion active parameters out of 47 billion, a domain the base model has barely seen, and a latency target on every request.
 
 Each chapter takes one topic and goes a level down, into the mechanism inside, its cost worked out to actual numbers, the ways it fails and the design decision it supports. Each mechanism is also placed among the choices current open models make, such as latent attention in DeepSeek-V3, hybrid linear attention in Qwen3-Next and interleaved local and global layers in Gemma 3.
 
-LLM Fundamentals follows its 11-million-parameter story model, which trains on one GPU in minutes. Three larger models show where memory, communication and latency change the design. The 7B model shows the limits of one GPU, the 70B model shows what changes when weights span several GPUs, and Mixtral 8x7B shows how the total and active parameter counts differ in a mixture of experts. Hardware numbers assume H100 GPUs, eight to a node. Plots are either exact calculations under stated assumptions or explicitly marked teaching schematics, not measured benchmark results.
+LLM Fundamentals follows its 11-million-parameter example story model, which trains on one GPU in minutes. Three larger models show where memory, communication and latency change the design. The 7B model shows the limits of one GPU, the 70B model shows what changes when weights span several GPUs, and Mixtral 8x7B shows how the total and active parameter counts differ in a mixture of experts. Hardware numbers assume H100 GPUs, eight to a node. Plots are either exact calculations under stated assumptions or explicitly marked teaching schematics, not measured benchmark results.
 
 <aside class="cm-model-card" id="scale-reference-models">
 <p class="cm-model-title">Scale reference models</p>
 
-Like the [story model](/tutorials/llm-fundamentals/#story-model), these three decoders use pre-norm blocks with RMSNorm, rotary positions and SwiGLU. Their attention layouts, vocabulary sizes and feed-forward layers differ. Their shapes copy Meta's openly released [Llama 2](https://www.llama.com/llama2/) 7B and 70B and Mistral's [Mixtral 8x7B](https://mistral.ai/news/mixtral-of-experts), whose designs are published, so every number can be checked. Whenever a chapter says "the reference 7B", "the 70B" or "the MoE model", it means one of these.
+Like the [example story model](/tutorials/llm-fundamentals/#story-model), these three decoders use pre-norm blocks with RMSNorm, rotary positions and SwiGLU. Their attention layouts, vocabulary sizes and feed-forward layers differ. Their shapes copy Meta's openly released [Llama 2](https://www.llama.com/llama2/) 7B and 70B and Mistral's [Mixtral 8x7B](https://mistral.ai/news/mixtral-of-experts), whose designs are published, so every number can be checked. Whenever a chapter says "the reference 7B", "the 70B" or "the MoE model", it means one of these.
 
 | Part | 7B | 70B | MoE |
 | --- | --- | --- | --- |

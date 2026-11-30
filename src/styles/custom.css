@@ -841,6 +841,13 @@ details.cm-collapse > summary:focus-visible {
   gap: 0.35rem 0.85rem;
 }
 
+.cm-vocabulary,
+.cm-byte-sequence {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
 /* A pair: two symbols joined, with a count or merge-order badge after it. */
 .cm-pc {
   display: inline-flex;

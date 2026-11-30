@@ -21,8 +21,6 @@ A model can propose a tool call by generating text. An **agent harness** is the 
 
 The store handles four actions. A call to `lookup_order` finds the purchased shirt. `check_policy` reports whether it can be exchanged. `check_stock` looks for the requested size, and `submit_exchange` attempts the change. The environment owns the permission and inventory checks at write time. The policy proposes what to do, even when a persuasive sentence in its context might suggest skipping those checks.
 
-The language-model pilot uses a small wire format. A model emits one named action per line. The harness supplies the order and size from the task fixture. That design keeps the first training run focused on deciding when to look up, retry, submit or finish. Using model-sampled tool arguments would add a second problem for an expanded lab.
-
 A **turn** here means one model generation with the context available at that moment. One turn can end in a tool call, after which the service returns an observation. It can also end with a final structured decision. The harness tracks the remaining turn budget so an invalid tool call, an unresolved error, or a long response cannot keep an episode running indefinitely.
 
 Keeping the loop small helps isolate failures. If the policy emits a stock call with the wrong size field, schema validation can return a structured error with enough detail for a repair. A successful retry after that error is a different skill from recovery after an inventory timeout. They deserve separate counters even when both lead to reward 1.
@@ -65,8 +63,6 @@ Separating the store instance from the model server also makes the learning loop
 
 A retry looks sensible after a timeout and wasteful after a stock count has already arrived. A **trajectory record** connects each decision to the observation the model had when it made that decision. For each turn it stores the model input IDs, the sampled output IDs, a loss mask, and the behavior log probabilities when the sampler supplies them. It also carries the matching tool call and result, the model version, and the reason the episode ended. Store safety checks and the eventual score attach to the episode as a whole.
 
-In the [CPU rollout trace](/tutorials/rl-for-llm-agents/notebook/#multiturn-trace), the same stock tool can return a timeout on one turn and a count on the next. The policy samples whether to retry after the first observation and whether to submit after confirmed stock. Each record keeps the context, the chosen action and its behavior log probability so the update can score each choice under the conditions it saw.
-
 ![Trainable spans](/images/rl-for-llm-agents/17f-trainable-spans.png)
 
 The observation that medium stock equals 1 should help the model choose to submit. It is a conditioning input for the next decision. Its position should have no direct action loss. Using the same loss on everything that appeared in the transcript would ask the agent to predict the stock service's output as though it had chosen that output.
@@ -98,11 +94,9 @@ One source of bad token records is a retry that sends the same model request twi
 
 The stock tool returns a timeout on O-17. A policy that goes straight to an action can call `check_stock` again. A reasoning policy first generates a short thought such as “The lookup timed out. I still need a stock count.” It then generates the command with those extra tokens in its context. This is [test-time compute](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#reasoning-models-and-test-time-compute) applied to a decision inside a tool-using episode. The extra text gives the model space to work through the evidence.
 
-The pilot gives a turn two output spans. The first begins after a `Thought:` label and has up to 32 generated tokens. The next begins after an `Action:` label and has up to 24. The harness only parses the action span, so mentioning a command in a thought cannot change the order. The token trace stores the original sampled IDs and log probabilities for both spans. The supplied labels and tool observations have mask 0, just as they do in the worked example above.
+The harness can keep reasoning and executable actions in separate spans. Only the action span is parsed as a command. The trace keeps the sampled token IDs and log probabilities for both spans, and the loss mask excludes labels and tool observations supplied by the harness.
 
 The verifier checks the order and inventory after the episode. If a successful retry gets a positive group advantage, that advantage applies to the sampled thought and command tokens. A persuasive rationale earns nothing by itself. DeepSeek-R1 training also illustrates how a reward on the outcome can influence the intermediate text that came before it. In an agent, the outcome also depends on what its tools did.
-
-The [CPU notebook](/tutorials/rl-for-llm-agents/notebook/#reasoning-before-a-retry) reduces the thought to two choices. One treats the timeout as unknown stock. The other assumes there is no stock. The choice changes the retry probability, so the notebook can show how a final exchange reward changes both decisions. The GPU pilot replaces those fixed choices with generated text. Its comparison uses the same simulator and verifier, with [matched limits](/tutorials/rl-for-llm-agents/evaluation-and-ablations/#matched-budgets) and a count of the extra tokens used.
 
 ## Terminal rewards and credit assignment
 
@@ -177,7 +171,7 @@ One report row can compare two checkpoints on the exact O-17 fixture with an ide
 
 Once a failure family is repeatable, a small test can distinguish a fix from a policy change. A harness fix should let the same captured action parse correctly. A training change should alter how often the model samples the desired action in the same context. This separation lets production changes be evaluated without losing the original diagnosis.
 
-The project uses fixed, known examples to check the harness and mask, then keeps independent task families for evaluation. Evaluation reads the stored outcome, counts valid and invalid writes, and checks how often an agent recovers when the store has temporary faults. Comparing otherwise similar runs on the same held-out tasks leaves room to investigate why a change improved the score. A trace from a failed exchange can then become a new regression test without turning that exact held-out case into training data.
+Fixed examples can check the harness and mask. Evaluation uses independent task families. Evaluation reads the stored outcome, counts valid and invalid writes, and checks how often an agent recovers when the store has temporary faults. Comparing otherwise similar runs on the same held-out tasks leaves room to investigate why a change improved the score. A trace from a failed exchange can then become a new regression test without turning that exact held-out case into training data.
 
 ---
 

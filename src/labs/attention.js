@@ -3,22 +3,39 @@ const controls = lab.querySelector('form');
 const sliders = [...controls.querySelectorAll('input[type="range"]')];
 const lanes = [...lab.querySelectorAll('[data-lane]')].map((lane) => ({
   lane,
+  token: lane.querySelector('th').textContent,
+  key: lane.querySelector('[data-key]'),
   dot: lane.querySelector('[data-dot]'),
   score: lane.querySelector('[data-score]'),
   weight: lane.querySelector('[data-weight]'),
   track: lane.querySelector('.cm-attention-track'),
 }));
+const mixes = [...lab.querySelectorAll('[data-mix]')].map((row) => ({
+  row,
+  weight: row.querySelector('[data-mix-weight]'),
+  value: row.querySelector('[data-value]'),
+  contribution: row.querySelector('[data-contribution]'),
+}));
+const queryLabels = lab.querySelectorAll('[data-query-token]');
+const queryVector = lab.querySelector('[data-query-vector]');
+const keyHint = lab.querySelector('#attention-key-hint');
+const defaultKeyHint = keyHint.textContent;
 const editor = lab.querySelector('textarea');
 const editorPanel = editor.closest('details');
 const vector = lab.querySelector('[data-vector]');
 const consoleOutput = lab.querySelector('[data-console]');
 const status = lab.querySelector('[role="status"]');
 const stop = lab.querySelector('[data-action="stop"]');
+const readVector = (node) => node.textContent.slice(1, -1).replaceAll('−', '-').split(', ').map(Number);
 const defaults = {
+  query: readVector(queryVector),
+  keys: lanes.map(({ key }) => readVector(key)),
+  values: mixes.map(({ value }) => readVector(value)),
+  contributions: mixes.map(({ contribution }) => readVector(contribution)),
   dot_products: lanes.map(({ dot }) => Number(dot.textContent.replace('−', '-'))),
   scores: lanes.map(({ score }) => Number(score.textContent.replace('−', '-'))),
   weights: lanes.map(({ track }) => Number(track.style.getPropertyValue('--weight'))),
-  output: vector.textContent.slice(1, -1).split(', ').map(Number),
+  output: readVector(vector),
 };
 
 let source = editor.defaultValue;
@@ -54,16 +71,41 @@ function number(value, digits) {
   return value.toFixed(digits).replace('-', '−');
 }
 
-function render({ dot_products, scores, weights, output }) {
-  lanes.forEach(({ lane, dot, score, weight, track }, index) => {
+function formatVector(value, digits) {
+  if (!isVector(value, 2)) return '—';
+  const format = digits === undefined
+    ? (entry) => String(Number(entry.toFixed(2))).replace('-', '−')
+    : (entry) => number(entry, digits);
+  return '(' + value.map(format).join(', ') + ')';
+}
+
+function render({ query, keys, values, contributions, dot_products, scores, weights, output }, queryIndex) {
+  const token = lanes[queryIndex].token;
+  for (const label of queryLabels) label.textContent = token;
+  queryVector.textContent = formatVector(query);
+  keyHint.textContent = defaultKeyHint;
+  if (scores[1] == null) {
+    keyHint.textContent = 'The causal mask hides “lit” from this query.';
+  } else if (query?.[0] === 0) {
+    keyHint.textContent = 'This query starts with 0, so the first key entry adds zero to the dot product.';
+  }
+
+  lanes.forEach(({ lane, key, dot, score, weight, track }, index) => {
     const masked = scores[index] == null;
+    const percentage = number(weights[index] * 100, 1) + '%';
+    key.textContent = formatVector(keys?.[index]);
     dot.textContent = number(dot_products[index], 3);
-    score.textContent = masked ? '−∞ (masked)' : number(scores[index], 3);
-    weight.textContent = number(weights[index] * 100, 1) + '%';
+    score.textContent = masked ? 'Masked' : number(scores[index], 3);
+    weight.textContent = percentage;
     track.style.setProperty('--weight', weights[index]);
     lane.toggleAttribute('data-masked', masked);
+    const mix = mixes[index];
+    mix.weight.textContent = percentage;
+    mix.value.textContent = formatVector(values?.[index]);
+    mix.contribution.textContent = formatVector(contributions?.[index], 4);
+    mix.row.toggleAttribute('data-masked', masked);
   });
-  vector.textContent = '(' + output.map((value) => number(value, 4)).join(', ') + ')';
+  vector.textContent = formatVector(output, 4);
 }
 
 function isVector(value, length, valid = Number.isFinite) {
@@ -95,6 +137,7 @@ function handleMessage({ data }) {
   } else {
     if (data.id !== active?.id) return;
     clearTimeout(timer);
+    const { query_index } = active.inputs;
     active = undefined;
     stop.disabled = true;
     if (!pending) {
@@ -102,7 +145,7 @@ function handleMessage({ data }) {
         showStatus('Python raised an error. The chart shows the last result.');
         showConsole([data.output, data.error].filter(Boolean).join('\n\n'));
       } else if (isAttentionResult(data.value)) {
-        render(data.value);
+        render(data.value, query_index);
         showStatus('Python ready.');
         showConsole(data.output);
       } else {
@@ -177,7 +220,7 @@ lab.querySelector('[data-action="reset"]').addEventListener('click', () => {
   pythonEditor?.reset();
   source = editor.defaultValue;
   showConsole('');
-  render(defaults);
+  render(defaults, Number(controls.elements.query_index.value));
   queueRun();
 });
 lab.addEventListener('toggle', () => {

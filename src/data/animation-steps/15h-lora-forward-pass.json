@@ -44,7 +44,7 @@
       "image": "/images/steps/15h-lora-forward-pass/step-10.png"
     },
     {
-      "caption": "The toy adapter trains 6 numbers instead of 9. On the story model a rank 16 adapter on one 384 × 384 query projection trains 2 × 384 × 16 = 12,288 numbers instead of 147,456.",
+      "caption": "The toy adapter trains 6 numbers instead of 9. On the example story model a rank 16 adapter on one 384 × 384 query projection trains 2 × 384 × 16 = 12,288 numbers instead of 147,456.",
       "image": "/images/steps/15h-lora-forward-pass/step-11.png"
     }
   ]

@@ -59,7 +59,7 @@ An **oracle** supplies the expected resolution from the fixture before model eva
 
 One successful attempt shows that the model can handle O-17 under that run's conditions. The next person sees one attempt too. Running the same task several times from the same snapshot shows whether the action is reliable when the model samples a different response.
 
-The [CPU evaluation](/tutorials/rl-for-llm-agents/notebook/#repeated-evaluation) runs four held-out fixtures in 32 groups of eight attempts each. It reports success over all 1,024 attempts and separately counts groups that pass eight out of eight. A policy can improve on individual attempts and still fail often enough to disappoint a customer who needs the same result every time.
+An agent can do better on individual attempts and still fail often enough to disappoint a customer who needs the same result every time. Repeated-trial reliability counts groups that succeed on every attempt.
 
 The **single-attempt success rate** is the average number of passes per attempt. The **all-attempts success rate** asks whether every attempt in a set of $k$ runs succeeds. The **at-least-one success rate** asks whether any attempt in the set succeeds. In benchmark notation these are pass@1, pass$^k$ and pass@$k$ respectively. The retry measure assumes a workflow can recognize success and safely retry, including knowing whether any previous operation may have committed. Reading inventory again carries a different risk from resubmitting a write.
 

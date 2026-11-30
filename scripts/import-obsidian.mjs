@@ -129,8 +129,9 @@ const figureName = (file) => {
   return slugify(file.slice(0, -ext.length)) + ext;
 };
 const FIGURE_ALTS = {
+  '15 story model architecture.png': 'Example story model architecture',
   '15a add one smoothing.png': 'After “dog”, the raw counts give “sat” 100% probability and the other five tokens 0%. Adding one count per token raises the total count from 1 to 7. “Sat” gets 2/7 and each of “ran”, “the”, “cat”, “dog”, and the period gets 1/7.',
-  '15c pronoun attention weights.png': 'Illustrative attention weights from “it”. With “lit”, the lantern gets 62.4%. With “wore”, the scarf gets 62.4%.',
+  '15c causal self attention.png': 'For “lit”, the query (0, 1) and key (1, 1) give a dot product of 0 × 1 + 1 × 1 = 1. Scaling gives about 0.71. The causal mask and softmax give weights of about 33% for “she”, 67% for “lit” and 0% for “it”. Multiplying each value vector by its weight and adding the results gives about (1.34, 0.33).',
   '15c scaled dot product attention.png': 'Query, key and value vectors for she, lit and it. The query for it scores the three keys. Softmax gives weights 0.0743, 0.6200 and 0.3057, which mix the values into (1.8514, 0.3800).',
 };
 const figureAlt = (file) => {
@@ -396,9 +397,8 @@ function algorithmHtml(src) {
 }
 
 
-// BPE walkthrough tables. Symbols, pairs and words are written as space-separated letters in the
-// notes ("l o we s t"), which is hard to read. On tables with these column titles, cells become
-// token chips: [w][e] 11 for a pair count, [w] + [e] -> [we] for a merge, [lo][we][r] for a word.
+// Tokenization walkthrough tables turn space-separated pieces in the notes into chips.
+// Examples: [w][e] 11 for a pair count, [w] + [e] -> [we] for a merge, [C3][A9] for bytes.
 const chip = (t, cls = '') => `<span class="cm-tok${cls}">${escapeHtml(t)}</span>`;
 const word = (w) => `<span class="cm-word">${w.split(' ').map((t) => chip(t)).join('')}</span>`;
 const pair = (a, b, cls = '') => `<span class="cm-pair${cls}">${chip(a)}${chip(b)}</span>`;
@@ -429,6 +429,18 @@ const TOKEN_CELLS = {
     if (ws.some((w) => !/^[a-z]+( [a-z]+)*$/.test(w))) return null;
     return `<span class="cm-words">${ws.map(word).join('')}</span>`;
   },
+  bytes: (cell) => {
+    if (!/^[0-9A-F]{2}( [0-9A-F]{2})*$/.test(cell)) return null;
+    const chips = cell.split(' ').map((byte) => chip(byte));
+    return `<span class="cm-byte-sequence">${chips.join(' ')}</span>`;
+  },
+  // "l, o, w, **we**": the vocabulary with the new token in bold.
+  vocabulary: (cell) => {
+    const tokens = cell.split(/,\s*/).map((t) => t.match(/^([a-z]+)$|^\*\*([a-z]+)\*\*$/));
+    if (tokens.some((t) => !t)) return null;
+    const chips = tokens.map(([, token, added]) => chip(added ?? token, added ? ' is-new' : ''));
+    return `<span class="cm-vocabulary">${chips.join(' ')}</span>`;
+  },
 };
 
 function columnRole(header) {
@@ -436,6 +448,8 @@ function columnRole(header) {
   if (h.includes('largest pair counts')) return 'pairCounts';
   if (h.includes('pairs found in the merge list') || h.includes('earliest')) return 'pairRefs';
   if (/\bmerge$/.test(h)) return 'merge';
+  if (h === 'vocabulary') return 'vocabulary';
+  if (h === 'utf-8 bytes' || h === 'bytes so far') return 'bytes';
   if (h.includes('afterwards')) return 'words';
   return null;
 }
@@ -493,7 +507,7 @@ const STEP_INTROS = {
   '15i-pass-at-k-walkthrough': 'A coding model is sampled 10 times on one problem, and 3 of the answers pass the unit tests. The example works out the chance that a user who gets k attempts sees at least one passing answer.',
   '15w-feed-forward-pass': 'A token with the two-number vector (1, −1) goes through a feed-forward network that widens it to 4 hidden numbers and brings it back to 2. ReLU and GELU are applied side by side to show where they differ.',
   '15w-layernorm-and-rmsnorm': 'The vector (1, 3, −1, 5) is normalized twice, once by LayerNorm and once by RMSNorm, with a gain of 1 and no offset. LayerNorm subtracts the mean first and RMSNorm skips that step.',
-  '15w-vocabulary-size-comparison': 'The story model\'s 4,096-token vocabulary is compared with a 16,384-token one trained the same way on the same 20,000 TinyStories stories, and both are measured on 1,500 held-out stories. The comparison counts tokens per word, compute per 1,000 words, logit memory and how often each row of the table gets trained.',
+  '15w-vocabulary-size-comparison': 'The example story model\'s 4,096-token vocabulary is compared with a 16,384-token one trained the same way on the same 20,000 TinyStories stories, and both are measured on 1,500 held-out stories. The comparison counts tokens per word, compute per 1,000 words, logit memory and how often each row of the table gets trained.',
   '16a-cache-bytes-per-token': 'The key-value cache that one token leaves behind is priced in bytes under plain multi-head attention on the 7B shape, under grouped-query attention with 8 key-value heads, and under the latent attention of DeepSeek-V3.',
   '16a-online-softmax-rescaling': 'One query attends to four keys with scores 1, 2, 4 and 3 and values 10, 20, 30 and 40, but only two keys fit in fast memory at a time. The exact softmax output is built tile by tile by rescaling a running sum.',
   '16a-sliding-window-receptive-field': 'Twelve tokens pass through layers in which each token reads only itself and the two tokens before it. The example tracks how far back token 12 can see after each layer and how many pairs each layer computes.',
@@ -768,7 +782,7 @@ function unwrapCallouts(text) {
       const title = escapeHtml(card[1].trim());
       if (id === 'story-model') {
         const specs = inner.findIndex((line) => line.startsWith('|'));
-        if (specs < 0) throw new Error('The story model card needs a specifications table');
+        if (specs < 0) throw new Error('The example story model card needs a specifications table');
         let specsEnd = specs;
         while (inner[specsEnd]?.startsWith('|')) specsEnd++;
         out.push(
@@ -982,7 +996,7 @@ function convertBody(body) {
         // Animations: loop silently like a GIF, with controls so readers can pause or scrub.
         return `<video class="cm-figure-video" src="${src}" autoplay loop muted playsinline controls preload="metadata" aria-label="${figureAlt(clean)}"></video>`;
       }
-      if (clean === '15c scaled dot product attention.png') {
+      if (clean === '15c scaled dot product attention.png' || clean === '15c causal self attention.png') {
         return `[![${figureAlt(clean)}](${src})](${src})`;
       }
       return `![${figureAlt(clean)}](${src})`;

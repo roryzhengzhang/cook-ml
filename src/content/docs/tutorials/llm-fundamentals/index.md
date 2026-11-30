@@ -38,7 +38,7 @@ For post-training, we use supervised fine-tuning (SFT) on [TinyStories-Instruct]
 
 </div>
 
-![Story model architecture](/images/llm-fundamentals/15-story-model-architecture.png)
+![Example story model architecture](/images/llm-fundamentals/15-story-model-architecture.png)
 
 The diagram follows the model from an input token to its next-token scores. Each block updates the same 384-dimensional vector. At the end, the output head turns that vector into 4,096 scores, one for each token in the vocabulary.
 
@@ -77,7 +77,7 @@ The `story` profile uses one GPU on Apple Silicon or NVIDIA. TinyStories and Tin
 <dt>Minimum requirement</dt><dd>One NVIDIA GPU with CUDA support and an estimated <strong>4 GB</strong> of GPU memory. Desktop examples include the GeForce RTX 3060 (12 GB) and GeForce RTX 4060 (8 GB).</dd>
 <dt>System</dt><dd>Linux or Windows with a <a href="https://pytorch.org/get-started/locally/">CUDA-enabled PyTorch build</a> and a compatible NVIDIA driver.</dd>
 <dt>Precision</dt><dd>bf16 autocast for matrix products when PyTorch reports support. The model uses float32 otherwise. Weights and optimizer state stay in float32.</dd>
-<dt>Training measurements</dt><dd>The notebook prints peak GPU memory and throughput after pretraining. The runs reported here used Apple MPS.</dd>
+<dt>Training measurements</dt><dd>Peak GPU memory and throughput were measured on Apple MPS.</dd>
 </dl>
 </section>
 </div>

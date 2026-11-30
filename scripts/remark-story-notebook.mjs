@@ -69,7 +69,7 @@ export const storyNotebook = {
   page: notebookPage,
   pageFile: 'story-model-notebook.md',
   series: 'llm-fundamentals',
-  label: 'Story model notebook',
+  label: 'Example story model notebook',
   stages: notebookStages,
   // The notebook keeps one Experiments stage, while the explorer splits its topics.
   extraSourceFiles: [

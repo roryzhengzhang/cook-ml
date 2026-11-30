@@ -75,7 +75,7 @@ A **harness** is the code around the model that manages these turns, the availab
 
 The simulator returns a typed timeout so the model can distinguish it from an available count of 0. That separation also helps evaluation. A trace can say whether execution hit a transient fault, the agent misread a valid result, or the state changed unexpectedly. Text fields returned by tools are data even when the tool call and its status came from a trusted part of the harness.
 
-The harness can preserve the call identifier alongside the observation to connect each response to its action. That matters if the agent sends more than one call in a turn. Sequence numbers also keep a repeated stock response from looking like a fresh update. The notebook's shortest useful harness can make one call per turn, and the same trace vocabulary works when calls run in parallel.
+The harness can preserve the call identifier alongside the observation to connect each response to its action. That matters if the agent sends more than one call in a turn. Sequence numbers also keep a repeated stock response from looking like a fresh update.
 
 A **step budget** limits how many decisions can be made in one attempt. It bounds the cost of repeated retries and supplies a clear stop for a policy that loops. The O-17 path needs five tool calls when the first stock call times out. A four-call budget would deny this recovery even for a policy that chose the right calls, so the budget is part of the task conditions.
 
@@ -121,7 +121,7 @@ The same exchange tool that changes a simulated order could change a customer’
 
 ![Sandbox state](/images/rl-for-llm-agents/17a-sandbox-state.png)
 
-An isolated state instance is enough for the notebook's trusted Python functions. Packaging the simulator as a Docker image also pins the files and dependencies that form the environment. [OpenEnv](https://huggingface.co/docs/openenv/index) gives the trainer a standard interface for resetting and stepping that image. It keeps the store implementation usable by another trainer that speaks the same environment protocol.
+An isolated state instance can separate attempts that run trusted functions in the same process. Packaging the simulator as a Docker image also pins the files and dependencies that form the environment. [OpenEnv](https://huggingface.co/docs/openenv/index) gives the trainer a standard interface for resetting and stepping that image. It keeps the store implementation usable by another trainer that speaks the same environment protocol.
 
 An agent allowed to execute code needs an execution boundary around that code. A managed sandbox such as [Modal Sandboxes](https://modal.com/docs/guide/sandbox-networking) or [E2B](https://docs.e2b.dev/network/internet-access) gives each session its own workspace and exposes controls for outbound connections. An extension can compare the ordinary store tool loop with a sandboxed session and measure startup, reset, and cleanup time before choosing a deployment layout.
 
@@ -134,8 +134,6 @@ Parallel rollout workers also have a lifecycle. Each session starts with a clean
 ## Environment interface
 
 The training code uses two operations to interact with the store. A single reset produces the starting observation and a fresh store. A step consumes a validated action and returns the next observation and stop information. A verifier can then examine the finished attempt. Each operation has an output that can be checked before training starts.
-
-In the [O-17 replay](/tutorials/rl-for-llm-agents/notebook/#store-episode), creating a new store from the fixture restores size S, one medium and zero stock calls. The first call to `check_stock` returns a timeout. The second returns the count because the call counter has advanced, while the shirt and inventory stay as they were.
 
 The environment is ready for the next chapter when the same input yields a consistent replay and concurrent attempts stay independent. These checks establish what the training code can rely on from the store.
 

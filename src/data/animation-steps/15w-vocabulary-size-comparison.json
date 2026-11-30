@@ -1,7 +1,7 @@
 {
   "name": "15w vocabulary size comparison",
   "title": "Comparing a 4,096 and a 16,384 token vocabulary",
-  "subtitle": "Story model; 1,500 held-out TinyStories stories, 228,247 words",
+  "subtitle": "Example story model; 1,500 held-out TinyStories stories, 228,247 words",
   "steps": [
     {
       "caption": "The same stories take 2.219 tokens per word at 4,096 and 2.173 at 16,384.",

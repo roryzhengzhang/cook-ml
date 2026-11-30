@@ -1,10 +1,10 @@
 ---
-title: "Train a story model from scratch"
+title: "Train an example story model from scratch"
 description: "An 11-million-parameter storytelling model trained from scratch on TinyStories and fine-tuned on TinyStories-Instruct."
 slug: tutorials/llm-fundamentals/notebook
 ---
 
-The [story model from LLM Fundamentals](/tutorials/llm-fundamentals/#story-model) learns to continue children's stories during pretraining. Fine-tuning on [TinyStories-Instruct](https://huggingface.co/datasets/roneneldan/TinyStoriesInstruct) teaches a copy to write stories that follow requests. The notebook compares both versions on held-out requests and links its code to the chapters that explain it.
+The [example story model from LLM Fundamentals](/tutorials/llm-fundamentals/#story-model) learns to continue children's stories during pretraining. Fine-tuning on [TinyStories-Instruct](https://huggingface.co/datasets/roneneldan/TinyStoriesInstruct) teaches a copy to write stories that follow requests. The notebook compares both versions on held-out requests and links its code to the chapters that explain it.
 
 <div class="cm-notebook-actions cm-notebook-page-actions">
   <a class="cm-notebook-download" href="/notebooks/llm-fundamentals.ipynb" download>Download .ipynb</a>

@@ -9,7 +9,7 @@ lastUpdated: 2026-11-18
 
 A language model can describe how a return works and still leave O-17 untouched. To complete the exchange it has to produce calls the store can execute, use the results, and stop after giving the customer an accurate status. The scripted agent gives us a completed trace. A pretrained model gives us a way to see which parts of that behavior it already produces.
 
-The **baseline** in the CPU project is the supervised fine-tuning (SFT) warm start. This is the policy saved after four supervised updates that teach it to submit an exchange when stock is confirmed. That policy passes 605 of 1,024 attempts in the [held-out evaluation](/tutorials/rl-for-llm-agents/notebook/#repeated-evaluation). Both rejection fine-tuning and GRPO start from that same checkpoint. Rejection fine-tuning learns from its own verified successes. GRPO weights each attempt by how its reward compares with other attempts on the same task. The shared starting point makes those two updates comparable.
+The **baseline** in the CPU project is the supervised fine-tuning (SFT) warm start. It learns to submit an exchange when stock is confirmed and passes 605 of 1,024 held-out attempts. Both rejection fine-tuning and GRPO start from that same checkpoint. Rejection fine-tuning learns from its own verified successes. GRPO weights each attempt by how its reward compares with other attempts on the same task. The shared starting point makes those two updates comparable.
 
 The optional language-model pilot starts with a **prompt-only baseline**. The proposed Qwen2.5-1.5B base checkpoint gets the store instructions, tool schemas and a request like O-17 with its weights unchanged. That test checks whether the starting model can already emit valid calls and complete the exchange after a timeout.
 
@@ -104,8 +104,6 @@ The toy sequence assigns conditional probabilities to five target positions. Two
 A token after a tool result should still depend on the preceding result when predicting the next action. The difference is in which positions have a target contribution and which positions supply context. When training uses next-token prediction, the target mask is shifted consistently with the targets. Inspecting the first assistant token after a tool result is a direct check for an off-by-one error.
 
 An explicit mask count is valuable when migrating between tokenizers. The underlying tool call may be the same while its punctuation or arguments split differently. Test the actual encoded sequence and confirm the first generated token after each observation receives the intended loss.
-
-In the full project, [slime's SFT example](https://github.com/THUDM/slime/blob/main/scripts/run-qwen3-4B-base-sft.sh) runs the training step on stored conversations. The reference store experiment would use train-only mode for the supervised stages. A one-batch check can compare the framework's active token count with the notebook's hand-marked trace before committing a full run.
 
 The thinking variant adds short rationales to the same expert traces. After the stock tool times out, the demonstration says that the store returned no stock count, then calls `check_stock` again. The supervised loss learns the rationale and the command. The labels and the tool result stay in context with mask 0. This gives the model examples of how to use evidence before it starts collecting its own [reasoning rollouts](/tutorials/rl-for-llm-agents/multi-turn-rollouts/#reasoning-before-tool-calls).
 

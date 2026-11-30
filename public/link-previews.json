@@ -2080,6 +2080,16 @@
   "description": "Text Generation model with 81B parameters. Download, explore files and run it on Hugging Face.",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3-Next-80B-A3B-Instruct.png"
  },
+ "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/config.json": {
+  "site": "huggingface.co",
+  "title": "config.json · Qwen/Qwen3.5-0.8B at main",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3.5-0.8B.png"
+ },
+ "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json": {
+  "site": "huggingface.co",
+  "title": "config.json · Qwen/Qwen3.5-9B at main",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3.5-9B.png"
+ },
  "https://huggingface.co/blog/rl-environments": {
   "site": "huggingface.co",
   "title": "Welcome RL Environments to the hub",
@@ -2108,6 +2118,11 @@
   "title": "config.json · deepseek-ai/DeepSeek-V3 at main",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/deepseek-ai/DeepSeek-V3.png"
  },
+ "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json": {
+  "site": "huggingface.co",
+  "title": "config.json · deepseek-ai/DeepSeek-V4.1-Flash at main",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/deepseek-ai/DeepSeek-V4.1-Flash.png"
+ },
  "https://huggingface.co/docs/openenv/index": {
   "site": "huggingface.co",
   "title": "OpenEnv: Agentic Execution Environments · Hugging Face",
@@ -2122,6 +2137,11 @@
   "site": "huggingface.co",
   "title": "GRPO Trainer · Hugging Face",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/docs/trl/grpo_trainer.png"
+ },
+ "https://huggingface.co/google/gemma-4-31B-it/blob/main/config.json": {
+  "site": "huggingface.co",
+  "title": "config.json · google/gemma-4-31B-it at main",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/google/gemma-4-31B-it.png"
  },
  "https://huggingface.co/moonshotai/Kimi-K2-Instruct": {
   "site": "huggingface.co",

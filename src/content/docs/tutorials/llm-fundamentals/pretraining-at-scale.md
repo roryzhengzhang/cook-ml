@@ -7,21 +7,17 @@ sidebar:
 lastUpdated: 2026-11-23
 ---
 
-The [story model](/tutorials/llm-fundamentals/#story-model) went from guessing to writing short stories in about 21 minutes on one Apple M4 Max. It predicted 45.4 million story tokens. On stories held out from training, its loss fell from 8.08 nats per token, close to a uniform guess over 4,096 token IDs, to 1.049.
+The [example story model](/tutorials/llm-fundamentals/#story-model) went from guessing to writing short stories in about 21 minutes on one Apple M4 Max. It predicted 45.4 million story tokens. On stories held out from training, its loss fell from 8.08 nats per token, close to a uniform guess over 4,096 token IDs, to 1.049.
 
-In **pretraining**, the model predicts the next token and updates its weights after each batch. The corpus determines what it sees. The optimizer turns each batch's errors into weight updates. The figure traces that loop from TinyStories to the notebook's 8,000 updates.
+In **pretraining**, the model predicts the next token and updates its weights after each batch. The corpus determines what it sees. The optimizer turns each batch's errors into weight updates. The figure traces that loop from TinyStories to the story model’s weight updates.
 
 ![Pretraining pipeline](/images/llm-fundamentals/15e-pretraining-pipeline.png)
-
-The notebook sets aside validation stories before training the tokenizer. It also checks that the held-out instruction requests come from stories excluded from pretraining. Otherwise a lower validation loss or a better story could reflect a passage the model already saw.
 
 Filtering and mixing determine what goes into the training batches. Packing determines how many useful tokens fit. From there, AdamW, the learning rate and the number format govern the updates. The compute budget brings those decisions together and shows why running the same loop for a 7B model takes many GPUs.
 
 ## The pretraining corpus
 
-A pretraining corpus can be narrow when the model needs to learn one kind of writing. The [story model](/tutorials/llm-fundamentals/#story-model) trains on [TinyStories](https://arxiv.org/abs/2305.07759). The dataset contains about 2.1 million short stories that GPT-3.5 and GPT-4 wrote using vocabulary familiar to a 3- to 4-year-old. Eldan and Li designed it so that even a small model could learn to write fluent stories.
-
-The notebook streams a pinned revision of TinyStories. Pinning the revision gives every run the same snapshot of the dataset.
+A pretraining corpus can be narrow when the model needs to learn one kind of writing. The [example story model](/tutorials/llm-fundamentals/#story-model) trains on [TinyStories](https://arxiv.org/abs/2305.07759). The dataset contains about 2.1 million short stories that GPT-3.5 and GPT-4 wrote using vocabulary familiar to a 3- to 4-year-old. Eldan and Li designed it so that even a small model could learn to write fluent stories.
 
 General-purpose models draw from many sources. Much of their text comes from web crawls. A crawler follows links and downloads pages, and Common Crawl makes those pages available in an open archive. Teams also select sources that teach particular skills, including public code, books, scientific papers and Wikipedia. [Llama 2](https://arxiv.org/abs/2307.09288) trained its 7B model on 2 trillion tokens of public text.
 
@@ -37,7 +33,7 @@ The story run predicts 45.4 million tokens. A vocabulary of 4,096 fits in 12 bit
 
 Repeated documents take up training tokens and make verbatim **memorization** more likely. **Deduplication** removes copies before training. [Lee et al.](https://arxiv.org/abs/2107.06499) found about ten times less memorized text in model outputs after deduplication, with comparable or better accuracy in fewer steps.
 
-A hash function maps a document to a fixed-size number. Copies get the same number, so the pipeline can keep one document per hash. Before hashing with SHA-256, the [story model](/tutorials/llm-fundamentals/#story-model)'s pipeline normalizes Unicode, collapses whitespace and lowercases a copy of the text. That lets it also catch stories that differ only in spacing or capitalization.
+A hash function maps a document to a fixed-size number. Copies get the same number, so the pipeline can keep one document per hash. Before hashing with SHA-256, the [example story model](/tutorials/llm-fundamentals/#story-model)'s pipeline normalizes Unicode, collapses whitespace and lowercases a copy of the text. That lets it also catch stories that differ only in spacing or capitalization.
 
 A **near duplicate** differs in small details, such as a timestamp. One changed character can change the whole hash, so near duplicates need a way to compare pieces of the text.
 
@@ -91,17 +87,17 @@ Pipelines also filter for privacy, safety and evaluation integrity.
 - A toxicity filter scores text against a policy threshold and removes material that crosses it.
 - **Decontamination** removes benchmark material from the training corpus. Matching runs of 8 to 13 words can flag likely copies. The [contamination section](/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#benchmark-contamination) covers how to measure score inflation and how to look for exposure when the corpus is unavailable.
 
-The story model hashes its 1,500 validation stories first and rejects any training story with a matching hash. It also uses story hashes to assign examples to later splits. Copies get the same assignment even when they appear more than once.
+The example story model hashes its 1,500 validation stories first and rejects any training story with a matching hash. It also uses story hashes to assign examples to later splits. Copies get the same assignment even when they appear more than once.
 
 ## Data mixtures
 
-A **data mixture** specifies which sources supply training tokens. Each source gets a share of the budget called its mixture weight. The [story model](/tutorials/llm-fundamentals/#story-model) puts its whole budget into TinyStories.
+A **data mixture** specifies which sources supply training tokens. Each source gets a share of the budget called its mixture weight. The [example story model](/tutorials/llm-fundamentals/#story-model) puts its whole budget into TinyStories.
 
 [LLaMA 1](https://arxiv.org/abs/2302.13971) gives an example with many sources. Common Crawl supplies 67 percent and a second filtered crawl supplies 15 percent. Code, Wikipedia and books contribute 4.5 percent each. arXiv supplies 2.5 percent and StackExchange supplies 2 percent.
 
 An **epoch** is one pass through a source. When the run draws more tokens from a source than it holds, the source repeats. Giving a source a larger weight than its share of the available tokens is **upsampling**. LLaMA 1 read Wikipedia for 2.45 epochs and books for 2.23.
 
-In [Muennighoff et al.](https://arxiv.org/abs/2305.16264), up to about four passes were nearly as useful as fresh tokens. Returns fell with further passes and were small beyond about sixteen. The story model uses 128,000 of its 141,062 shuffled rows, covering 45.4 million of its 50 million target tokens, or about 91 percent of one pass.
+In [Muennighoff et al.](https://arxiv.org/abs/2305.16264), up to about four passes were nearly as useful as fresh tokens. Returns fell with further passes and were small beyond about sixteen. The example story model uses 128,000 of its 141,062 shuffled rows, covering 45.4 million of its 50 million target tokens, or about 91 percent of one pass.
 
 The table shows one possible mix for a 2 trillion token run with 3.28 trillion clean tokens available.
 
@@ -130,7 +126,7 @@ At 2 trillion training tokens, that share means drawing 75.4 billion tokens from
 
 A **proxy model** is a small model trained to test a choice for a larger one. A team can compare candidate mixtures at the same model size and token budget, using the same held-out text and task evaluations.
 
-**Validation loss** measures how well the model predicts held-out text. The story model's loss fell from 8.08 to 1.049 nats per token on its 1,500 validation stories. When a run has several sources, measuring loss on each source can reveal problems the average hides. A source may be repeating too often if its training loss keeps falling and its validation loss starts rising.
+**Validation loss** measures how well the model predicts held-out text. The example story model's loss fell from 8.08 to 1.049 nats per token on its 1,500 validation stories. When a run has several sources, measuring loss on each source can reveal problems the average hides. A source may be repeating too often if its training loss keeps falling and its validation loss starts rising.
 
 [DoReMi](https://arxiv.org/abs/2305.10429) first trains a reference model on an initial mixture. During a second run, it gives more weight to sources where the proxy's loss is high relative to the reference. A large gap suggests there is room to learn. The method averages the weights it learned and uses them to sample data for the larger model.
 
@@ -147,7 +143,7 @@ The team fits a curve for code loss and another for general-text loss, then proj
 
 ## Sequence packing
 
-Training batches use windows of the same length so the hardware can process a rectangular block of tokens. The [story model](/tutorials/llm-fundamentals/#story-model) uses windows of $n=512$ tokens and calls each window a row.
+Training batches use windows of the same length so the hardware can process a rectangular block of tokens. The [example story model](/tutorials/llm-fundamentals/#story-model) uses windows of $n=512$ tokens and calls each window a row.
 
 Documents rarely fill a row exactly. Padding fills the leftover slots with a dummy token that the loss ignores. **Sequence packing** uses that space for other documents. A simple version joins documents with an end-of-document token and cuts the stream every $n$ tokens.
 
@@ -160,21 +156,19 @@ The step-by-step figure uses four documents of 4, 2, 3 and 3 tokens. Including t
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 2</span>Padding gives each document its own window and fills the rest with a pad token that the loss ignores. Four windows hold 32 slots, 16 of them padding, so half of the compute spent on this batch is wasted.</p><img src="/images/steps/15e-sequence-packing/step-02.png" alt="Step 2 of 5: Padding gives each document its own window and fills the rest with a pad token that the loss ignores. Four windows hold 32 slots, 16 of them padding, so half of the compute spent on this batch is wasted." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 3</span>Packing concatenates the documents into one stream and cuts it every 8 tokens. The same 16 tokens fit in two full windows, and the end-of-document token marks where one document stops and the next begins.</p><img src="/images/steps/15e-sequence-packing/step-03.png" alt="Step 3 of 5: Packing concatenates the documents into one stream and cuts it every 8 tokens. The same 16 tokens fit in two full windows, and the end-of-document token marks where one document stops and the next begins." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 4</span>Window 1 holds documents A and B. A causal mask alone lets each token read every earlier token, 8 × 9 / 2 = 36 pairs, and 15 of them let B1, B2 and its end token read document A, an unrelated text.</p><img src="/images/steps/15e-sequence-packing/step-04.png" alt="Step 4 of 5: Window 1 holds documents A and B. A causal mask alone lets each token read every earlier token, 8 × 9 / 2 = 36 pairs, and 15 of them let B1, B2 and its end token read document A, an unrelated text." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 5</span>A document mask removes those 15 pairs, leaving 15 inside A plus 6 inside B. Without it the model learns from false context. The story model uses the same mask on its rows of 512 tokens, where packed stories never read each other.</p><img src="/images/steps/15e-sequence-packing/step-05.png" alt="Step 5 of 5: A document mask removes those 15 pairs, leaving 15 inside A plus 6 inside B. Without it the model learns from false context. The story model uses the same mask on its rows of 512 tokens, where packed stories never read each other." loading="lazy" decoding="async"></li>
+<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 5</span>A document mask removes those 15 pairs, leaving 15 inside A plus 6 inside B. Without it the model learns from false context. The example story model uses the same mask on its rows of 512 tokens, where packed stories never read each other.</p><img src="/images/steps/15e-sequence-packing/step-05.png" alt="Step 5 of 5: A document mask removes those 15 pairs, leaving 15 inside A plus 6 inside B. Without it the model learns from false context. The example story model uses the same mask on its rows of 512 tokens, where packed stories never read each other." loading="lazy" decoding="async"></li>
 </ol>
 </details>
-
-The notebook wraps each story in beginning- and end-of-sequence tokens. It starts a new row when the next story does not fit and splits stories longer than the context into chunks. A validation story averages about 339 target tokens, so two often exceed the 512-slot limit.
 
 The training pool contains 50 million targets across 141,062 rows. That's about 72 million slots, of which 69 percent hold targets.
 
 Without a boundary, [attention](/tutorials/llm-fundamentals/attention-and-positional-information/) lets a token in the second document read the first. In the 8-token example, the causal mask allows $8\times9/2=36$ pairs. Fifteen of those pairs cross from document B into A.
 
-A **document mask** blocks those cross-document pairs. That leaves 15 pairs within A and 6 within B. The notebook assigns each token a document ID and only allows attention to positions with the same ID. [Llama 3](https://arxiv.org/abs/2407.21783) found little difference in ordinary pretraining and a benefit when training on long sequences.
+A **document mask** blocks those cross-document pairs. That leaves 15 pairs within A and 6 within B. One implementation gives each token a document ID and lets it attend only to positions with the same ID. [Llama 3](https://arxiv.org/abs/2407.21783) found little difference in ordinary pretraining and a benefit when training on long sequences.
 
-Each story-model update uses 16 rows. The notebook processes 4 rows at a time as a **microbatch** and adds the gradients from four microbatches before updating the weights. This is **gradient accumulation**. It lets the optimizer use all 16 rows for one update while keeping intermediate results for only 4 rows in memory at a time.
+With **gradient accumulation**, the model splits a batch into smaller **microbatches** and adds their gradients before updating the weights. For example, a 16-row batch can run as four microbatches of 4 rows. The update uses all 16 rows while the training loop keeps activations for only 4 rows at a time.
 
-Over 8,000 updates, the run sees $8{,}000\times16\times512=65.536$ million slots. Of these, 45,382,446 hold targets, about 5,700 per update. A 7B run with 1,024 windows of 4,096 tokens per step would take about 476,837 steps to reach 2 trillion tokens if every slot held a target.
+With 16 rows per step, 8,000 updates cover $8{,}000\times16\times512=65.536$ million slots. Of these, 45,382,446 hold targets, about 5,700 per update. A 7B run with 1,024 windows of 4,096 tokens per step would take about 476,837 steps to reach 2 trillion tokens if every slot held a target.
 
 ## AdamW
 
@@ -198,7 +192,7 @@ The corrected moments are $\hat m_t$ and $\hat v_t$. The small constant $\epsilo
 
 In the original Adam implementation, the decay went into the gradient and was scaled along with it. **AdamW** applies decay separately as shown above. Each weight selected for decay shrinks by the same fraction per step. [Loshchilov and Hutter](https://arxiv.org/abs/1711.05101)
 
-The [story model](/tutorials/llm-fundamentals/#story-model) uses $\beta_1=0.9$, $\beta_2=0.95$, $\epsilon=10^{-8}$ and $\lambda=0.1$. It decays the weight matrices and the shared embedding table and leaves the RMSNorm gains alone.
+The [example story model](/tutorials/llm-fundamentals/#story-model) uses $\beta_1=0.9$, $\beta_2=0.95$, $\epsilon=10^{-8}$ and $\lambda=0.1$. It decays the weight matrices and the shared embedding table and leaves the RMSNorm gains alone.
 
 ### Practice: Two AdamW steps on one parameter
 
@@ -229,7 +223,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 ## Optimizer memory
 
-Training keeps more than the weights in memory. The [story model](/tutorials/llm-fundamentals/#story-model) trains in fp32, which takes 4 bytes per number. Each parameter needs its weight, its gradient and Adam's two averages $m$ and $v$. Those averages make up the **optimizer state**.
+Training keeps more than the weights in memory. The [example story model](/tutorials/llm-fundamentals/#story-model) trains in fp32, which takes 4 bytes per number. Each parameter needs its weight, its gradient and Adam's two averages $m$ and $v$. Those averages make up the **optimizer state**.
 
 At 16 bytes per parameter, the live training state for 11,015,040 parameters takes about 176 MB. The weights alone take 44.1 MB. A saved checkpoint omits gradients because the next update recomputes them, so the stored weights and optimizer state take 132 MB. The weights alone can be stored in the 2-byte **bf16** format for serving at 22.0 MB.
 
@@ -239,7 +233,7 @@ In **mixed precision** training, large runs can use bf16 for heavy arithmetic an
 
 The 176 MB leaves out **activations**, the intermediate values saved from the forward pass for backpropagation. The logits alone take $512\times4{,}096\times4$ bytes per row in fp32, about 8.4 MB. With 4 rows in flight, that is 33.6 MB before any other activations.
 
-At the end of the notebook run, the MPS driver held 2.14 GiB. That includes activations, temporary buffers and memory set aside for reuse. The gradient accumulation in the [sequence packing](#sequence-packing) section helps by keeping just 4 rows in flight at a time.
+At the end of the measured story-model run, the MPS driver held 2.14 GiB. That includes activations, temporary buffers and memory set aside for reuse. The gradient accumulation in the [sequence packing](#sequence-packing) section helps by keeping just 4 rows in flight at a time.
 
 At 7B scale, the estimate from [Korthikanti et al.](https://arxiv.org/abs/2205.05198) is about 18 GB of activations for one 4,096-token window. [ZeRO](/tutorials/llm-deep-dive/distributed-training-and-parallelism/#zero) can split the 108 GB of training state across 8 GPUs, leaving about 13.5 GB each.
 
@@ -247,23 +241,23 @@ At 7B scale, the estimate from [Korthikanti et al.](https://arxiv.org/abs/2205.0
 
 Backpropagation needs intermediate values from each block to compute its gradients. **Activation checkpointing**, also called gradient checkpointing, keeps a few boundary tensors, such as the input to each decoder block. It reruns the block during the backward pass to recreate the values it needs, then frees them once the gradients are computed. The rerun uses the same weights and, if dropout is enabled, the same random masks.
 
-With the story model's shape, saving just the six block inputs for one 512-token row in float32 takes $6\times512\times384\times4\approx4.7$ MB. That is the saved boundary storage in a hypothetical checkpointed run. The active block's working buffers and the separately computed output logits still cost memory. Gradient accumulation changes how many rows are in flight. Checkpointing changes how much is kept for each row.
+With the example story model's shape, saving just the six block inputs for one 512-token row in float32 takes $6\times512\times384\times4\approx4.7$ MB. That is the saved boundary storage in a hypothetical checkpointed run. The active block's working buffers and the separately computed output logits still cost memory. Gradient accumulation changes how many rows are in flight. Checkpointing changes how much is kept for each row.
 
 Replaying almost the entire forward pass adds about $2N$ operations per token to the usual $6N$ estimate, where $N$ is the parameter count. That is roughly one third more arithmetic under [the weight-matrix estimate](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token). [Selective recomputation](/tutorials/llm-deep-dive/numerics-and-training-stability/#activation-recomputation) replays only the parts that drop the most bytes for the least work. [Chen et al.](https://arxiv.org/abs/1604.06174)
 
 ## Learning rate schedules
 
-A **learning rate schedule** sets the step size $\eta$ as training progresses. Small early steps give the optimizer’s averages time to become reliable. Smaller steps near the end let the weights settle. **Warmup** raises $\eta$ linearly from near zero to its peak over the first $W$ steps. **Cosine decay** then lowers it along half a cosine wave to a floor by the last step $T$, following [Loshchilov and Hutter](https://arxiv.org/abs/1608.03983). The [story model](/tutorials/llm-fundamentals/#story-model) uses exactly this shape.
+A **learning rate schedule** sets the step size $\eta$ as training progresses. Small early steps give the optimizer’s averages time to become reliable. Smaller steps near the end let the weights settle. **Warmup** raises $\eta$ linearly from near zero to its peak over the first $W$ steps. **Cosine decay** then lowers it along half a cosine wave to a floor by the last step $T$, following [Loshchilov and Hutter](https://arxiv.org/abs/1608.03983). The [example story model](/tutorials/llm-fundamentals/#story-model) uses exactly this shape.
 
 $$
 \eta(t) = \eta_{\max}\frac{t}{W} \;\text{ for } t<W, \qquad \eta(t) = \eta_{\min} + \tfrac12(\eta_{\max}-\eta_{\min})\left(1+\cos\frac{\pi(t-W)}{T-W}\right) \;\text{ for } t\ge W
 $$
 
-The current step is $t$. The story model warms up for $W=640$ of its $T=8{,}000$ steps. The rate rises to $\eta_{\max}=6\times10^{-4}$ and decays to a floor of $\eta_{\min}=6\times10^{-5}$.
+The current step is $t$. The example story model warms up for $W=640$ of its $T=8{,}000$ steps. The rate rises to $\eta_{\max}=6\times10^{-4}$ and decays to a floor of $\eta_{\min}=6\times10^{-5}$.
 
 The warmup reaches half the peak at step 320 and the full peak at step 640. At step 4,320, halfway through decay, the cosine term is zero and the rate is $3.3\times10^{-4}$. It reaches the floor at step 8,000.
 
-The first Adam step in the [AdamW](#adamw) section shows why warmup helps. One noisy batch can set the direction of an update close to the full learning rate. The story model's weights start with a [standard deviation of 0.02](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#weight-initialization), so an update of $6\times10^{-4}$ is about 3 percent of that starting scale.
+The first Adam step in the [AdamW](#adamw) section shows why warmup helps. One noisy batch can set the direction of an update close to the full learning rate. The example story model's weights start with a [standard deviation of 0.02](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#weight-initialization), so an update of $6\times10^{-4}$ is about 3 percent of that starting scale.
 
 Warmup brings the first step down to $6\times10^{-4}/640\approx9.4\times10^{-7}$. When the rate reaches its peak, the optimizer has already accumulated hundreds of gradients. Its second moment has an effective window of about $1/(1-\beta_2)=20$ steps at $\beta_2=0.95$.
 
@@ -275,7 +269,7 @@ A team can branch off the stable phase at different token counts and finish each
 
 ### Batch size and learning rate
 
-The **effective batch size** counts the training targets behind one optimizer step. The story model averages about 5,700 valid target tokens from 16 rows in four microbatches. The notebook divides the summed token losses by the total number of valid targets in the update, so a microbatch with more padding contributes fewer terms. In a distributed run, the effective batch also includes the rows processed in parallel by the other workers.
+The **effective batch size** counts the training targets behind one optimizer step. The example story model averages about 5,700 valid target tokens from 16 rows in four microbatches. The loss for the update is the sum of token losses divided by the total number of valid targets, so a microbatch with more padding contributes fewer terms. In a distributed run, the effective batch also includes the rows processed in parallel by the other workers.
 
 A larger batch averages out more variation in the gradient. Suppose 16 rows give an average gradient of $0.2$ in one direction and the next 16 give $0.4$. Two small gradient descent steps at rate $\eta$ move about $0.6\eta$ in total if the gradients change little as the weights move. Merging the batches gives an average of $0.3$ and only one update. Doubling the rate gives $2\eta\times0.3=0.6\eta$. That is the intuition behind the **linear scaling rule** for stochastic gradient descent. With AdamW, the running moments, warmup and clipping also affect the step. A proportional increase is a starting hypothesis to test against validation loss at the same token budget. [Goyal et al.](https://arxiv.org/abs/1706.02677)
 
@@ -285,7 +279,7 @@ The **critical batch size** is the rough point where doubling the batch stops co
 
 **Dropout** randomly zeros some activations during training. With a dropout probability of 0.1, about one in ten activations is zeroed on each pass and the rest are multiplied by $1/0.9$ to preserve their expected value. The mask changes between passes, which makes it harder for the model to rely on any one combination of features. Evaluation uses all activations at their usual scale.
 
-Many large pretraining runs use dropout of 0. A vast corpus seen once or a few times already exposes the model to varied examples, so the extra noise often provides little benefit. A much smaller supervised fine-tuning set may repeat across several passes, giving the model more opportunity to memorize it. PaLM used zero dropout in pretraining and 0.1 in most fine-tuning runs. The story model uses zero in both phases. Whether dropout helps depends on how often examples repeat and how the held-out score changes. [PaLM training setup](https://arxiv.org/html/2204.02311#S5)
+Many large pretraining runs use dropout of 0. A vast corpus seen once or a few times already exposes the model to varied examples, so the extra noise often provides little benefit. A much smaller supervised fine-tuning set may repeat across several passes, giving the model more opportunity to memorize it. PaLM used zero dropout in pretraining and 0.1 in most fine-tuning runs. The example story model uses zero in both phases. Whether dropout helps depends on how often examples repeat and how the held-out score changes. [PaLM training setup](https://arxiv.org/html/2204.02311#S5)
 
 ## Mixed precision
 
@@ -297,13 +291,13 @@ fp16 tops out at 65,504. An activation of $10^5$ overflows to infinity. At the o
 
 **Loss scaling** multiplies the loss before backpropagation so small gradients stay in range. A factor of 1,024 raises the example gradient to about $10^{-5}$. The optimizer divides by the same factor before updating the weights and skips an update if the gradients overflowed. [Micikevicius et al.](https://arxiv.org/abs/1710.03740)
 
-bf16 can represent both $10^5$ and $10^{-8}$ because it has the same exponent range as fp32. The [story model](/tutorials/llm-fundamentals/#story-model) trains in fp32 on Apple's MPS backend. On CUDA, bf16 autocast converts matrix product inputs on the fly. The weights, Adam moments, loss and softmax stay in fp32. The Deep Dive covers when [loss scaling](/tutorials/llm-deep-dive/numerics-and-training-stability/#loss-scaling) is needed.
+bf16 can represent both $10^5$ and $10^{-8}$ because it has the same exponent range as fp32. The [example story model](/tutorials/llm-fundamentals/#story-model) trains in fp32 on Apple's MPS backend. On CUDA, bf16 autocast converts matrix product inputs on the fly. The weights, Adam moments, loss and softmax stay in fp32. The Deep Dive covers when [loss scaling](/tutorials/llm-deep-dive/numerics-and-training-stability/#loss-scaling) is needed.
 
 ![Float formats](/images/llm-fundamentals/15e-float-formats.png)
 
 bf16 stores fewer significant digits, so small updates can round away. Around 0.02, adjacent bf16 values are spaced $2^{-13}=0.000122$ apart. A change smaller than half the gap, about 0.000061, rounds back to the old value.
 
-The story model's final learning rate is $6\times10^{-5}$, just below that half gap. An Adam update of about that size can disappear if the weight is stored only in bf16. Around 0.02 the fp32 gap is about $2\times10^{-9}$, so the same step registers. This is why the master weights stay in fp32, along with long sums such as [softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax) normalizers and the loss.
+The example story model's final learning rate is $6\times10^{-5}$, just below that half gap. An Adam update of about that size can disappear if the weight is stored only in bf16. Around 0.02 the fp32 gap is about $2\times10^{-9}$, so the same step registers. This is why the master weights stay in fp32, along with long sums such as [softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax) normalizers and the loss.
 
 ## Loss spikes
 
@@ -317,13 +311,11 @@ $$
 g \leftarrow g\cdot\min\!\left(1, \frac{c}{\lVert g\rVert}\right)
 $$
 
-Here $g$ is the full gradient vector, $\lVert g\rVert$ is its length and $c$ is the clipping threshold. The [story model](/tutorials/llm-fundamentals/#story-model) and Llama 2 both use $c=1$.
+Here $g$ is the full gradient vector, $\lVert g\rVert$ is its length and $c$ is the clipping threshold. The [example story model](/tutorials/llm-fundamentals/#story-model) and Llama 2 both use $c=1$.
 
 For a two-parameter model with gradient $(3,4)$, the norm is $\sqrt{9+16}=5$. Multiplying by $1/5$ gives $(0.6,0.8)$, with the same direction and length 1. A gradient of $(0.3,0.4)$ already has length 0.5 and passes through. With Adam, clipping also limits how much one wild batch can change the running estimates.
 
-The notebook's [clipping code](/tutorials/llm-fundamentals/notebook/#gradient-clipping) measures one norm across the trainable weights and clips the gradients before AdamW updates them.
-
-If a spike persists, training can resume from a **checkpoint**, a saved copy of the weights, [optimizer state](/tutorials/llm-deep-dive/distributed-training-and-parallelism/#training-memory) and data position. The story model checkpoints every 250 updates. It saves the state of the random generator as well, so a resumed run can draw the same rows.
+If a spike persists, training can resume from a **checkpoint**, a saved copy of the weights, [optimizer state](/tutorials/llm-deep-dive/distributed-training-and-parallelism/#training-memory) and data position.
 
 The [PaLM](https://arxiv.org/abs/2204.02311) team restarted about 100 steps before each spike and skipped roughly 200 to 500 batches. The spikes did not return. That pattern suggests the batch and the state of the weights mattered together.
 
@@ -333,7 +325,7 @@ Other fixes target instability before it reaches the loss curve. A lower peak le
 
 In the schematic, the gradient norm sits around 0.5 during healthy training and jumps above 6 during the spike. Clipping caps the gradient at length 1, yet the loss still jumps. The run that continues settles on a higher loss curve. The run that rolls back and sees different batches returns to the original curve.
 
-Rollback costs the work since the checkpoint. The [compute budget](#the-compute-budget) section turns that interval into seconds for the story model.
+Rollback costs the work since the checkpoint. The [compute budget](#the-compute-budget) section turns that interval into seconds for the example story model.
 
 For a larger run, the [spike diagnosis](/tutorials/llm-deep-dive/numerics-and-training-stability/#spike-diagnosis) section shows how to distinguish a bad batch from a numerical failure using the signals logged around the jump.
 
@@ -347,11 +339,11 @@ $$
 C \approx 6ND
 $$
 
-Here $C$ is the total compute in FLOPs and $D$ is the number of training tokens. With 11.015 million parameters and 45.38 million tokens, the [story model](/tutorials/llm-fundamentals/#story-model) uses about $3.00\times10^{15}$ FLOPs by this estimate.
+Here $C$ is the total compute in FLOPs and $D$ is the number of training tokens. With 11.015 million parameters and 45.38 million tokens, the [example story model](/tutorials/llm-fundamentals/#story-model) uses about $3.00\times10^{15}$ FLOPs by this estimate.
 
-The estimate leaves out attention scores between tokens. The notebook counts about $4Lnd$ extra FLOPs per token in the forward pass, where $L=6$ is the number of blocks, $n=512$ is the row length and $d=384$ is the model width. This adds 4.7 million FLOPs per token to the forward pass estimate of 22.0 million. The share is smaller for a typical 7B model with a 4,096-token window, around 8 to 16 percent. [Transformer Block](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/)
+The estimate leaves out attention scores between tokens. Attention adds up to about $4Lnd$ FLOPs per token in the forward pass, where $L=6$ is the number of blocks, $n=512$ is the row length and $d=384$ is the model width. This adds 4.7 million FLOPs per token to the forward pass estimate of 22.0 million. The share is smaller for a typical 7B model with a 4,096-token window, around 8 to 16 percent. [Transformer Block](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/)
 
-After pretraining, the story model reaches a validation perplexity of 2.86. A bigram model that reads only the previous token reaches 23.8 on the same stories. The untrained story model starts at 3,219, close to guessing uniformly over its 4,096 IDs.
+After pretraining, the example story model reaches a validation perplexity of 2.86. A bigram model that reads only the previous token reaches 23.8 on the same stories. The untrained example story model starts at 3,219, close to guessing uniformly over its 4,096 IDs.
 
 The story run took 1,232 seconds on an M4 Max, about 37,000 tokens per second. Dividing the compute estimate by time gives roughly $2.4\times10^{12}$ FLOPs per second of model work.
 
@@ -363,7 +355,7 @@ $$
 
 Here $G$ is the number of GPUs, $F$ is each GPU's peak FLOPs per second and $u$ is the MFU. A 7B run on 2 trillion tokens takes about $8.09\times10^{22}$ FLOPs by the $6ND$ estimate, around 27 million times the story run. With 1,024 H100s at $989\times10^{12}$ dense bf16 FLOPs per second each and 40 percent utilization, that comes to about 2.3 days.
 
-Llama 2 reported 184,320 A100 GPU-hours for its 7B model. Using an A100 peak of $312\times10^{12}$ FLOPs per second gives an estimated MFU of 39 percent. On the story model, each update takes about 0.15 seconds, so rolling back 250 updates would cost about 39 seconds.
+Llama 2 reported 184,320 A100 GPU-hours for its 7B model. Using an A100 peak of $312\times10^{12}$ FLOPs per second gives an estimated MFU of 39 percent. On the example story model, each update takes about 0.15 seconds, so rolling back 250 updates would cost about 39 seconds.
 
 ## Compute optimal scaling
 
@@ -371,7 +363,7 @@ At a fixed compute budget, a larger model leaves room for fewer training tokens.
 
 [Kaplan et al.](https://arxiv.org/abs/2001.08361) fitted early language-model scaling laws. [Chinchilla](https://arxiv.org/abs/2203.15556) used runs trained to completion and found that model size and training tokens should grow together in its setting. About 20 tokens per parameter is a rule of thumb.
 
-Using that ratio gives $D=20N$, so $C\approx6ND$ becomes $C\approx120N^2$. At the [story model](/tutorials/llm-fundamentals/#story-model)'s budget of $3.00\times10^{15}$ FLOPs, the rule suggests about 5 million parameters and 100 million tokens.
+Using that ratio gives $D=20N$, so $C\approx6ND$ becomes $C\approx120N^2$. At the [example story model](/tutorials/llm-fundamentals/#story-model)'s budget of $3.00\times10^{15}$ FLOPs, the rule suggests about 5 million parameters and 100 million tokens.
 
 The actual story run used 11 million parameters and 45.4 million tokens, or 4.12 tokens per parameter. Reaching 20 at that size would take 220 million tokens. GPT-3 used 1.7 tokens per parameter. These ratios illustrate the allocation trade-off, and TinyStories would need its own runs to measure where the optimum lies.
 
@@ -413,7 +405,7 @@ Take a four-token answer. In a simplified example where the four tokens each hav
 
 Learning-rate annealing reduces the size of weight updates. Changing the mixture changes which examples drive them. The warmup stable decay schedule of the [learning rate schedules](#learning-rate-schedules) section can combine the two by giving curated sources more weight during decay.
 
-The [story model](/tutorials/llm-fundamentals/#story-model) keeps the same TinyStories mixture as its learning rate falls. It saves the held-out instruction stories for post-training.
+The [example story model](/tutorials/llm-fundamentals/#story-model) keeps the same TinyStories mixture as its learning rate falls. It saves the held-out instruction stories for post-training.
 
 [OLMo 2](https://arxiv.org/abs/2501.00656) shows how a targeted mixture can work. The 7B model first read 3.9 trillion tokens of mostly web text. A mid-training run then drew 50 billion tokens from filtered web pages, papers, Wikipedia, instruction-style text and math, much of it synthetic. The learning rate fell linearly to zero.
 

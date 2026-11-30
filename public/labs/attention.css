@@ -2,8 +2,6 @@
   --lab-edge: color-mix(in srgb, var(--sl-color-accent) 20%, var(--sl-color-gray-5));
   --lab-surface: color-mix(in srgb, var(--sl-color-accent-low) 35%, var(--sl-color-black));
   --lab-ink: #f5f0fb;
-  --lab-muted: #c0b6cb;
-  --lab-violet: #d2b9f4;
   margin-block: 2rem;
   padding: 0;
   border: 1px solid var(--lab-edge);
@@ -109,31 +107,31 @@
 
 .cm-attention-workspace {
   display: grid;
-  grid-template-columns: minmax(11rem, 0.9fr) minmax(0, 2fr);
   gap: 0.75rem;
 }
 
 .cm-attention-controls {
-  display: grid;
-  align-content: space-between;
-  gap: 1.1rem;
-  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--lab-edge);
   border-radius: 0.9rem;
   background: var(--lab-surface);
   font-size: 0.83rem;
 }
 
-.cm-attention-query > span,
-.cm-attention-coordinates legend {
-  padding: 0;
-  color: var(--sl-color-white);
-  font-weight: 650;
+.cm-attention-query {
+  flex: 0 1 12rem;
 }
 
 .cm-attention-query > span {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
+  color: var(--sl-color-white);
+  font-weight: 650;
 }
 
 .cm-attention-tokens {
@@ -185,25 +183,26 @@
   outline-offset: 1px;
 }
 
-.cm-attention-coordinates {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.cm-attention-sliders {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
 .cm-attention-slider {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: 0.5rem;
+  max-width: 22rem;
   color: var(--sl-color-gray-2);
+  font-size: 0.78rem;
+}
+
+.cm-attention-slider label {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.cm-attention-slider p {
+  grid-column: 1 / -1;
+  margin: -0.15rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
 }
 
 .cm-attention-slider output {
@@ -261,9 +260,7 @@
 
 .cm-attention-toggles {
   display: grid;
-  gap: 0.4rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--lab-edge);
+  gap: 0.1rem;
 }
 
 .cm-attention-toggles label {
@@ -282,130 +279,148 @@
   accent-color: var(--sl-color-accent);
 }
 
-.cm-attention-chart {
+.cm-attention-stage {
   display: grid;
-  align-content: space-between;
-  gap: 1rem;
+  align-content: start;
+  gap: 0.8rem;
   min-width: 0;
-  padding: 1.1rem 1.2rem;
-  border: 1px solid #3f354b;
+  padding: 1rem;
+  border: 1px solid var(--lab-edge);
   border-radius: 0.9rem;
-  background: radial-gradient(ellipse at 90% 0%, #33283f, transparent 72%), #211c2e;
-  color: var(--lab-ink);
+  background: var(--sl-color-black);
 }
 
-.cm-attention-plot-heading,
-.cm-attention-output {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.8rem;
-}
-
-.cm-attention-plot-heading h4 {
+.cm-attention-stage-heading h4 {
   margin: 0;
-  color: inherit;
+  color: var(--sl-color-white);
   font-size: 1rem;
   font-weight: 660;
   letter-spacing: -0.014em;
 }
 
-.cm-attention-plot-heading > span {
-  color: var(--lab-muted);
-  font: 0.68rem var(--sl-font-mono);
+.cm-attention-stage-heading p,
+.cm-attention-rounding {
+  margin: 0.25rem 0 0;
+  color: var(--sl-color-gray-2);
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
-.cm-attention-plot {
-  display: grid;
-  gap: 0.82rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.cm-attention-stage-heading [data-query-vector] {
+  color: var(--sl-color-text-accent);
+  font-family: var(--sl-font-mono);
+  white-space: nowrap;
 }
 
-.cm-attention-lane {
-  display: grid;
-  grid-template-columns: 2.3rem minmax(0, 1fr) 3.6rem;
-  align-items: center;
-  gap: 0.23rem 0.48rem;
+.cm-attention-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: left;
 }
 
-.cm-attention-key,
-.cm-attention-weight,
-.cm-attention-scores b {
+.cm-attention-table :is(th, td) {
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--lab-edge);
+  vertical-align: middle;
+}
+
+.cm-attention-table thead th {
+  background: var(--lab-surface);
+  color: var(--sl-color-gray-2);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.cm-attention-table th:first-child {
+  width: 17%;
+}
+
+.cm-attention-match-table th:nth-child(2) {
+  width: 24%;
+}
+
+.cm-attention-match-table th:nth-child(3) {
+  width: 24%;
+}
+
+.cm-attention-mix-table th:nth-child(2) {
+  width: 39%;
+}
+
+.cm-attention-table tbody :is(th, td) {
+  color: var(--sl-color-white);
   font-family: var(--sl-font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.cm-attention-key {
-  color: var(--lab-ink);
-  font-size: 0.87rem;
-  font-weight: 600;
+.cm-attention-table td small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--sl-color-gray-2);
+  font-size: 0.63rem;
 }
 
-.cm-attention-weight {
-  color: var(--lab-violet);
-  font-size: 0.86rem;
+.cm-attention-table :is([data-weight], [data-mix-weight]) {
+  color: var(--sl-color-text-accent);
   font-weight: 650;
-  text-align: right;
+}
+
+.cm-attention-table [data-masked] :is([data-score], [data-weight], [data-mix-weight], [data-contribution]) {
+  color: var(--sl-color-gray-2);
+}
+
+.cm-attention-table [data-value] {
+  white-space: nowrap;
 }
 
 .cm-attention-track {
   position: relative;
-  height: 0.68rem;
+  display: block;
+  height: 0.4rem;
+  margin-top: 0.2rem;
   overflow: hidden;
-  border-radius: 0.3rem;
-  background: linear-gradient(90deg, transparent 49.8%, #6c607a 50%, transparent 50.2%), #40364c;
+  border-radius: 1rem;
+  background: var(--sl-color-gray-6);
 }
 
 .cm-attention-track::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #a875b4, var(--lab-violet));
+  background: var(--sl-color-accent);
   content: '';
   transform: scaleX(var(--weight));
   transform-origin: left;
   transition: transform 150ms ease-out;
 }
 
-.cm-attention-lane[data-masked] .cm-attention-track {
-  background: repeating-linear-gradient(135deg, #40354a 0 4px, #2f283b 4px 8px);
-}
-
-.cm-attention-lane[data-masked] .cm-attention-weight {
-  color: var(--lab-muted);
-}
-
-.cm-attention-scores {
-  grid-column: 2 / -1;
+.cm-attention-output {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.85rem;
-  color: var(--lab-muted);
-  font-size: 0.69rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.9rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--lab-edge);
+  border-radius: 0.55rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+  font-size: 0.82rem;
+  font-weight: 650;
 }
 
-.cm-attention-scores b {
-  margin-left: 0.12rem;
-  color: var(--lab-ink);
-  font-weight: 450;
-}
-
-.cm-attention-output {
-  padding: 0.62rem 0.7rem;
-  border: 1px solid #50425d;
-  border-radius: 0.58rem;
-  background: #332a40;
-  color: var(--lab-muted);
-  font-size: 0.76rem;
-}
-
-.cm-attention-output strong {
-  color: #d9edce;
-  font: 560 clamp(0.85rem, 3cqi, 1.05rem) var(--sl-font-mono);
+.cm-attention-output [data-vector] {
+  color: var(--sl-color-text-accent);
+  font: 650 1rem var(--sl-font-mono);
   overflow-wrap: anywhere;
+}
+
+.cm-attention-rounding {
+  margin: -0.4rem 0 0;
+  font-size: 0.71rem;
 }
 
 .cm-attention-toolbar {
@@ -573,52 +588,40 @@
   overflow-wrap: anywhere;
 }
 
-@container (max-width: 35rem) {
+@container (min-width: 44rem) {
   .cm-attention-workspace {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cm-attention-controls {
-    gap: 0.65rem;
+    grid-column: 1 / -1;
+  }
+
+  .cm-attention-stage-heading {
+    min-height: 4.6rem;
+  }
+
+  .cm-attention-table tbody :is(th, td) {
+    font-size: 0.78rem;
+  }
+}
+
+@container (max-width: 26rem) {
+  .cm-attention-controls,
+  .cm-attention-stage {
     padding: 0.75rem;
   }
 
-  .cm-attention-query {
-    display: grid;
-    grid-template-columns: auto minmax(6.25rem, 12rem);
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem;
+  .cm-attention-table tbody :is(th, td) {
+    font-size: 0.75rem;
   }
 
-  .cm-attention-query > span {
-    margin: 0;
+  .cm-attention-table :is(th, td) {
+    padding-inline: 0.2rem;
   }
 
-  .cm-attention-sliders {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1rem;
-  }
-
-  .cm-attention-toggles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 0.8rem;
-    padding-top: 0.35rem;
-  }
-
-  .cm-attention-chart {
-    gap: 0.75rem;
-    padding: 0.85rem;
-    line-height: 1.45;
-  }
-
-  .cm-attention-plot {
-    gap: 0.5rem;
-  }
-
-  .cm-attention-scores {
-    gap: 0 0.5rem;
+  .cm-attention-table thead th {
+    font-size: 0.67rem;
   }
 }
 
