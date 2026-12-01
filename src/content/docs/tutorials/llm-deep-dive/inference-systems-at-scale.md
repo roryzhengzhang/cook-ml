@@ -7,9 +7,9 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-An H100 can do 989 trillion floating point operations a second. Generating text for one user with the 7B reference model uses about 3.4 trillion of them, roughly a third of one percent. The rest of the chip sits idle while the weights stream in from memory. A serving system is the machinery that fills that idle arithmetic with other users' work while every user still gets a fast first token and a steady stream after it.
+An H100 can do 989 trillion floating point operations per second. When the 7B reference model generates text for one user, it uses about 3.4 trillion of them, roughly a third of one percent. Most of the chip sits idle, waiting for the weights to arrive from memory. A serving system puts that idle capacity to work on other users' requests, while still giving each user a fast first token and a steady stream of tokens after it.
 
-That job turns into a sizing question. A product sends the 70B model 50 requests a second and promises a first token within a second and a new token at least every 30 ms. Each request has a 1,000-token prompt and a 500-token reply. Run one request at a time on an eight-GPU replica, each request holds its replica for about 3.4 seconds of decoding, so the traffic needs about 170 replicas, 1,360 GPUs. The plan worked out at the end of the chapter needs 40, and the gap comes from how the system batches, schedules, caches and stores numbers. The figure shows one request's path through such a system and what runs out at each layer.
+How well a serving system does this decides how many GPUs a product needs. For example, suppose a product sends the 70B model 50 requests per second. Each request has a 1,000-token prompt and a 500-token reply. The product promises the first token within one second and a new token at least every 30 ms. If an eight-GPU replica serves one request at a time, each request occupies it for about 3.4 seconds of decoding. Keeping up with the traffic then takes about 170 replicas, or 1,360 GPUs. The plan worked out at the end of this chapter needs only 40 GPUs. The difference comes from how the system batches requests, schedules them, caches tokens and stores numbers. The figure shows one request's path through such a system and what runs out at each layer.
 
 ![Serving stack](/images/llm-deep-dive/16h-serving-stack.png)
 
