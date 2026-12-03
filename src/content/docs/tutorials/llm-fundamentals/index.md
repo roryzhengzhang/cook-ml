@@ -11,9 +11,21 @@ When a language model sees "One day", how does it decide what to write next? It 
 
 This tutorial is built around a working language model we implement from scratch. We build a tokenizer and an 11-million-parameter Transformer, train it on [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories), and compare its responses before and after fine-tuning. That same implementation connects the chapters, from how text becomes tokens to how a model generates answers and how those answers are evaluated. Newcomers can follow the chapters in order, while engineers and researchers can revisit individual topics and explore the deep dives.
 
-<aside class="cm-model-card cm-notebook-card" id="story-model">
+<aside class="cm-model-card cm-notebook-card cm-proj" id="story-model">
 <div class="cm-notebook-kicker" id="story-model-project">Project</div>
 <p class="cm-notebook-title">Language model for storytelling</p>
+<fieldset class="cm-pc-tabs">
+  <legend class="sr-only">Project details</legend>
+  <label>
+    <input class="sr-only" type="radio" name="story-model-view" value="overview" aria-controls="story-model-overview" checked>
+    <span data-pc-icon="overview">Overview</span>
+  </label>
+  <label>
+    <input class="sr-only" type="radio" name="story-model-view" value="hardware" aria-controls="story-model-hardware">
+    <span data-pc-icon="hardware">Hardware</span>
+  </label>
+</fieldset>
+<div class="cm-pc-panel" data-pc-panel="overview" id="story-model-overview">
 
 The project builds a small language model from scratch to continue short children’s stories from an opening line. After fine-tuning, it can also write a story from a simple plot description and include requested words or features such as dialogue. Note that this small model may skip a requested word or leave out part of the plot due to its limited capacity.
 
@@ -42,10 +54,9 @@ For post-training, we use supervised fine-tuning (SFT) on [TinyStories-Instruct]
 
 The diagram follows the model from an input token to its next-token scores. Each block updates the same 384-dimensional vector. At the end, the output head turns that vector into 4,096 scores, one for each token in the vocabulary.
 
-<div class="cm-notebook-actions"><a href="/notebooks/llm-fundamentals/source/#readme" data-notebook-expand="llm-fundamentals">Open code project</a></div>
-</aside>
-
-## Hardware requirement
+</div>
+<div class="cm-pc-panel" data-pc-panel="hardware" id="story-model-hardware">
+<span id="hardware-requirement" class="cm-pc-anchor"></span>
 
 The `story` profile uses one GPU on Apple Silicon or NVIDIA. TinyStories and TinyStories-Instruct stream over the network, and both training stages use the same 11-million-parameter model and 512-token context. The memory figures below are starting estimates for the default settings.
 
@@ -64,25 +75,35 @@ The `story` profile uses one GPU on Apple Silicon or NVIDIA. TinyStories and Tin
 <section class="cm-hw-card" id="hw-apple-panel" aria-labelledby="hw-mac">
 <h3 id="hw-mac">Apple Silicon Mac</h3>
 <dl>
-<dt>Minimum requirement</dt><dd>Any M-series chip (M1 or later). The run uses the GPU through PyTorch's MPS backend.</dd>
-<dt>Memory</dt><dd><strong>8 GB</strong> unified memory is a starting estimate. At the end of the longer M4 Max run, PyTorch reported 1.2 GiB of GPU driver memory. Python, the dataset stream and macOS also use unified memory.</dd>
-<dt>System</dt><dd>macOS 15 or later for MPS with <a href="https://pytorch.org/blog/pytorch-2-15-release-blog/#deprecations-and-backwards-incompatible-changes">PyTorch 2.15</a>.</dd>
-<dt>Precision</dt><dd>float32. MPS runs the same code without bf16 autocast.</dd>
-<dt>Measured training time</dt><dd>About 21 minutes for pretraining and 9 minutes for fine-tuning on an M4 Max. Streaming, tokenizer training and evaluation take additional time.</dd>
+<div class="cm-hw-spec" data-kind="chip"><dt>Minimum requirement</dt><dd>Any M-series chip (M1 or later). The run uses the GPU through PyTorch's MPS backend.</dd></div>
+<div class="cm-hw-spec" data-kind="memory"><dt>Memory</dt><dd><strong>8 GB</strong> unified memory is a starting estimate. At the end of the longer M4 Max run, PyTorch reported 1.2 GiB of GPU driver memory. Python, the dataset stream and macOS also use unified memory.</dd></div>
+<div class="cm-hw-spec" data-kind="system"><dt>System</dt><dd>macOS 15 or later for MPS with <a href="https://pytorch.org/blog/pytorch-2-15-release-blog/#deprecations-and-backwards-incompatible-changes">PyTorch 2.15</a>.</dd></div>
+<div class="cm-hw-spec" data-kind="precision"><dt>Precision</dt><dd>float32. MPS runs the same code without bf16 autocast.</dd></div>
+<div class="cm-hw-spec" data-kind="time"><dt>Measured training time</dt><dd>About 21 minutes for pretraining and 9 minutes for fine-tuning on an M4 Max. Streaming, tokenizer training and evaluation take additional time.</dd></div>
 </dl>
 </section>
 <section class="cm-hw-card" id="hw-nvidia-panel" aria-labelledby="hw-nvidia">
 <h3 id="hw-nvidia">NVIDIA GPU</h3>
 <dl>
-<dt>Minimum requirement</dt><dd>One NVIDIA GPU with CUDA support and an estimated <strong>4 GB</strong> of GPU memory. Desktop examples include the GeForce RTX 3060 (12 GB) and GeForce RTX 4060 (8 GB).</dd>
-<dt>System</dt><dd>Linux or Windows with a <a href="https://pytorch.org/get-started/locally/">CUDA-enabled PyTorch build</a> and a compatible NVIDIA driver.</dd>
-<dt>Precision</dt><dd>bf16 autocast for matrix products when PyTorch reports support. The model uses float32 otherwise. Weights and optimizer state stay in float32.</dd>
-<dt>Training measurements</dt><dd>Peak GPU memory and throughput were measured on Apple MPS.</dd>
+<div class="cm-hw-spec" data-kind="chip"><dt>Minimum requirement</dt><dd>One NVIDIA GPU with CUDA support and an estimated <strong>4 GB</strong> of GPU memory. Desktop examples include the GeForce RTX 3060 (12 GB) and GeForce RTX 4060 (8 GB).</dd></div>
+<div class="cm-hw-spec" data-kind="system"><dt>System</dt><dd>Linux or Windows with a <a href="https://pytorch.org/get-started/locally/">CUDA-enabled PyTorch build</a> and a compatible NVIDIA driver.</dd></div>
+<div class="cm-hw-spec" data-kind="precision"><dt>Precision</dt><dd>bf16 autocast for matrix products when PyTorch reports support. The model uses float32 otherwise. Weights and optimizer state stay in float32.</dd></div>
+<div class="cm-hw-spec" data-kind="time"><dt>Training measurements</dt><dd>Peak GPU memory and throughput were measured on Apple MPS.</dd></div>
 </dl>
 </section>
 </div>
 
+<div class="cm-hw-shared">
+<p class="cm-hw-shared-label">Both platforms</p>
+
 Both platforms also need Python 3.12, a network connection to stream the datasets, and free disk for PyTorch and two checkpoints of 132 MB each. That is about 2 GB on a Mac. On Linux or Windows the CUDA build of PyTorch alone takes several gigabytes. Both datasets are streamed, so they need little local disk space. Without a GPU, the default `cpu` profile still runs every stage on a small generated corpus. It needs no network and finishes in about 11 seconds on one CPU thread.
+
+</div>
+
+</div>
+
+<div class="cm-notebook-actions"><a href="/notebooks/llm-fundamentals/source/#readme" data-notebook-expand="llm-fundamentals">Open code project</a></div>
+</aside>
 
 ## Reading order and prerequisites
 

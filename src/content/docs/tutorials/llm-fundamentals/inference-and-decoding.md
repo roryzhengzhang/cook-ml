@@ -4,88 +4,18 @@ description: "How a model generates text, how sampling picks each token, and wha
 sidebar:
   order: 7
   label: "Inference"
-lastUpdated: 2026-11-23
+lastUpdated: 2026-12-02
 ---
 
-When a chat assistant responds, the wait before the first token can feel different from the pace of the words that follow. The model can process the prompt in parallel because those tokens are already known. Each new token depends on the ones the model just wrote, so generating the reply takes a series of steps.
-
-**Inference** means running a trained model to get output. During generation, the hardware computes scores for the next token, and the decoding rule uses those scores to choose what to write. Moving weights and cached attention data often limits how fast the hardware can produce the scores. The figure shows the first question for the [example story model](/tutorials/llm-fundamentals/#story-model) reading a 312-token prompt on one H100.
-
-![Prefill and decode timeline](/images/llm-fundamentals/15g-prefill-and-decode-timeline.png)
-
-In the example estimate, prefill handles 312 tokens in 18.5 µs, about 0.059 µs per token, while decode spends 6.6 µs on every token it writes, roughly 110 times more per token. Both passes read the same 22.0 MB of weights. Prefill spreads that read across 312 tokens and ends up limited by arithmetic instead, while decode pays for the whole read to produce a single token. In this estimate, decode accounts for nearly all the model's processing time for the example reply. A 200-token reply spends 18.5 µs reading the prompt and 1.31 ms writing, 99% of the total. These estimates use the assumed hardware efficiency and leave out overhead such as kernel launches. A model as small as the example story model runs slower than its floors in practice, for reasons the [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section explains, but the split between the two phases holds. The same reasoning points to the two ways of making generation cheaper. One is to make each weight read serve more tokens, which is what batching and speculative decoding do. The other is to read fewer bytes per token, which is what quantization does.
-
-Processing the prompt and generating the reply have different costs. During generation, the key-value cache lets the model reuse attention data. The decoding rule uses each new set of scores to choose the next token. On a shared server, batching and cache memory also affect how long each request takes.
-
-## Prefill and decode phases
-
-A model produces a reply in two phases that run at very different speeds. **Prefill** is the first phase, in which the model processes every prompt token in one parallel pass and produces the probabilities for the first output token. **Decode** is the second phase, in which the model produces one token per step, appends it, and runs again on just that new token. Decode cannot be parallelized across output positions, because token 5 of the answer is unknown until token 4 has been chosen.
-
-The first phase sets much of the wait before the first token. The second sets the pace of the reply once it starts. **Time to first token**, or TTFT, is the wait from sending a request to seeing the first output token, so it covers queueing plus [prefill](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#prefill-and-decode-bottlenecks). **Time per output token**, or TPOT, is the average gap between later tokens, so it reflects the pace of decoding. A reply of $m$ tokens therefore takes about TTFT plus $(m-1)$ times TPOT, where $m$ is the reply length.
-
-Prefill cost follows from a rule worked out in [Transformer Block](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/). A forward pass costs about $2N$ **floating point operations**, or FLOPs, per token, where $N$ is the parameter count. A FLOP is one multiply or one add on a decimal number. A 312-token prompt on the [example story model](/tutorials/llm-fundamentals/#story-model) therefore costs $2 \times 11.0 \times 10^6 \times 312 = 6.87 \times 10^9$ FLOPs, or 6.9 billion. Attention between the prompt tokens adds about $2n^2d$ per layer for $n = 312$ tokens of width $d = 384$. Over 6 layers that is 0.45 billion, about 7% more. At $F = 989 \times 10^{12}$ FLOPs per second and 40% utilization, prefill takes 18.5 µs. That utilization is the same assumption [Pretraining](/tutorials/llm-fundamentals/pretraining-at-scale/) uses for training. One decode step at batch 1 takes at least 6.6 µs, so a 200-token answer takes at least
-
-$$
-18.5 + 199 \times 6.6 \approx 1{,}330 \,\mu\text{s, or } 1.3 \text{ ms}.
-$$
-
-The prompt and the answer together fill the example story model's 512-token window. The [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section works out where the 6.6 µs comes from and why a model this small takes longer in practice. The two numbers respond to different things. TTFT grows with prompt length, roughly linearly until attention becomes large. TPOT barely depends on the prompt at batch 1, since a 312-token cache adds only about 4% to the bytes each step reads. It does grow when many users share a GPU, as the [key value cache](#the-key-value-cache) and [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) sections show. **Max tokens** is a cap on how many tokens a request may generate, and it bounds the decode half of the bill. At the example story model's floor of 6.6 µs per token, a cap of 200 tokens bounds decoding at 1.3 ms. A 7-billion-parameter model needs about 4.0 ms per token, so the same cap bounds it at 0.8 seconds.
-
-## The key value cache
-
-Each decode step reads the keys and values of earlier tokens through [attention](/tutorials/llm-fundamentals/attention-and-positional-information/). The causal mask means earlier positions can only attend to themselves and earlier positions, so appending a token leaves their keys and values unchanged. The **key value cache**, or [KV cache](/tutorials/llm-deep-dive/inference-systems-at-scale/#cache-reads), stores them for every layer and every earlier token so each decode step computes keys and values for the new token only. Without the cache, the 300th step would recompute keys and values for all 300 tokens so far. Filling the example story model's 512-token window would then process $1 + 2 + \cdots + 512 = 131{,}328$ token positions instead of 512, roughly 256 times the work.
-
-The size of the cache is a product of the model's shape. Per token the [example story model](/tutorials/llm-fundamentals/#story-model) stores a key and a value (the factor 2), in each of 6 layers, for 2 key value heads of width 64, at $s = 2$ bytes per number in [bf16](/tutorials/llm-fundamentals/pretraining-at-scale/#mixed-precision):
-
-$$
-2 \times 6 \times 2 \times 64 \times 2 = 3{,}072 \text{ bytes} = 3 \text{ KiB per token}.
-$$
-
-A KiB is $2^{10}$ bytes and a MiB is $2^{20}$ bytes, while MB means $10^6$ bytes and GB means $10^9$ bytes. A full 512-token sequence therefore holds $512 \times 3$ KiB $= 1.5$ MiB, which is 1.57 MB.
-
-### Practice: A memory budget for concurrent users
-
-An H100 graphics processing unit (GPU) has 80 GB of memory, and the example story model's weights take 22.0 MB of it in bf16, as computed in [Transformer Block](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/). That leaves 79.98 GB. Dividing by 1.57 MB per full-length sequence gives 50,848, so about fifty thousand users at 512 tokens each fit at once. Real servers keep a margin for activations and for library workspace. Activations are the temporary numbers a forward pass produces. Leaving 10% of the GPU free still leaves room for 45,762 sequences. The cache passes the weights early. Fourteen full-length sequences already hold 22.0 MB of cache, as much as the model itself, so for one GPU's worth of users the cache is thousands of times larger than the model.
-
-![Cache memory budget](/images/llm-fundamentals/15g-cache-memory-budget.png)
-
-The same arithmetic shows why the cache is the hard part of serving large models. A 7-billion-parameter model with 32 layers and full multi-head attention over 32 heads of width 128 stores 0.5 MiB per token, so one 4,096-token sequence holds 2 GiB and only 30 such users fit beside its 13.5 GB of weights.
-
-The example story model's cache stays small partly because it uses [grouped query attention](/tutorials/llm-fundamentals/attention-and-positional-information/#head-sharing). Its 6 query heads share 2 key value heads, three query heads to each, so the cache stores 2 heads per layer instead of 6. With full multi-head attention it would need 9 KiB per token, three times as much, and only a third as many users would fit. [Efficient Attention Mechanisms](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#grouped-query-attention) works through that tradeoff in depth.
-
-## Memory bandwidth bound decoding
-
-A graphics processing unit (GPU) can do arithmetic far faster than it can fetch the numbers that arithmetic needs, so a computation's speed is often set by memory rather than by compute. **Memory bandwidth** $\beta$ is how many bytes per second can move from the GPU's main memory to its compute units. That main memory is called high bandwidth memory, or HBM, and on an H100 SXM the bandwidth is 3.35 TB/s. **Arithmetic intensity** is the number of FLOPs a computation performs per byte it moves. A computation is **memory bandwidth bound** when its intensity is too low to keep the compute units busy, so its speed is set by $\beta$. It is compute bound when the reverse holds, and then its speed is set by peak compute $F$.
-
-The dividing line is the **ridge point**, the intensity at which both limits take the same time. It is $F/\beta = 989 \times 10^{12} / 3.35 \times 10^{12} = 295$ FLOPs per byte. Decode at batch 1 reads every weight once to produce one token. Each weight is 2 bytes and contributes 2 FLOPs, one multiply and one add. The intensity is therefore 1 FLOP per byte, about 300 times below the [ridge](/tutorials/llm-deep-dive/inference-systems-at-scale/#the-roofline-model). The step time is then at least the time to read the weights. For the [example story model](/tutorials/llm-fundamentals/#story-model) that is
-
-$$
-22.0 \text{ MB} / 3.35 \text{ TB/s} = 6.6 \,\mu\text{s},
-$$
-
-which would allow about 152,000 tokens per second for one sequence. The weight multiplications during prefill of 312 tokens reuse each weight read for 312 tokens and reach about 312 FLOPs per byte. That part of prefill sits just above the ridge under this estimate.
-
-A real decode step of the example story model takes far longer than 6.6 µs, because at this size the bytes are not what the GPU waits for. Each step runs the normalizations, projections, attention and feed-forward network of all six blocks as separate GPU kernels, well over a hundred of them. Launching one kernel from Python costs a few microseconds before it does any work, so a hundred launches already cost several hundred microseconds. The step time is then set by this fixed overhead, which does not depend on how many bytes the weights hold. Recording the whole step once as a CUDA graph and replaying it trims most of the launch cost. Fixed costs such as sampling the token and handing it back to the CPU remain, and they are still large next to 6.6 µs.
-
-The bound binds once the weights are large. A 7-billion-parameter model reads 13.5 GB of bf16 weights per token, which takes $13.5 \text{ GB} / 3.35 \text{ TB/s} = 4.0$ ms. With its launches captured in a graph, as serving systems do, the overhead is small next to that, so reading the weights sets the pace and one sequence gets at most about 250 tokens per second. The arithmetic below uses the example story model's floors to show how the bound behaves, and the same reasoning sets real speeds for models hundreds of times larger.
-
-A different kind of memory traffic can limit attention during prefill. It has many query rows at once, and writing the full score and probability tables to HBM creates large intermediate transfers. [FlashAttention](/tutorials/llm-fundamentals/attention-and-positional-information/#flashattention-and-memory-traffic) fuses those stages and keeps each tile on chip while it is used. With one new query per sequence in ordinary decode, there is no square prompt table to write each step. The recurring cost is reading the weights and the cached keys and values.
-
-### Batching as the way to reuse each weight read
-
-A **batch** is a group of sequences the GPU advances together in one step. Every sequence in the batch multiplies its own new token by the same weights, so one read of the weights now serves $b$ tokens and the intensity rises to about $b$ FLOPs per byte. **Throughput** is the total tokens per second across all users. It therefore grows almost linearly with batch size while the weight read still dominates the step time.
-
-The effect shows most clearly with short contexts of 64 tokens, where the cache adds little. At $b = 1$ a step takes 6.64 µs and yields about 151,000 tokens per second. At $b = 64$ the weights still take 6.58 µs to read, the 64 caches add 12.6 MB more at 3.76 µs, and the arithmetic takes only 1.43 µs. A step takes 10.3 µs and yields 6.19 million tokens per second, 41 times more for 64 times the users. Each user sees about 97,000 tokens per second instead of 151,000, which is the price of sharing. These are floors, like the 6.6 µs above. For the example story model, batching also pays in practice for a second reason. A step over 64 sequences launches the same kernels as a step over one, so the fixed overhead is shared as well.
-
-Long contexts change this because every sequence's cache must also be read every step, and that read does not get shared. With the full 512 tokens of context each sequence adds 1.5 MiB of cache reads per step. At $b = 32$ the step reads $22.0 + 50.3 = 72.3$ MB and takes 21.6 µs. That gives 1.48 million tokens per second, only about 10 times the batch-1 rate. With an empty cache the weights alone would turn compute bound near a batch of 295. With real caches that never happens, because each added sequence costs 0.47 µs of cache reading and only 0.022 µs of arithmetic.
-
-![Batch throughput model](/images/llm-fundamentals/15g-batch-throughput-model.png)
-
-Memory fills only at huge batches, 50,848 sequences of 512 tokens or 406,788 sequences of 64. There every step reads nearly all 80 GB, the weights plus the caches that fill the rest, so a step takes about 24 ms at either context length. Throughput at that point is simply the number of sequences that fit. That is about 2.1 million tokens per second with 512 tokens of context and 17 million with 64, eight times as many for contexts eight times shorter. Neither curve reaches the compute ceiling of about 45 million tokens per second, which is $989 \times 10^{12}$ FLOPs per second divided by $2 \times 11.0 \times 10^6$ FLOPs per token. That is why shrinking the cache per token, through grouped query attention or an 8-bit cache, raises serving throughput and not only the number of users that fit. These curves come from a model with two limits and no launch overhead, so they overstate real speed, since actual kernels reach well under peak compute and peak bandwidth. Their shape still holds in practice. Batching is close to free while weights dominate the bytes moved, and [cache reads](/tutorials/llm-deep-dive/inference-systems-at-scale/#cache-reads) cap the gain once contexts are long. A 7-billion-parameter model shows the same shape at a larger scale. At equal context its weights stay the larger read for more sequences, and its memory fills after only 61 sequences of 2,048 tokens.
+When a chat assistant answers, it repeats two things for every token. The model scores every token in its vocabulary, and a decoding rule turns those scores into one chosen token. **Inference** means running a trained model this way to get output. The decoding rule decides what the text looks like. The cost depends on something else: the wait before the first word differs from the pace of the words after it, and reading memory, more than arithmetic, usually sets that pace.
 
 ## Greedy and beam search
 
-A **decoding strategy** determines how the model’s scores become a sequence of tokens. At each step, [softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax) converts the logits $z_i$ into probabilities $p_i = e^{z_i}/\sum_j e^{z_j}$. A strategy can pick the best token at that step or compare several partial sequences before committing to one.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why does beam search suit translation but hurt open-ended generation?</p>
+</aside>
+
+A **decoding strategy** determines how the model's scores become a sequence of tokens. At each step, [softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax) turns the logits $z_i$ into a probability $p_i$ for every token in the vocabulary. A strategy can pick the best token at that step or compare several partial sequences before committing to one.
 
 **Greedy decoding** always picks the single most likely token. It is fast and deterministic, so fixed logits and a fixed tie-breaking rule give the same choice. It can still walk into a dead end, because a strong first word may only allow weak continuations. **Beam search** keeps the $W$ best partial outputs at each step, where the beam width $W$ is a small number such as 4. It scores each by the product of its token probabilities, extends all of them by one token, and again keeps the best $W$.
 
@@ -93,67 +23,177 @@ The tree gives toy probabilities for the next sentence after “Lily heard a noi
 
 ![Greedy versus beam search](/images/llm-fundamentals/15g-greedy-versus-beam-search.png)
 
-Multiplying probabilities always shrinks the score, so beam search favors short outputs. Implementations divide the log probability by a power of the length, which is called length normalization. Beam search is common in translation and speech recognition, where many possible word sequences compete for the model's best-scoring output. It hurts open-ended writing, because the highest probability text tends to be bland and repetitive. [The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751) documents this failure. It also costs $W$ times the cache and compute, so a beam of 4 on the [example story model](/tutorials/llm-fundamentals/#story-model) holds 6 MiB of cache for one 512-token request.
+Multiplying probabilities always shrinks the score, so beam search favors short outputs. To compensate, implementations divide the log probability by a power of the length, which is called length normalization. Beam search suits short tasks with one right answer, such as translation and speech recognition, where the most probable output is usually the correct one. However, it hurts open-ended writing, because the highest probability text tends to be bland and repetitive. [The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751) documents this failure. It also costs $W$ times the compute and cache memory of a single sequence.
 
 ## Temperature sampling
 
-**Sampling** draws the next token at random in proportion to its probability. The same prompt can therefore produce different continuations on different runs. **Temperature** $T$ controls how strongly the probability concentrates on the top tokens by dividing every logit by $T$ before the [softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax):
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why is temperature 0 not fully deterministic on GPUs?</p>
+</aside>
+
+**Sampling** draws the next token at random in proportion to its probability. The same prompt can therefore produce different continuations on different runs. **Temperature** $\tau$ controls how strongly the probability concentrates on the top tokens by dividing every logit by $\tau$ before the softmax:
 
 $$
-p_i = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}.
+p_i = \frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}.
 $$
 
-Here $z_i$ is the logit of token $i$, $T$ is a positive number, and the sum runs over every token in the vocabulary. Dividing by $T$ below 1 stretches the gaps between logits, so the leader gains. Dividing by $T$ above 1 squeezes them, so the tail gains. The order of tokens never changes, since dividing by a positive number keeps every comparison the same.
+Here $z_i$ is the logit of token $i$, $\tau$ is a positive number, and the sum runs over every token in the vocabulary. At $\tau = 1$ the model's own distribution is used. Dividing by $\tau$ below 1 stretches the gaps between logits, so the leader gains. Dividing by $\tau$ above 1 squeezes them, so the tail gains. The order of tokens never changes, since dividing by a positive number keeps every comparison the same.
 
-For the prompt "The attic was too", six candidates have logits dark 3.0, cold 2.5, dusty 2.0, small 1.5, quiet 1.0 and bright 0.0. At $T = 1$ the exponentials are 20.09, 12.18, 7.39, 4.48, 2.72 and 1.00, which sum to 47.86. Dark gets $20.09/47.86 = 0.420$, and the full list is 0.420, 0.255, 0.154, 0.094, 0.057 and 0.021. At $T = 0.5$ every logit doubles, the sum becomes 634.9, and dark rises to 0.635 while bright falls to 0.002. At $T = 2$ every logit halves, the sum becomes 15.46, and dark falls to 0.290 while bright rises to 0.065, three times its $T = 1$ share.
+For the prompt "The attic was too", six candidate words have the logits in the table. Each column is the softmax at one temperature.
 
-<details class="cm-steps not-content" data-anim="15g-temperature-reshaping">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Temperature</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">After &quot;The attic was too&quot;, six candidate words have logits from 3.0 down to 0.0. Their probabilities are recomputed at temperatures 1, 0.5, 2 and close to 0, which reshape the distribution but never change the order.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 1</span>At T = 1 the model's own probabilities are used. Each logit is exponentiated and divided by the sum of all six exponentials, so dark gets 20.09 / 47.86 = 0.420.</p><img src="/images/steps/15g-temperature-reshaping/step-01.png" alt="Step 1 of 11: At T = 1 the model's own probabilities are used. Each logit is exponentiated and divided by the sum of all six exponentials, so dark gets 20.09 / 47.86 = 0.420." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 2</span>Lowering the temperature to 0.85 multiplies every logit by 1 / T, which stretches the gaps between them.</p><img src="/images/steps/15g-temperature-reshaping/step-02.png" alt="Step 2 of 11: Lowering the temperature to 0.85 multiplies every logit by 1 / T, which stretches the gaps between them." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 3</span>Lowering the temperature to 0.7 multiplies every logit by 1 / T, which stretches the gaps between them.</p><img src="/images/steps/15g-temperature-reshaping/step-03.png" alt="Step 3 of 11: Lowering the temperature to 0.7 multiplies every logit by 1 / T, which stretches the gaps between them." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 4</span>Lowering the temperature to 0.6 multiplies every logit by 1 / T, which stretches the gaps between them.</p><img src="/images/steps/15g-temperature-reshaping/step-04.png" alt="Step 4 of 11: Lowering the temperature to 0.6 multiplies every logit by 1 / T, which stretches the gaps between them." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 5</span>At T = 0.5 every logit doubles, so the gap between dark and cold grows from 0.5 to 1.0. Dark rises to 0.635 and bright falls from 0.021 to 0.002. The ranking never changes.</p><img src="/images/steps/15g-temperature-reshaping/step-05.png" alt="Step 5 of 11: At T = 0.5 every logit doubles, so the gap between dark and cold grows from 0.5 to 1.0. Dark rises to 0.635 and bright falls from 0.021 to 0.002. The ranking never changes." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 6</span>Raising the temperature to 0.75 divides every logit by more than 1 and squeezes the gaps together.</p><img src="/images/steps/15g-temperature-reshaping/step-06.png" alt="Step 6 of 11: Raising the temperature to 0.75 divides every logit by more than 1 and squeezes the gaps together." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 7</span>Raising the temperature to 1 divides every logit by more than 1 and squeezes the gaps together.</p><img src="/images/steps/15g-temperature-reshaping/step-07.png" alt="Step 7 of 11: Raising the temperature to 1 divides every logit by more than 1 and squeezes the gaps together." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 8</span>Raising the temperature to 1.3 divides every logit by more than 1 and squeezes the gaps together.</p><img src="/images/steps/15g-temperature-reshaping/step-08.png" alt="Step 8 of 11: Raising the temperature to 1.3 divides every logit by more than 1 and squeezes the gaps together." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 9</span>Raising the temperature to 1.65 divides every logit by more than 1 and squeezes the gaps together.</p><img src="/images/steps/15g-temperature-reshaping/step-09.png" alt="Step 9 of 11: Raising the temperature to 1.65 divides every logit by more than 1 and squeezes the gaps together." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 10</span>At T = 2 every logit halves, so dark falls to 0.290 and bright rises to 0.065, about three times its T = 1 share. Unlikely words now get drawn noticeably more often.</p><img src="/images/steps/15g-temperature-reshaping/step-10.png" alt="Step 10 of 11: At T = 2 every logit halves, so dark falls to 0.290 and bright rises to 0.065, about three times its T = 1 share. Unlikely words now get drawn noticeably more often." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 11</span>As T approaches 0 the largest logit wins every draw, so sampling becomes greedy decoding. Most APIs treat T = 0 as a request for the argmax rather than dividing by zero.</p><img src="/images/steps/15g-temperature-reshaping/step-11.png" alt="Step 11 of 11: As T approaches 0 the largest logit wins every draw, so sampling becomes greedy decoding. Most APIs treat T = 0 as a request for the argmax rather than dividing by zero." loading="lazy" decoding="async"></li>
-</ol>
-</details>
+| Token | Logit | $\tau = 0.5$ | $\tau = 1$ | $\tau = 2$ |
+|---|---|---|---|---|
+| dark | 3.0 | 0.635 | 0.420 | 0.290 |
+| cold | 2.5 | 0.234 | 0.255 | 0.226 |
+| dusty | 2.0 | 0.086 | 0.154 | 0.176 |
+| small | 1.5 | 0.032 | 0.094 | 0.137 |
+| quiet | 1.0 | 0.012 | 0.057 | 0.107 |
+| bright | 0.0 | 0.002 | 0.021 | 0.065 |
 
-As $T$ approaches 0, the largest logit takes all the probability, so sampling becomes greedy decoding. Most serving interfaces (APIs) treat $T = 0$ as an instruction to return the most likely token rather than divide by zero. Temperature 0 is still not perfectly reproducible on GPUs, because two logits that tie to many decimal places can swap order when batch composition changes the order of floating point additions.
+Halving the temperature doubles every gap, so dark rises to 0.635 and bright almost disappears. Doubling it halves every gap, so bright is drawn three times as often as at $\tau = 1$. The ranking is the same in all three columns.
+
+As $\tau$ approaches 0, the largest logit takes all the probability, so sampling becomes greedy decoding. Most serving interfaces (APIs) treat $\tau = 0$ as an instruction to return the most likely token rather than divide by zero. Temperature 0 is still not perfectly reproducible on GPUs, because two logits that tie to many decimal places can swap order when batch composition changes the order of floating point additions.
 
 ## Truncation sampling
-Even a sensible distribution has a long tail of tokens the model rates as nearly impossible, and across the [example story model](/tutorials/llm-fundamentals/#story-model)'s vocabulary of 4,096 tokens those tiny probabilities add up. If 4,000 junk tokens each hold 0.00005, together they hold 0.2, so one draw in five lands on junk. **Truncation** removes the unlikely tokens before drawing and then performs **renormalization**, dividing the survivors by their total so they add to 1 again.
 
-**Top k sampling** keeps the $k$ most likely tokens, as used in [hierarchical story generation](https://arxiv.org/abs/1805.04833). **Top p sampling** keeps the smallest set of top tokens whose probabilities add to at least $p_{\text{top}}$. It is also called nucleus sampling, from [the same degeneration paper](https://arxiv.org/abs/1904.09751). **Min p sampling** keeps every token whose probability is at least $p_{\min}$ times the leading token's probability ([min p paper](https://arxiv.org/abs/2407.01082)).
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How do top-k, top-p and min-p differ, and when does top-p fail?</p>
+</aside>
 
-On the attic distribution at $T = 1$, the three rules keep different sets. Top k with $k = 3$ keeps dark, cold and dusty, which together hold 0.829. It renormalizes them to 0.506, 0.307 and 0.186. Top p with $p_{\text{top}} = 0.9$ walks down the running totals 0.420, 0.674, 0.829 and 0.922, so it stops at small and keeps four tokens. Min p with $p_{\min} = 0.1$ sets a bar at $0.1 \times 0.420 = 0.042$. Quiet at 0.057 clears it and bright at 0.021 does not, so it keeps five.
+Even a sensible distribution has a long tail of tokens the model rates as nearly impossible, and across the [example story model](/tutorials/llm-fundamentals/#story-model)'s vocabulary of 4,096 tokens those tiny probabilities add up. For example, if 4,000 junk tokens each hold 0.00005, together they hold 0.2, so one draw in five lands on junk. **Truncation** removes the unlikely tokens before drawing and then performs **renormalization**, dividing the survivors by their total so they add to 1 again.
+
+**Top k sampling** keeps the $k$ most likely tokens, as used in [hierarchical story generation](https://arxiv.org/abs/1805.04833). **Top p sampling** keeps the smallest set of top tokens whose probabilities add to at least $p_{\text{top}}$. It is also called nucleus sampling, from [the same degeneration paper](https://arxiv.org/abs/1904.09751).
+
+**Min p sampling** keeps every token whose probability is at least $p_{\min}$ times the leading token's probability ([min p paper](https://arxiv.org/abs/2407.01082)). On the attic distribution at $\tau = 1$, the three rules keep different sets. Top k with $k = 3$ keeps dark, cold and dusty, which together hold 0.829, and renormalizes them to 0.506, 0.307 and 0.186. Top p with $p_{\text{top}} = 0.9$ walks down the running totals 0.420, 0.674, 0.829 and 0.922, so it stops at small and keeps four tokens. Min p with $p_{\min} = 0.1$ sets a bar at $0.1 \times 0.420 = 0.042$. Quiet at 0.057 clears it and bright at 0.021 does not, so it keeps five.
 
 ![Truncation rules](/images/llm-fundamentals/15g-truncation-rules.png)
 
-The rules differ in what they adapt to. Top k ignores the model's confidence, so $k = 3$ is too generous when one token is clearly right and too strict at the start of a sentence. Top p adapts by mass, but on a confident model it can admit junk. If the leader holds 0.80 and the remaining 0.20 is spread at 0.001 per token, reaching 0.95 requires about 150 junk tokens. Min p at 0.05 sets the bar at 0.04 in that case and admits none, which is why it suits the sharply peaked distributions of instruction-tuned models. Most serving stacks apply penalties first, then temperature, then truncation, and reversing temperature and truncation changes which tokens survive. Decoding works through those orderings.
+The rules differ in what they adapt to. Top k ignores the model's confidence, so $k = 3$ is too generous when one token is clearly right and too strict at the start of a sentence, where many words fit. Top p adapts by mass, but on a confident model it can admit junk. For instance, if the leader holds 0.80 and the remaining 0.20 is spread at 0.001 per token, reaching 0.95 requires about 150 junk tokens. Min p at 0.05 sets the bar at 0.04 in that case and admits none, which is why it suits the sharply peaked distributions of instruction-tuned models. Servers apply temperature first and truncation second. The order matters for top p and min p, because temperature changes the probabilities they compare, while top k is unaffected since temperature never changes the ranking.
 
 ## Repetition control stopping and grammar masks
 
-A repeated phrase can make the model more likely to repeat it again. Repetition controls reduce the scores of tokens that already appear in the generated text. Let $c_i$ be the number of times token $i$ has appeared. Each penalty below adjusts its logit before temperature is applied. The **repetition penalty** from [CTRL](https://arxiv.org/abs/1909.05858) divides a positive logit by a factor $\rho$ once a token has appeared at all. The **frequency penalty** subtracts $\lambda_{\text{freq}} c_i$, so it grows with every repeat. The **presence penalty** subtracts $\lambda_{\text{pres}}$ once, however often the token appeared.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does constrained decoding guarantee output that parses as valid JSON?</p>
+<p>Why can repetition penalties hurt code generation?</p>
+</aside>
 
-If "hot" at logit 3.0 has already appeared twice in the attic example, a repetition penalty of $\rho = 1.2$ makes its logit $3.0/1.2 = 2.5$, which ties strong. Its probability falls from 0.420 to 0.305. A frequency penalty of 0.5 subtracts $0.5 \times 2 = 1.0$, leaving 2.0, so hot drops to 0.210 and strong leads at 0.346. A presence penalty of 0.5 subtracts 0.5 once, giving 2.5 and 0.305 again. Unlike the frequency penalty, it would stay there after a tenth repeat. All three are blind to whether the repeat was correct, so they damage code that must reuse variable names and structured formats whose brackets and keys repeat by design.
+A repeated phrase can make the model more likely to repeat it again. Repetition controls lower the logits of tokens that already appear in the generated text. Let $c_i$ be the number of times token $i$ has appeared. The **frequency penalty** subtracts $\lambda_{\text{freq}} c_i$ from its logit, so it grows with every repeat. The **presence penalty** subtracts a fixed $\lambda_{\text{pres}}$ once the token has appeared at all, however often. An older variant from [CTRL](https://arxiv.org/abs/1909.05858), the repetition penalty, divides a positive logit by a factor $\rho$ instead.
 
-Generation also needs a reason to stop. The model can emit an end of sequence token, a special token marking that the text is complete. A **stop sequence** is a string that ends generation when it appears in the decoded text, such as the start of a new user turn. It is matched on text rather than tokens because one string can be split into tokens in several ways. Max tokens from the [prefill and decode phases](#prefill-and-decode-phases) section is the backstop. A reply cut off by it is incomplete, so a well-built client checks which of the three ended the request.
+Suppose dark has already appeared twice in the attic example. A frequency penalty of 0.5 subtracts $0.5 \times 2 = 1.0$, leaving a logit of 2.0, so dark drops from 0.420 to 0.210 and cold now leads at 0.346. A presence penalty of 0.5 subtracts 0.5, giving 2.5 and a probability of 0.305, and it would stay there after a tenth repeat. However, all penalties are blind to whether the repeat was correct, so they damage code that must reuse variable names and structured formats whose brackets and keys repeat by design. Penalties act on the logits before temperature, so the full order is penalties, then temperature, then truncation, then the draw.
 
-**Constrained decoding** forces output to follow a grammar. A grammar is a formal rule set that says which strings are valid, such as a schema listing the fields a JavaScript Object Notation (JSON) object must have. Before sampling each token, the server computes which tokens could still lead to a valid string and sets every other logit to minus infinity, so those tokens get probability 0. This step is called a **logit mask**. Here the schema requires `{"rating": <integer>}` and the text so far is `{"rating": `. The model's top four candidates are "five" at 0.40, "5" at 0.30, a quote mark at 0.20 and "4" at 0.10. Only the two digits are legal, so after masking and renormalizing "5" gets 0.75 and "4" gets 0.25. [Outlines](https://arxiv.org/abs/2307.09702) precomputes the allowed tokens for each grammar state so the mask costs little per step. A completed output parses if generation ends in a valid state. An output cut short by a token limit can still be invalid JSON. In this example, the model put most of its mass on illegal next tokens. A schema that fights the model's habits can therefore lower quality, and putting the schema in the prompt as well usually helps.
+Generation also needs a reason to stop. The model can emit an end of sequence token, one of the special tokens from [Tokenization](/tutorials/llm-fundamentals/tokenization-and-embeddings/), which marks the text as complete. A **stop sequence** is a string that ends generation when it appears in the decoded text, such as the start of a new user turn. It is matched on text rather than tokens because one string can be split into tokens in several ways. **Max tokens** caps how many tokens a request may generate and is the backstop. A reply cut off by it is incomplete, so a well-built client checks which of the three ended the request.
+
+**Constrained decoding** forces output to follow a grammar, a formal rule set that says which strings are valid, such as a schema listing the fields a JavaScript Object Notation (JSON) object must have. Before sampling each token, the server computes which tokens could still lead to a valid string and sets every other logit to minus infinity, so those tokens get probability 0. This step is called a **logit mask**. Here the schema requires `{"rating": <integer>}` and the text so far is `{"rating": `. The model's top four candidates are "five" at 0.40, "5" at 0.30, a quote mark at 0.20 and "4" at 0.10. Only the two digits are legal, so after masking and renormalizing "5" gets 0.75 and "4" gets 0.25. [Outlines](https://arxiv.org/abs/2307.09702) precomputes the allowed tokens for each grammar state so the mask costs little per step. An output cut short by max tokens can still be invalid JSON. In this example the model put most of its mass on illegal tokens, and a schema that fights the model's habits can lower quality, so putting the schema in the prompt as well usually helps.
+
+For decoding settings, a reasonable starting point is temperature 0 for extraction and code, temperature 0.7 with top p 0.95 or min p 0.05 for chat, and a grammar mask whenever the output must parse. Changing one setting at a time and judging it on held-out prompts from the real workload shows which change actually helped.
+
+## Prefill and decode phases
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why is prefill compute bound but decode memory bandwidth bound?</p>
+<p>What are TTFT and TPOT, and which phase drives each?</p>
+</aside>
+
+Every decoding rule above starts from the model's scores, and producing those scores is where the time and money go. A model produces a reply in two phases that run at very different speeds. **Prefill** is the first phase, in which the model processes every prompt token in one parallel pass and produces the probabilities for the first output token. **Decode** is the second phase, in which the model produces one token per step, appends it, and runs again on just that new token. Decode cannot be parallelized across output positions, because token 5 of the answer is unknown until token 4 has been chosen.
+
+The first phase sets the wait before the first token. The second sets the pace of the reply once it starts. **Time to first token**, or TTFT, is the wait from sending a request to seeing the first output token, so it covers queueing plus [prefill](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#prefill-and-decode-bottlenecks). **Time per output token**, or TPOT, is the average gap between later tokens, so it reflects the pace of decoding. A reply of $m$ tokens therefore takes about
+
+$$
+\text{TTFT} + (m - 1) \times \text{TPOT}.
+$$
+
+The two phases are limited by different parts of the GPU. Prefill does a lot of arithmetic for every weight it reads, because each weight multiplies every prompt token, so its speed is set by how fast the GPU computes. Decode does little arithmetic per weight read, because each weight multiplies one new token, so its speed is set by how fast the GPU reads memory. The [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section makes this precise.
+
+From here on the numbers use one reference setup, a 7-billion-parameter model shaped like Llama 2 7B on one H100 GPU. Serving costs become visible at this size.
+
+| Reference value | Symbol | 7B on one H100 |
+|---|---|---|
+| Parameters | $N$ | 6.74 billion |
+| Layers | $L$ | 32 |
+| Key value heads and their width | $h_{\text{kv}}$, $d_{\text{head}}$ | 32 heads of 128 (full multi-head attention) |
+| Weights in [bf16](/tutorials/llm-fundamentals/pretraining-at-scale/#mixed-precision), 2 bytes each | | 13.5 GB |
+| Context window | | 4,096 tokens |
+| GPU memory | | 80 GB |
+| Peak bf16 arithmetic | $F$ | $989 \times 10^{12}$ FLOPs per second |
+| Memory bandwidth | $\beta$ | $3.35 \times 10^{12}$ bytes per second |
+
+Prefill cost follows from the [FLOPs per token](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token) rule. A forward pass costs about $2N$ FLOPs per token, so a 1,000-token prompt costs $2 \times 6.74 \times 10^9 \times 1{,}000 = 1.35 \times 10^{13}$ FLOPs. At 40% of $F$, the same utilization [Pretraining](/tutorials/llm-fundamentals/pretraining-at-scale/#the-compute-budget) assumes for training, prefill takes about 34 ms. TTFT therefore grows roughly in proportion to prompt length until attention's own cost becomes large. The time per decode token comes from memory reads instead, and the bandwidth section works it out.
+
+## The key value cache
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How much KV cache does one token take in a 7B model?</p>
+<p>Why does grouped query attention let one GPU serve more users?</p>
+</aside>
+
+[Attention](/tutorials/llm-fundamentals/attention-and-positional-information/#quadratic-cost-and-the-key-value-cache) showed why the keys and values of earlier tokens never change during generation. The **key value cache**, or KV cache, stores them for every layer so each decode step computes keys and values for the new token only. Without it, every step would recompute them for the whole prefix. The question for serving is how much memory the cache takes.
+
+Per token the cache stores a key and a value (the factor 2) in each of $L$ layers, for $h_{\text{kv}}$ key value heads of width $d_{\text{head}}$, at $s$ bytes per number:
+
+$$
+\text{cache bytes per token} = 2 \times L \times h_{\text{kv}} \times d_{\text{head}} \times s.
+$$
+
+For the 7B in bf16 that is $2 \times 32 \times 32 \times 128 \times 2 = 524{,}288$ bytes, or 0.5 MiB per token. A KiB is $2^{10}$ bytes and a MiB is $2^{20}$ bytes, while MB means $10^6$ bytes and GB means $10^9$ bytes. A full 4,096-token sequence therefore holds 2 GiB of cache, which is 2.15 GB.
+
+The memory budget follows directly. The GPU's 80 GB minus 13.5 GB of weights leaves 66.5 GB, and dividing by 2.15 GB per full-length sequence gives room for 30 users at once. Real servers keep some memory free for temporary working buffers, so the practical number is lower. Seven full-length sequences already hold more cache than the model has weights, which is why the cache, not the weights, decides how many users one GPU can serve.
+
+The 7B keeps a key and value head for each of its 32 query heads. [Head sharing](/tutorials/llm-fundamentals/attention-and-positional-information/#head-sharing) with 8 key value heads instead would cut the cache per token by a factor of 4, so four times as many sequences would fit. That saving is why most recent models use grouped query attention.
+
+## Memory bandwidth bound decoding
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>What limits batch-1 decode speed for a 7B model on an H100?</p>
+<p>Why does batching raise decode throughput almost for free, and when does it stop?</p>
+</aside>
+
+A GPU can do arithmetic far faster than it can fetch the numbers that arithmetic needs. **Memory bandwidth** $\beta$ is how many bytes per second can move from the GPU's main memory, called high bandwidth memory or HBM, to its compute units. **Arithmetic intensity** is the number of FLOPs a computation performs per byte it moves.
+
+A computation is **memory bandwidth bound** when its intensity is too low to keep the compute units busy, so its speed is set by $\beta$. It is compute bound when the reverse holds, and then its speed is set by peak compute $F$. The dividing line is the **ridge point**, the intensity at which both limits take the same time. For the H100 it is $F/\beta = 989 \times 10^{12} / 3.35 \times 10^{12} = 295$ FLOPs per byte. The figure, from [Inference Systems at Scale](/tutorials/llm-deep-dive/inference-systems-at-scale/#the-roofline-model), draws both limits as a roof.
+
+![Roofline model](/images/llm-deep-dive/16h-roofline-model.png)
+
+Decode at batch 1 reads every weight once to produce one token. Each weight is 2 bytes and contributes 2 FLOPs, one multiply and one add, so the intensity is 1 FLOP per byte, about 300 times below the ridge. The step time is then at least the time to read the weights:
+
+$$
+13.5 \text{ GB} / 3.35 \text{ TB/s} = 4.0 \text{ ms},
+$$
+
+so one sequence gets at most about 250 tokens per second. By contrast, prefill of a 1,000-token prompt reuses each weight read for 1,000 tokens, which gives about 1,000 FLOPs per byte. That is above the ridge, which is why the prefill section priced prefill by its FLOPs.
+
+The two phases now combine. A 200-token reply to the 1,000-token prompt takes at least $34 + 199 \times 4.0 \approx 830$ ms, and decode is 96% of it. The same reasoning points to the two ways of making generation cheaper. One is to make each weight read serve more tokens, which is what batching and speculative decoding do. The other is to read fewer bytes per token, which is what quantization does.
+
+<details class="cm-collapse" id="kernel-launch-overhead">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Why small models miss their bandwidth floor: kernel launches and CUDA graphs</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+A **kernel** is one program the GPU runs, such as a single matrix multiplication or one normalization. The CPU launches each kernel, and a launch from Python costs a few microseconds before the GPU does any work. A decode step runs the normalizations, projections, attention and feed-forward network of every block as separate kernels, so a step needs hundreds of launches.
+
+For the 7B, most kernels run longer than a launch takes, so the CPU stays ahead of the GPU and the launch cost mostly hides behind the 4.0 ms of weight reads. The [example story model](/tutorials/llm-fundamentals/#story-model) is different. Its 22.0 MB of weights take only 6.6 µs to read, so each kernel finishes before the next one can be launched, and the step time is set by launch overhead rather than by bytes. A **CUDA graph** records the whole step's kernels once and replays them with a single launch, which removes most of that overhead. Serving engines capture decode steps this way. Fixed costs such as sampling the token and handing it back to the CPU remain, and for a model this small they are still far larger than the bandwidth floor.
+
+</details>
+
+### Batching as the way to reuse each weight read
+
+A **batch** is a group of sequences the GPU advances together in one step. Every sequence in the batch multiplies its own new token by the same weights, so one read of the weights now serves $b$ tokens and the intensity rises to about $b$ FLOPs per byte. **Throughput**, the total tokens per second across all users, therefore grows almost linearly with batch size while the weight read still dominates the step time.
+
+With short contexts the cache adds little, and the gain is close to free. At $b = 64$ the step still takes one 4.0 ms weight read, and the arithmetic needs only 0.87 ms at full peak (about 2.2 ms at the 40% used for prefill), which runs while the weights stream in. Throughput rises 64 times, to about 15,900 tokens per second, while each user's TPOT stays the same. The weights alone would turn compute bound only near a batch of 295, the ridge.
+
+Long contexts change this because every sequence's cache must also be read every step, and that read is not shared. With 16 sequences at 4,096 tokens each, the caches add 34.4 GB to the 13.5 GB of weights. A step then takes 14.3 ms, 72% of the bytes read are cache, and throughput is only about 4.5 times the batch-1 rate for 16 times the users. That is why shrinking the cache per token, through grouped query attention or an 8-bit cache (see [Quantization](#quantization)), raises serving throughput and not only the number of users that fit. [Cache reads](/tutorials/llm-deep-dive/inference-systems-at-scale/#cache-reads) works out where this ceiling sits.
 
 ## Continuous batching and paged attention
 
-Under static batching, requests run as a group until the longest reply finishes. When a shorter request stops, its slot stays idle for the rest of the batch. With four requests that generate 20, 50, 100 and 400 tokens, all four slots stay occupied for 400 steps, so only $570/1{,}600 = 36\%$ of the slot steps produce a token. **Continuous batching** rebuilds the batch at every decode step, so a finished request leaves immediately and a waiting request takes its slot at the next step. The [Orca](https://www.usenix.org/conference/osdi22/presentation/yu) serving system introduced it. With a queue of waiting requests, the slot that frees after 20 steps takes a new request on step 21. The same happens after steps 50 and 100, so all four slots stay busy for all 400 steps. Those 400 steps then produce close to 1,600 tokens instead of 570, about 2.8 times as many. A newcomer's prompt is prefilled in the step it joins, alongside the single new tokens of the other requests. That makes the one step longer and leaves the rest unchanged. On GPT-3 175B, Orca reported 36.9 times the throughput of NVIDIA's FasterTransformer at the same latency.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does continuous batching improve on static batching?</p>
+<p>What problem does PagedAttention solve, and how?</p>
+</aside>
 
-That creates a memory problem, because requests now start and stop at random times and their caches grow by unpredictable amounts. Reserving each request's maximum length up front wastes the unused part. A request with a 100-token prompt that may run to the full 512-token window reserves 512 slots, which is 1.5 MiB on the [example story model](/tutorials/llm-fundamentals/#story-model). If it stops at 140 tokens, it wasted 372 slots, or 1.09 MiB. Freed reservations of different sizes also leave gaps that no new request fits into, which is called **fragmentation**.
+Under static batching, requests run as a group until the longest reply finishes. When a shorter request stops, its slot stays idle for the rest of the batch. For example, four requests that generate 20, 50, 100 and 400 tokens hold their slots for 400 steps, so only 36% of the slot steps produce a token. **Continuous batching** rebuilds the batch at every decode step, so a finished request leaves immediately and a waiting request takes its slot at the next step. The [Orca](https://www.usenix.org/conference/osdi22/presentation/yu) serving system introduced it. With a queue of waiting requests, nearly every slot step produces a token.
 
-**PagedAttention** stores the cache in [fixed-size blocks](/tutorials/llm-deep-dive/inference-systems-at-scale/#paged-memory) of $B$ tokens placed anywhere in memory, usually with $B = 16$. It was introduced with the vLLM server in [Efficient Memory Management for LLM Serving](https://arxiv.org/abs/2309.06180). Each request keeps a **block table**, a short list that maps its first, second and third blocks to physical block numbers. The attention kernel follows that list. A request claims a new block only when its last one is full, so its waste is at most $B - 1$ slots. The 140-token request above needs $\lceil 140/16 \rceil = 9$ blocks, where $\lceil \cdot \rceil$ means rounding up. Those blocks hold 144 slots, so it wastes 4 slots, or 12 KiB. One 16-token block of the example story model's cache is 48 KiB.
+A newcomer's prompt is prefilled in the step it joins, alongside the single new tokens of the other requests. A long prompt would make that one step much longer and stall every other stream. **Chunked prefill** splits a long prompt into pieces and runs one piece per step, which trades a slightly later first token for the newcomer against smooth TPOT for everyone else ([chunked prefill](/tutorials/llm-deep-dive/inference-systems-at-scale/#chunked-prefill)).
+
+Continuous batching creates a memory problem, because requests now start and stop at random times and their caches grow by unpredictable amounts. Reserving each request's maximum length up front wastes the unused part. On the 7B, a request that may run to the full 4,096-token window reserves 2 GiB. If it stops at 140 tokens it used only 70 MiB. Freed reservations of different sizes also leave gaps that no new request fits into, which is called **fragmentation**.
+
+**PagedAttention** stores the cache in [fixed-size blocks](/tutorials/llm-deep-dive/inference-systems-at-scale/#paged-memory) of $B$ tokens placed anywhere in memory, usually with $B = 16$. It was introduced with the vLLM server in [Efficient Memory Management for LLM Serving](https://arxiv.org/abs/2309.06180). Each request keeps a **block table**, a short list that maps its first, second and third blocks to physical block numbers, and the attention kernel follows that list. A request claims a new block only when its last one is full, so its waste is at most $B - 1$ slots. The 140-token request above needs $\lceil 140/16 \rceil = 9$ blocks, where $\lceil \cdot \rceil$ means rounding up, so it wastes 4 slots, 2 MiB instead of nearly 2 GiB.
 
 <details class="cm-steps not-content" data-anim="15g-paged-block-table">
 <summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Paged KV cache</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">Three requests, A, B and C, share a key-value cache of 10 blocks that hold 4 tokens each. A block table hands each request a block only when it needs one, and the example follows it as requests grow, finish and free their blocks.</span></summary>
@@ -166,29 +206,50 @@ That creates a memory problem, because requests now start and stop at random tim
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 6</span>Decode step 3: A reaches 9 tokens and claims block 0. B reaches 6 tokens and samples its end token.</p><img src="/images/steps/15g-paged-block-table/step-06.png" alt="Step 6 of 9: Decode step 3: A reaches 9 tokens and claims block 0. B reaches 6 tokens and samples its end token." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 7</span>B is finished, so blocks 1 and 8 go straight back to the free list. Continuous batching can admit a new request at the very next step instead of waiting for A.</p><img src="/images/steps/15g-paged-block-table/step-07.png" alt="Step 7 of 9: B is finished, so blocks 1 and 8 go straight back to the free list. Continuous batching can admit a new request at the very next step instead of waiting for A." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 8</span>Request C arrives with a 7-token prompt and takes blocks 1 and 8, the ones B just released. A request can waste at most 3 slots, the unfilled end of its last block, so here A wastes 3 slots and C wastes 1.</p><img src="/images/steps/15g-paged-block-table/step-08.png" alt="Step 8 of 9: Request C arrives with a 7-token prompt and takes blocks 1 and 8, the ones B just released. A request can waste at most 3 slots, the unfilled end of its last block, so here A wastes 3 slots and C wastes 1." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 9</span>Reserving the maximum length up front, say 16 tokens per request, would claim 4 contiguous blocks each, so had A, B and C all been active together they would need 12 blocks and C would wait. For the example story model a 16-token block of the cache is 48 KiB.</p><img src="/images/steps/15g-paged-block-table/step-09.png" alt="Step 9 of 9: Reserving the maximum length up front, say 16 tokens per request, would claim 4 contiguous blocks each, so had A, B and C all been active together they would need 12 blocks and C would wait. For the example story model a 16-token block of the cache is 48 KiB." loading="lazy" decoding="async"></li>
+<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 9</span>Reserving the maximum length up front, say 16 tokens per request, would claim 4 contiguous blocks each, so had A, B and C all been active together they would need 12 blocks and C would wait.</p><img src="/images/steps/15g-paged-block-table/step-09.png" alt="Step 9 of 9: Reserving the maximum length up front, say 16 tokens per request, would claim 4 contiguous blocks each, so had A, B and C all been active together they would need 12 blocks and C would wait." loading="lazy" decoding="async"></li>
 </ol>
 <div class="cm-steps-notes">
-<p>Any free block can serve any request, because the attention kernel finds a request's keys and values by following its block table rather than by their place in memory. When request B finishes in the step-by-step figure, its blocks return to the free list and request C takes them at the next step, even though they sit far apart. Fragmentation cannot arise, since requests grow one block at a time and any free block fits that need. The only waste left is the unfilled end of each request's last block. With 16-token blocks that is at most 15 slots, or 45 KiB, against the 1.09 MiB a maximum-length reservation wasted above. The price is a table lookup inside the attention kernel. Smaller blocks would waste even less but make the tables longer and each memory read smaller, and 16 tokens is a common middle ground. This example shrinks the blocks to 4 tokens so each slot is visible.</p>
+<p>Any free block can serve any request, because the attention kernel finds a request's keys and values by following its block table rather than by their place in memory. When request B finishes in the step-by-step figure, its blocks return to the free list and request C takes them at the next step, even though they sit far apart. Fragmentation cannot arise, since requests grow one block at a time and any free block fits that need. The only waste left is the unfilled end of each request's last block. With 16-token blocks that is at most 15 token slots per request, a small fraction of what a maximum-length reservation wastes. The price is a table lookup inside the attention kernel. Smaller blocks would waste even less but make the tables longer and each memory read smaller, and 16 tokens is a common middle ground. This example shrinks the blocks to 4 tokens so each slot is visible.</p>
 </div>
 </details>
 
-Blocks also make sharing cheap, since two requests with the same system prompt can point their tables at the same physical blocks. Inference and Serving covers this as prefix caching.
+When memory still runs out, the scheduler uses **preemption**: it pauses a running request and frees its blocks so others can continue, then recomputes or reloads that request's cache when room returns. Blocks also make sharing cheap, since two requests with the same system prompt can point their tables at the same physical blocks. Keeping those blocks after a request ends, so later requests skip recomputing the shared prefix, is called **prefix caching** ([prefix caching](/tutorials/llm-deep-dive/inference-systems-at-scale/#prefix-caching)).
 
 ## Quantization
-On a small decode batch, the GPU spends much of each step fetching weights. Making each weight smaller means there are fewer bytes to move. **Quantization** stores values with fewer bits and uses a scale for each group to recover approximate values during computation. Common formats are int8 (8-bit integers, one byte) and int4 (4-bit integers, half a byte). Because decode at small batch is memory bandwidth bound, fewer bytes per weight make it faster almost in proportion.
 
-The [example story model](/tutorials/llm-fundamentals/#story-model)'s weights take 22.0 MB in bf16, 11.0 MB in int8 and 5.5 MB in int4. One 16-bit scale per 128 weights adds about 3% to the int4 size and 1.6% to the int8 size. The 6.6 µs floor per token from the [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section falls to about 3.3 µs and 1.6 µs. The example story model would barely get faster, though, since the [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section showed that fixed overhead sets its step time. Its memory gains little too, because the 16.5 MB that int4 frees holds only about 10 more full-length sequences. The saving pays where the bound binds. For a 7-billion-parameter model, int8 and int4 cut 13.5 GB of weights to 6.7 GB and 3.4 GB and the 4.0 ms floor to about 2.0 ms and 1.0 ms, which raises the batch-1 ceiling from 250 to roughly 500 and 1,000 tokens per second before the extra work of converting back to decimals. The freed memory also fits 35 of its 4,096-token sequences on an 80 GB GPU instead of 30.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why does weight-only int4 speed up decode but not prefill?</p>
+<p>Why do outliers make low-bit quantization hard?</p>
+</aside>
 
-In this example the four weights 0.12, −0.40, 0.05 and 0.31 are [quantized](/tutorials/llm-deep-dive/inference-systems-at-scale/#quantization-formats) as one group to int4 with integer levels −7 to 7. The scale is the largest magnitude divided by 7, which is $0.40/7 = 0.0571$. The stored integers are then 2, −7, 1 and 5. They convert back to 0.114, −0.400, 0.057 and 0.286, an error of at most 0.024. An **outlier** is one weight far larger than the rest. If 0.31 is replaced by an outlier of 4.0, the scale becomes $4.0/7 = 0.571$. Then 0.12 and 0.05 both round to 0, so those weights vanish. Outliers are a main reason naive rounding loses accuracy. [GPTQ](https://arxiv.org/abs/2210.17323) adjusts the remaining weights to compensate for each rounding error, and [AWQ](https://arxiv.org/abs/2306.00978) protects the weights that multiply large activations. Both keep int4 quality close to bf16 on many tasks.
+At small batch, the GPU spends most of each decode step fetching weights, so making each weight smaller means fewer bytes to move. **Quantization** stores values with fewer bits and keeps a scale for each group of values to recover approximate numbers during computation. Common formats are int8 (8-bit integers, one byte) and int4 (4-bit integers, half a byte). Because decode at small batch is memory bandwidth bound, fewer bytes per weight make it faster almost in proportion.
 
-**KV cache quantization** applies the same idea to the cache. Storing keys and values in 8-bit floating point halves the example story model's cache to 1.5 KiB per token, or 0.75 MiB per full 512-token sequence, so twice as many sequences fit in the same memory. It also halves the cache reads that limited long-context batching in the [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section. The risks concentrate where small errors compound. Long chains of arithmetic, code, rare languages and very long contexts usually degrade before short chat does. Perplexity measures the model's average uncertainty on held-out text (see [Language Modeling](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/)). It often moves by under 1% and hides those losses, so only the actual target tasks reveal whether a quantized model holds up.
+| 7B weight format | Weight bytes | Batch-1 decode floor | Full 4,096-token sequences that fit |
+|---|---|---|---|
+| bf16 | 13.5 GB | 4.0 ms | 30 |
+| int8 | 6.7 GB | 2.0 ms | 34 |
+| int4, one 16-bit scale per 128 weights | 3.5 GB | 1.0 ms | 35 |
+
+Int4 roughly quadruples the batch-1 ceiling, from about 250 to about 1,000 tokens per second, before the extra work of converting back to decimals. However, it frees little room for users, because the cache, not the weights, fills the memory.
+
+What gets quantized decides which phase speeds up. **Weight-only quantization**, written W8A16 or W4A16 for 8- or 4-bit weights with 16-bit activations, converts the weights back to bf16 inside each matrix multiplication. It cuts the bytes that bound decode, but the arithmetic still runs at bf16 speed, so compute-bound prefill gains almost nothing. By contrast, quantizing both weights and activations to 8 bits, written W8A8 and often done in the 8-bit floating point format FP8, runs the multiplication itself on 8-bit units at twice the bf16 rate on an H100, so it speeds up prefill as well. Activations are harder to quantize than weights, for the outlier reason below, and [Quantization Formats](/tutorials/llm-deep-dive/inference-systems-at-scale/#quantization-formats) compares the formats on the roofline.
+
+In this example the four weights 0.12, −0.40, 0.05 and 0.31 are quantized as one group to int4 with integer levels −7 to 7. The scale is the largest magnitude divided by 7, which is $0.40/7 = 0.0571$. The stored integers are then 2, −7, 1 and 5. They convert back to 0.114, −0.400, 0.057 and 0.286, an error of at most 0.024. An **outlier** is one value far larger than the rest. If 0.31 is replaced by an outlier of 4.0, the scale becomes $4.0/7 = 0.571$. Then 0.12 and 0.05 both round to 0, so those weights vanish. Outliers are a main reason naive rounding loses accuracy. [GPTQ](https://arxiv.org/abs/2210.17323) adjusts the remaining weights to compensate for each rounding error, and [AWQ](https://arxiv.org/abs/2306.00978) protects the weights that multiply large activations. Both keep int4 quality close to bf16 on many tasks.
+
+**KV cache quantization** applies the same idea to the cache. Storing keys and values in 8 bits halves the 7B's cache to 0.25 MiB per token, so 61 full-length sequences fit instead of 30. It also halves the cache reads that limited long-context batching. The risks concentrate where small errors compound. Long chains of arithmetic, code, rare languages and very long contexts usually degrade before short chat does. [Perplexity](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#perplexity) often moves by under 1% and hides those losses, so only the actual target tasks reveal whether a quantized model holds up.
 
 ## Speculative decoding
 
-**Speculative decoding** checks several proposed tokens in a single pass of the larger model. This can make better use of each read of the model’s weights when memory bandwidth limits decoding. An acceptance rule preserves the larger model’s output distribution. It comes from [Leviathan et al.](https://arxiv.org/abs/2211.17192) and [Chen et al.](https://arxiv.org/abs/2302.01318). A small **draft model** proposes $\gamma$ tokens one at a time. Then the large **target model** scores all $\gamma$ positions in one forward pass. The target model is the one whose output we actually want. That pass costs about the same as producing one token, because the [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section showed that a large model's step time goes to reading the weights, and four extra tokens barely raise the arithmetic.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does speculative decoding speed up generation without changing the output distribution?</p>
+<p>When does speculative decoding stop paying off?</p>
+</aside>
 
-Each drafted token $x$ is accepted with probability $\min(1, p(x)/q(x))$, where $q(x)$ is the draft model's probability for it and $p(x)$ is the target's. In practice a uniform draw $u$ between 0 and 1 is compared with that ratio. At the first rejection the target draws a replacement from the leftover distribution $\max(0, p(x) - q(x))$ after rescaling it to sum to 1. Every later draft is discarded. If all $\gamma$ drafts pass, the target's pass already holds the distribution for the next position, so one bonus token comes free. The drafts can also come from extra heads on the target model itself instead of a separate model, and [Inference Systems at Scale](/tutorials/llm-deep-dive/inference-systems-at-scale/#speculative-decoding) compares those variants.
+**Speculative decoding** checks several proposed tokens in a single pass of the large model, so each read of its weights yields more than one token. An acceptance rule preserves the large model's output distribution exactly. It comes from [Leviathan et al.](https://arxiv.org/abs/2211.17192) and [Chen et al.](https://arxiv.org/abs/2302.01318).
+
+A small **draft model** proposes $\gamma$ tokens one at a time. Then the large **target model**, the one whose output we actually want, scores the $\gamma$ drafts in one forward pass, which also gives its distribution for the position after them. That pass costs about the same as producing one token, because decode's step time goes to reading the weights, and a few extra tokens barely raise the arithmetic.
+
+Each drafted token $x$ is accepted with probability $\min(1, p(x)/q(x))$, where $q(x)$ is the draft model's probability for it and $p(x)$ is the target's. In practice a uniform draw $u$ between 0 and 1 is compared with that ratio, and the token is accepted if $u \le p(x)/q(x)$. At the first rejection the target draws a replacement from the leftover distribution $\max(0, p(x) - q(x))$ after rescaling it to sum to 1. Every later draft is discarded. Together the two steps give back exactly the target's distribution: accepting with $p/q$ trims the tokens the draft proposes too often, and resampling from $p - q$ tops up the ones it proposes too rarely. If all $\gamma$ drafts pass, the target's pass already holds the distribution for the next position, so one bonus token comes free. The drafts can also come from extra heads on the target model itself instead of a separate model, and [Inference Systems at Scale](/tutorials/llm-deep-dive/inference-systems-at-scale/#speculative-decoding) compares those variants.
 
 <details class="cm-steps not-content" data-anim="15g-speculative-accept-reject">
 <summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Speculative decoding</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">After &quot;The attic was&quot;, a small draft model guesses four tokens ahead and the large target model checks them in one pass. Each guess is kept or rejected by comparing the two models' probabilities, and the example counts how many tokens a round yields on average.</span></summary>
@@ -211,31 +272,47 @@ This accept and resample rule is a form of **rejection sampling**, drawing from 
 
 ### Expected tokens per round
 
-The **acceptance rate** $\alpha$ is the chance one drafted token survives. Token $j$ of a round appears only if the $j - 1$ drafts before it all passed. With $\alpha = 0.8$ and $\gamma = 4$ the round emits on average
+The **acceptance rate** $\alpha$ is the chance one drafted token survives. Token $j$ of a round appears only if the $j - 1$ drafts before it all passed, so the chances of emitting tokens 1 through $\gamma + 1$ are $1, \alpha, \alpha^2, \ldots, \alpha^\gamma$. Their sum is the expected number of tokens per round:
 
 $$
-1 + \alpha + \alpha^2 + \alpha^3 + \alpha^4 = \frac{1 - \alpha^{\gamma + 1}}{1 - \alpha} = \frac{1 - 0.8^5}{1 - 0.8} = 3.36 \text{ tokens}.
+\frac{1 - \alpha^{\gamma + 1}}{1 - \alpha}.
 $$
 
-The geometric sum on the left adds the chances that tokens 1 through 5 are emitted, and the fraction is its closed form. If the draft is 10 times cheaper than the target, a round costs $1 + 4 \times 0.1 = 1.4$ target steps for 3.36 tokens. That is 0.42 steps per token, a 2.4 times speedup. For a 7-billion-parameter target at the 4.0 ms floor, a round takes 5.6 ms, or 1.7 ms per token. The gain shrinks at large batch sizes, where the target pass is no longer nearly free. It also shrinks with a poorly matched draft, since $\alpha = 0.5$ gives only 1.94 tokens per round.
+With $\alpha = 0.8$ and $\gamma = 4$ that is 3.36 tokens per target pass, the sum the walkthrough's last step adds up. If the draft costs a tenth of the target per token, a round costs $1 + 4 \times 0.1 = 1.4$ target steps for 3.36 tokens, about a 2.4 times speedup. However, the gain shrinks at large batch sizes, where the target pass is no longer nearly free. It also shrinks with a poorly matched draft, since $\alpha = 0.5$ gives only 1.94 tokens per round.
 
 ## Latency diagnosis
-A long wait before the reply begins and a slow stream of tokens usually have different causes. Time to first token helps diagnose the initial wait. Time per output token measures the pace once the reply starts. Measuring both on an idle server and under load helps distinguish the cost of one request from the cost of sharing the server.
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How would you diagnose a slow first token versus a slow token stream?</p>
+</aside>
+
+A long wait before the reply begins and a slow stream of tokens usually have different causes. TTFT diagnoses the initial wait, and TPOT measures the pace once the reply starts. Measuring both on an idle server and under load separates the cost of one request from the cost of sharing the server.
 
 | Symptom | Likely cause | What to measure | Usual fix |
 |---|---|---|---|
-| High time to first token on long prompts | Prefill compute grows with prompt length | TTFT against prompt length on an idle server | Prefix caching of shared system prompts, shorter prompts, tensor parallelism across GPUs |
-| High time to first token only under load | Queueing, or new prefills waiting behind others | Queue time versus prefill time per request | More replicas, chunked prefill that splits long prompts into pieces between decode steps |
-| Slow tokens at batch 1 | Weight reads per step, or fixed launch overhead in a small model | TPOT against the bandwidth floor | int8 or int4 weights, speculative decoding, CUDA graphs |
+| High TTFT on long prompts | Prefill compute grows with prompt length | TTFT against prompt length on an idle server | Prefix caching of shared system prompts, shorter prompts, or tensor parallelism, which splits each weight matrix across several GPUs so they share the arithmetic |
+| High TTFT only under load | Queueing, or new prefills waiting behind others | Queue time versus prefill time per request | More replicas, chunked prefill |
+| Slow tokens at batch 1 | Weight reads per step | TPOT against the bandwidth floor | int8 or int4 weights, speculative decoding |
 | Slow tokens only at high load | Cache reads grow with batch and context | TPOT against batch size and average context | Cap batch size, quantize the cache, choose a grouped query attention model |
 | Requests rejected or preempted | Cache memory full | Cache blocks in use and preemption count | PagedAttention, lower max tokens, more GPUs |
 | Looping or rambling output | Decoding settings | Repeat rate and stop reasons per request | Mild presence penalty, stop sequences, min p |
 
-The table reads from left to right, from what a user notices to what an operator changes. The first four rows form two pairs. One pair is about the wait before the first token and the other about the gaps between later tokens, and inside each pair the question is whether the problem appears on an idle server or only under load. A slow request on an idle server points at the model's own cost. For the example story model, the [prefill and decode phases](#prefill-and-decode-phases) section put that at 18.5 µs of prefill for a 312-token prompt and the [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section at 6.6 µs per decode step, against 4.0 ms per step for a 7-billion-parameter model. A request that is fast alone and slow among others points at sharing, through queueing or through the cache reads that grow with every added sequence. The measurement column turns each guess into a comparison with one of those numbers. A TPOT close to the floor means the GPU already moves bytes as fast as it can, so only fewer bytes per token or more tokens per read will help. A TPOT far above it means something other than the weights is taking the time, such as cache reads under load or, for a model as small as the example story model, launch overhead.
+The table reads from what a user notices to what an operator changes. The first four rows form two pairs, one about the wait before the first token and one about the gaps between later tokens, and inside each pair the question is whether the problem appears on an idle server or only under load. The measurement column compares a number with its floor. A TPOT close to the floor for the bytes being read means the GPU already moves bytes as fast as it can, so only fewer bytes per token or more tokens per read will help. A TPOT far above it means something other than reading is taking the time, such as scheduling or launch overhead.
 
-A chat deployment of the [example story model](/tutorials/llm-fundamentals/#story-model) on one H100 shows how a row gets picked. At busy hours, 200-token replies take about 0.2 seconds instead of the 1.3 ms the [prefill and decode phases](#prefill-and-decode-phases) section predicts. Splitting the latency shows a small TTFT, so the prompt is not the problem. TPOT is about 1 ms, more than a hundred times the 6.6 µs floor. The server reports 2,000 active sequences, each near the full 512 tokens of context. That is the fourth row, and it is the long-context case the [memory bandwidth bound decoding](#memory-bandwidth-bound-decoding) section priced. Each step reads 22.0 MB of weights and 3.15 GB of cache, so more than 99% of the bytes are cache, and reading them alone takes 0.95 ms. The fix from the third row would therefore do almost nothing. Int4 weights save 16.5 MB per step, about 5 µs. An 8-bit cache saves 1.57 GB and brings the reading down to 0.48 ms, which roughly halves a 200-token reply. Quantizing the weights is the familiar move, and only the byte count showed that the cache was the larger target. A 7-billion-parameter model serving 32 sequences of 2,048 tokens gives the same verdict, since 72% of the bytes each step reads are cache. [Inference Systems at Scale](/tutorials/llm-deep-dive/inference-systems-at-scale/#serving-diagnosis) continues the table for servers that already use continuous batching and paged memory.
+A chat deployment of the 7B on one H100 shows how a row gets picked. At busy hours TTFT stays small, but TPOT is about 15 ms, nearly four times the 4.0 ms batch-1 floor. The server is running the long-context batch from the batching section, so the byte count predicts 14.3 ms and the GPU is already reading as fast as it can. That is the fourth row, and 72% of each step's bytes are cache. Int4 weights would cut about 10 GB from each step's read, while an 8-bit cache would cut about 17 GB, so the cache is the larger target even though quantizing weights is the familiar move. [Inference Systems at Scale](/tutorials/llm-deep-dive/inference-systems-at-scale/#serving-diagnosis) continues the table for servers that already use continuous batching and paged memory.
 
-For decoding settings, a reasonable starting point is temperature 0 for extraction and code, temperature 0.7 with top p 0.95 or min p 0.05 for chat, and a grammar mask whenever the output must parse. Changing one setting at a time and judging it on held-out prompts from the real workload shows which change actually helped.
+## Key takeaways
+
+- Greedy decoding takes the argmax at each step; beam search keeps the $W$ best partial outputs, which helps short tasks with one right answer and makes open-ended text bland.
+- Temperature divides the logits by $\tau$ before softmax: $\tau < 1$ sharpens, $\tau > 1$ flattens, the ranking never changes, and $\tau \to 0$ is greedy decoding.
+- Top k keeps a fixed number of tokens, top p keeps a fixed probability mass, and min p keeps tokens above a fraction of the leader; penalties, then temperature, then truncation is the usual order.
+- Prefill processes the prompt in parallel and is compute bound, which sets TTFT; decode produces one token per step and is memory bandwidth bound, which sets TPOT; a reply takes about TTFT $+ (m-1) \times$ TPOT.
+- KV cache bytes per token $= 2 \cdot L \cdot h_{\text{kv}} \cdot d_{\text{head}} \cdot s$, which is 0.5 MiB for the 7B, so the cache, not the weights, limits how many users fit.
+- At batch 1 the decode floor is weight bytes divided by bandwidth, 4.0 ms for the 7B on an H100; batching reuses each weight read for $b$ tokens until per-sequence cache reads dominate.
+- Continuous batching refills finished slots every step; PagedAttention stores the cache in fixed blocks so memory is not wasted on reservations or fragmentation.
+- Weight-only quantization speeds memory-bound decode, W8A8 or FP8 also speeds compute-bound prefill, and speculative decoding yields $(1-\alpha^{\gamma+1})/(1-\alpha)$ tokens per target pass without changing the output distribution.
+
+Every prompt token adds prefill work and every token kept in context occupies cache memory, so these costs price every way of adapting a model to a task.
 
 ---
 

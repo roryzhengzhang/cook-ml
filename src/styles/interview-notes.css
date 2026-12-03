@@ -1,0 +1,147 @@
+/* "Check yourself" questions beside a section.
+ *
+ * Authored in Markdown right after a "##" heading, one <p> per question:
+ *
+ *   <aside class="cm-iq" aria-label="Check yourself">
+ *   <p>First question?</p>
+ *   <p>Second question?</p>
+ *   </aside>
+ *
+ * public/check-yourself.js makes each question a button: a click copies it, with the
+ * section and chapter added so the reader can paste it into an AI assistant, and a
+ * "Copied" pop-up shows for a moment.
+ *
+ * Each question is its own small card, and the stack sits to the side of its section:
+ *   - very wide screens: in the right margin, outside the text column, like comments;
+ *   - medium screens: floated right inside the text column, with the prose wrapping;
+ *   - phones: stacked under the heading (there is no side to put it on).
+ */
+
+.sl-markdown-content aside.cm-iq {
+  --cm-iq-width: 15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-block: 0.75rem 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.sl-markdown-content aside.cm-iq::before {
+  content: 'Check yourself';
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-color-text-accent);
+}
+
+/* One card per question; the whole card is the copy button. */
+.sl-markdown-content aside.cm-iq > p {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--sl-color-hairline);
+  border-left: 2px solid color-mix(in srgb, var(--sl-color-text-accent) 55%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--cm-surface-tint) 70%, transparent);
+  color: var(--sl-color-gray-2);
+  transition: border-color 0.15s ease;
+}
+
+.sl-markdown-content aside.cm-iq > p:hover,
+.sl-markdown-content aside.cm-iq > p[data-copied] {
+  border-color: color-mix(in srgb, var(--sl-color-text-accent) 40%, transparent);
+  border-left-color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content aside.cm-iq .cm-iq-btn {
+  display: block;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sl-markdown-content aside.cm-iq > p:hover .cm-iq-btn {
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content aside.cm-iq .cm-iq-btn:focus-visible {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+}
+
+/* A small pop-up above the card, shown for a moment after copying. */
+.sl-markdown-content aside.cm-iq .cm-iq-toast {
+  position: absolute;
+  inset-block-end: calc(100% + 0.35rem);
+  inset-inline-end: 0.5rem;
+  z-index: 2;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  background: var(--sl-color-white);
+  color: var(--sl-color-black);
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+  animation: cm-iq-toast 0.15s ease-out;
+}
+
+.sl-markdown-content aside.cm-iq .cm-iq-toast[hidden] { display: none; }
+
+@keyframes cm-iq-toast {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-markdown-content aside.cm-iq .cm-iq-toast { animation: none; }
+}
+
+/* Medium screens: float the stack to the right inside the text column. Wide blocks
+   (figures, equations, cards, code) start below it instead of running underneath,
+   and each section's stack stays inside its own section. */
+@media (min-width: 40rem) and (max-width: 89.99rem) {
+  .sl-markdown-content aside.cm-iq {
+    float: right;
+    clear: right;
+    width: var(--cm-iq-width);
+    margin: 0.4rem 0 1rem 1.5rem;
+  }
+
+  .sl-markdown-content > :is(.sl-heading-wrapper.level-h2, h2, hr, .katex-display, table, pre,
+      .expressive-code, details, figure, p:has(> img)) {
+    clear: right;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .sl-markdown-content aside.cm-iq {
+    --cm-iq-width: 13rem;
+  }
+}
+
+/* Very wide screens: reserve a right margin on pages that have questions, and float
+   each stack into it beside its heading. The text column keeps its normal width. */
+@media (min-width: 90rem) {
+  :root:has(aside.cm-iq) .sl-container {
+    max-width: calc(var(--sl-content-width) + 18rem);
+    padding-inline-end: 18rem;
+    box-sizing: border-box;
+  }
+
+  .sl-markdown-content aside.cm-iq {
+    --cm-iq-width: 16rem;
+    float: right;
+    clear: right;
+    width: var(--cm-iq-width);
+    margin: 0.4rem calc(-1 * (var(--cm-iq-width) + 2rem)) 1rem 0;
+  }
+}

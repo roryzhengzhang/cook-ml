@@ -4,38 +4,47 @@ description: "How byte pair encoding cuts text into tokens, and how each token b
 sidebar:
   order: 2
   label: "Tokenization"
-lastUpdated: 2026-11-23
+lastUpdated: 2026-12-02
 ---
 
-In [Language Modeling](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#text-as-a-token-sequence), the story tokenizer used five tokens for “the cat sat”. Two of them were spaces. A tokenizer with entries for “ cat” and “ sat” can write the same sentence in three tokens. Each token takes up one position in the model’s input, so a choice as small as where the spaces go changes how much text fits.
+Before a model can predict anything, text has to become token IDs and then vectors. The story model’s tokenizer writes “the cat sat” as five tokens, and two of them are spaces. By contrast, a tokenizer with entries for “ cat” and “ sat” can write the same sentence in three tokens. Each token takes up one position in the model’s input, so a choice as small as where the spaces go changes how much text fits.
 
 ![Three segmentations](/images/llm-fundamentals/15b-three-segmentations.png)
 
 ## Text units
 
-A character tokenizer only needs about a hundred symbols to spell ordinary English. It can spell a new name as long as it has the letters. The cost is a longer input. “Unbelievably, tokenizers split words.” takes 37 positions because even a space or a comma gets a position of its own. The number of positions the model processes is its **sequence length**.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does tokenizer choice change how much text fits in the context window?</p>
+</aside>
 
-A word tokenizer can fit the same sentence into six positions if it has entries for all four words and both punctuation marks. A fixed word list runs into trouble when a story introduces a name like “Okonkwo”. If “Okonkwo”, the typo “recieve” and the code identifier “x_train” are all missing from the list, they all get the same **unknown token**, such as `<unk>`. Their different spellings now look identical to the model.
+A character tokenizer only needs about a hundred symbols to spell ordinary English. It can spell a new name as long as it has the letters. The cost is a longer input. For example, “Unbelievably, tokenizers split words.” takes 37 positions because even a space or a comma gets a position of its own. The number of positions the model processes is its **sequence length**.
 
-A **subword** tokenizer can spend one position on a common word and several on a rarer one. In the figure, GPT-2 keeps “ split” and “ words” whole. It spells “Unbelievably” with “Un”, “bel”, “iev” and “ably”. The whole sentence takes ten tokens, and those tokens still preserve its spelling.
+A word tokenizer can fit the same sentence into six positions if it has entries for all four words and both punctuation marks. However, a fixed word list runs into trouble when a story introduces a name like “Okonkwo”. If “Okonkwo”, the typo “recieve” and the code identifier “x_train” are all missing from the list, they all get the same **unknown token**, such as `<unk>`. Their different spellings now look identical to the model.
 
-That choice can decide whether the [example story model](/tutorials/llm-fundamentals/#story-model) sees the end of a story. Its **context window** holds 512 tokens. A 150-word TinyStories story would take about 765 character tokens at the corpus average of 5.1 characters per word, counting spaces. If the model could read only the first 512, it would miss the ending.
+A **subword** tokenizer can spend one position on a common word and several on a rarer one. In the figure, GPT-2 (an earlier OpenAI model whose tokenizer is widely studied) keeps “ split” and “ words” whole. It spells “Unbelievably” with “Un”, “bel”, “iev” and “ably”. The whole sentence takes ten tokens, and those tokens still preserve its spelling.
 
-The story tokenizer averages about 2.22 tokens per word, as the [vocabulary size](#vocabulary-size) section measures. At that rate, the same story takes about 333 tokens. The model now has room for the whole thing.
+That choice can decide whether the [example story model](/tutorials/llm-fundamentals/#story-model) sees the end of a story. Its **context window**, the most tokens it can read at once, holds 512 tokens. For instance, a 150-word TinyStories story would take about 765 character tokens at the corpus average of 5.1 characters per word, counting spaces. If the model could read only the first 512, it would miss the ending.
 
-Shorter inputs also save [attention](/tutorials/llm-fundamentals/attention-and-positional-information/#quadratic-cost-and-the-key-value-cache) work. When the model reaches the final period in the figure, it has 36 earlier positions to consider with characters and nine with GPT-2 tokens. This reduction applies throughout the sentence because every token adds another position to compare.
+The story model’s subword tokenizer averages about 2.22 tokens per word, as the step-by-step example in the [vocabulary size](#vocabulary-size) section measures. At that rate, the same story takes about 333 tokens, and the whole thing fits. Shorter inputs also save compute, because every layer does work for every position and [attention](/tutorials/llm-fundamentals/attention-and-positional-information/#quadratic-cost-and-the-key-value-cache) compares each position with the earlier ones.
+
+So subwords sit between the two extremes. They keep sequences nearly as short as words, and once the base pieces include single bytes, nothing is ever unknown.
 
 ## Byte pair encoding
 
-**Byte pair encoding**, or BPE, is a common tokenization algorithm.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does BPE training choose merges, and how does encoding apply them?</p>
+<p>How does BPE tokenize a word it never saw in training?</p>
+</aside>
 
-BPE learns from a body of text called the **training corpus**. **Pre-tokenization** splits that text into chunks. BPE breaks each chunk into small units such as bytes and counts neighboring pairs within each chunk.
+**Byte pair encoding**, or BPE, is a common algorithm for learning subword pieces.
+
+BPE learns from a body of text called the **training corpus**. **Pre-tokenization** first splits that text into chunks, roughly words, so no learned piece crosses a chunk boundary. BPE breaks each chunk into small units such as letters or bytes and counts neighboring pairs within each chunk.
 
 A **merge** joins the most frequent pair into one piece. BPE adds that piece to the vocabulary and uses it wherever the pair occurs. Each merge changes which pieces are neighbors, so BPE counts the pairs again before choosing the next one. Training stops when the vocabulary reaches its target size or no pairs remain. The **merge list** records the choices in order.
 
 ### The algorithm step by step
 
-Training decides which merges are available. **Encoding** uses that finished list to turn new text into token IDs. In Algorithm 1, the **base symbols** are the pieces training starts with. The small corpus below starts with letters. A byte-level tokenizer starts with bytes.
+Training decides which merges are available. **Encoding** uses that finished list to turn new text into token IDs. In Algorithm 1, the **base symbols** are the pieces training starts with. The small corpus below starts with letters. Real tokenizers usually start with bytes, as the [byte level fallback](#byte-level-fallback) section explains.
 
 <figure class="cm-algo not-content"><figcaption class="cm-algo-head"><span class="cm-algo-tag">Algorithm 1</span><span class="cm-algo-name">BPE training</span></figcaption><div class="cm-algo-io"><div class="cm-algo-io-row"><span class="cm-algo-io-label">Input</span><span class="cm-algo-io-body"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">a training corpus and a target vocabulary size</span></span></span></span></span></span></div><div class="cm-algo-io-row"><span class="cm-algo-io-label">Output</span><span class="cm-algo-io-body"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">the base symbols and the merge list</span></span></span></span></span></span></div></div><ol class="cm-algo-lines"><li style="--indent:0"><span class="cm-algo-ln">1</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">split the corpus into words and count how often each word appears</span></span></span></span></span></span></li><li style="--indent:0"><span class="cm-algo-ln">2</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">break every word into base symbols, which form the starting vocabulary</span></span></span></span></span></span></li><li style="--indent:0"><span class="cm-algo-ln">3</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord textbf">while </span></span><span class="mord text"><span class="mord">the vocabulary is smaller than the target size</span></span><span class="mord text"><span class="mord textbf"> do</span></span></span></span></span></span></li><li style="--indent:1"><span class="cm-algo-ln">4</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">count every pair of neighboring symbols in all the words</span></span></span></span></span></span></li><li style="--indent:1"><span class="cm-algo-ln">5</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord textbf">if </span></span><span class="mord text"><span class="mord">no pairs are left</span></span><span class="mord text"><span class="mord textbf"> then stop</span></span></span></span></span></span></li><li style="--indent:1"><span class="cm-algo-ln">6</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">pick the pair with the highest count</span></span></span></span></span></span></li><li style="--indent:1"><span class="cm-algo-ln">7</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">add the pair to the merge list and its joined symbol to the vocabulary</span></span></span></span></span></span></li><li style="--indent:1"><span class="cm-algo-ln">8</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">in every word, join that pair into one symbol wherever it appears, left to right</span></span></span></span></span></span></li><li style="--indent:0"><span class="cm-algo-ln">9</span><span class="cm-algo-code"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord textbf">return </span></span><span class="mord text"><span class="mord">the base symbols and the merge list</span></span></span></span></span></span></li></ol></figure>
 
@@ -96,41 +105,62 @@ Choosing the most frequent pair in the current splits is a **greedy** choice. Th
 
 </details>
 
-Real tokenizers often start with the 256 possible byte values. This is **byte-level BPE**. As the [byte level fallback](#byte-level-fallback) section shows, starting with bytes is one way to represent unfamiliar text. Rules for digits can also change the result. GPT-2 encodes “ the lowest price is 12345” as Ġthe, Ġlowest, Ġprice, Ġis, Ġ123, and 45. SmolLM2 and Llama 2 split every digit into its own token. The training corpus also matters. English-heavy text teaches the tokenizer many English pieces, so it may have to use shorter pieces for other languages or code, as the [fertility](#fertility) section shows.
-
 ## WordPiece and Unigram tokenizers
 
-In the small corpus from the [byte pair encoding](#byte-pair-encoding) section, BPE joined w and e first because they appeared together 11 times. Those letters are also common on their own. The pair s t appears nine times, and every s is followed by t. A merge rule that rewards this pattern can put s and t ahead of w and e.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How do BPE, WordPiece and Unigram differ in building a vocabulary?</p>
+</aside>
 
-**WordPiece** also builds larger pieces from smaller ones. A common way to explain its scoring rule is to divide the pair count by how often each piece appears on its own. The division gives a pair credit for occurring together more often than the individual counts would suggest. BERT ([Devlin et al.](https://arxiv.org/abs/1810.04805)) uses WordPiece with a vocabulary of about 30,000.
+In the small corpus from the [byte pair encoding](#byte-pair-encoding) section, BPE joined w and e first because they appeared together 11 times. Those letters are also common on their own. By contrast, the pair s t appears nine times, and every s is followed by t. A merge rule that rewards this pattern can put s and t ahead of w and e.
+
+**WordPiece** also builds larger pieces from smaller ones. A common way to explain its scoring rule is to divide the pair count by how often each piece appears in total. The division gives a pair credit for occurring together more often than the individual counts would suggest. BERT ([Devlin et al.](https://arxiv.org/abs/1810.04805)) uses WordPiece with a vocabulary of about 30,000.
 
 $$
 \text{score}(a, b) = \frac{c(a\,b)}{c(a)\,c(b)}
 $$
 
-In the formula, $c(a\,b)$ counts the pair and $c(a)$ and $c(b)$ count the pieces separately. The corpus has counts $c(\text{s}) = 9$, $c(\text{t}) = 9$, $c(\text{w}) = 16$, and $c(\text{e}) = 17$. The pair s t scores $9/(9 \times 9) = 0.111$. The more frequent w e pair scores $11/(16 \times 17) = 0.040$. Its larger numerator is outweighed by how common both letters are.
+In the formula, $c(a\,b)$ counts the pair and $c(a)$ and $c(b)$ count the pieces separately. In the toy corpus, s and t each appear 9 times, w appears 16 times and e appears 17 times.
+
+- The pair s t scores $9/(9 \times 9) \approx 0.111$.
+- The pair w e scores $11/(16 \times 17) \approx 0.040$.
+
+The w e pair is more frequent, but both of its letters are so common that WordPiece would merge s and t first.
+
+<details class="cm-collapse" id="wordpiece-more-than-chance">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Why the WordPiece score measures “more often than chance”</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
 The same example shows what “more often than chance” means. The 79 letters make 63 neighboring pairs. If each side of a pair were drawn independently in proportion to the letter counts, s t would appear about $63 \times (9/79) \times (9/79) \approx 0.8$ times. Its nine actual occurrences are about 11 times that estimate. The pair w e occurs 11 times against about 2.7 expected, or about four times as often. The ratio of actual to expected count is the WordPiece score times $79^2/63$. That constant is the same for every pair, so it leaves the ranking the same.
 
-This is the likelihood intuition. A simple model that treats the letters independently badly underestimates how often s and t occur together. Giving that pair its own piece can raise the probability the simple model assigns to the training text. WordPiece also marks pieces that continue a word with `##`, so “tokenization” can split into `token` and `##ization`.
+</details>
+
+This is the likelihood intuition. A simple model that treats the letters as independent badly underestimates how often s and t occur together. Giving that pair its own piece raises the probability that such a model assigns to the training text, so WordPiece picks merges by likelihood rather than by raw frequency. WordPiece also marks pieces that continue a word with `##`, so “tokenization” can split into `token` and `##ization`.
 
 A **Unigram tokenizer** ([Kudo](https://arxiv.org/abs/1804.10959)) starts with a large list of candidate pieces. It assigns each one a probability $p(\cdot)$ and scores each possible split by multiplying the probabilities of its pieces. This works like the sentence probability in [Language Modeling](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#the-chain-rule-of-probability), with the simpler assumption here that each piece has a fixed probability.
 
-For “lowest”, suppose $p(\text{low}) = 0.10$, $p(\text{est}) = 0.05$, $p(\text{lo}) = 0.08$, and $p(\text{west}) = 0.04$. Give each single letter probability 0.02. Then low + est scores $0.10 \times 0.05 = 0.005$, lo + west scores $0.08 \times 0.04 = 0.0032$, and six single letters score $0.02^6 \approx 6 \times 10^{-11}$. The tokenizer picks low + est because it has the highest score. Training re-estimates the probabilities and removes pieces whose removal hurts the corpus probability least. This removal is called **pruning**.
+For “lowest”, suppose $p(\text{low}) = 0.10$, $p(\text{est}) = 0.05$, $p(\text{lo}) = 0.08$, and $p(\text{west}) = 0.04$. Then low + est scores $0.10 \times 0.05 = 0.005$ and lo + west scores $0.08 \times 0.04 = 0.0032$. Spelling the word with six single letters would score far lower. The tokenizer picks low + est because it has the highest score. Training re-estimates the probabilities and removes pieces whose removal hurts the corpus probability least. This removal is called **pruning**. BPE and WordPiece grow a vocabulary upward by merging, while Unigram shrinks a large one by pruning.
 
 BPE and Unigram decide which pieces to keep. **SentencePiece** ([Kudo and Richardson](https://arxiv.org/abs/1808.06226)) is a library that can run either method on raw text. It treats the space as a symbol shown as ▁. For example, “Hello world” can become ▁Hello and ▁world. This approach works for text without spaces between words, such as Chinese, Japanese, and Thai. Llama 2 uses a 32,000-entry SentencePiece BPE tokenizer ([Touvron et al.](https://arxiv.org/abs/2307.09288)).
 
 ## Byte level fallback
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Byte fallback vs byte-level BPE: how does each avoid unknown tokens?</p>
+</aside>
+
 A tokenizer can learn useful pieces from millions of words and still encounter a character outside its vocabulary. Tokenizers use bytes to handle this in two different ways. Byte fallback uses bytes for characters the tokenizer would otherwise mark as unknown. Byte-level BPE starts with bytes for every input and applies its learned merges to them.
 
-A **byte** is a number from 0 to 255. **UTF-8** is a rule for storing Unicode text as bytes. A single code point takes one to four bytes. The letter a takes just the byte 61 in hexadecimal. An accented letter such as é takes two bytes, a Devanagari letter or 東 takes three, and 😀 takes four. That is why a byte tokenizer can spend several tokens on one visible letter before any merges help.
-
-UTF-8 uses the first byte to indicate the length, and the following bytes have values from 80 to BF in hexadecimal. That structure lets a decoder put the bytes back together. An individual token may end in the middle of a character, so its bytes can look garbled in isolation and still decode correctly as part of the complete text.
+Unicode gives every character a number called its **code point**, such as U+00E9 for é. **UTF-8**, the encoding most text uses, stores each code point as one to four bytes, where a byte is a number from 0 to 255. For example, the letter a takes just the byte 61 in hexadecimal. An accented letter such as é takes two bytes, a Devanagari letter or 東 takes three, and 😀 takes four. So “café” has four characters but five bytes, because é needs two. A byte tokenizer can spend several tokens on one visible letter before any merges help.
 
 ![Utf8 bytes](/images/llm-fundamentals/15b-utf8-bytes.png)
 
-For example, UTF-8 encodes “café” one code point at a time. A code point is the number Unicode assigns to a character, such as `U+00E9` for `é`. Each row shows that character’s bytes in hexadecimal and adds them to the end of the sequence.
+An individual token may end in the middle of a character. Its bytes then look garbled on their own and display as �, but they still decode correctly as part of the complete text.
+
+<details class="cm-collapse" id="utf8-cafe-bytes">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">How UTF-8 spells “café” and marks where each character starts</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+UTF-8 uses the first byte of a character to indicate its length, and the following bytes have values from 80 to BF in hexadecimal. That structure lets a decoder put the bytes back together even when a tokenizer has split one character across tokens.
+
+UTF-8 encodes “café” one code point at a time. Each row shows that character’s bytes in hexadecimal and adds them to the end of the sequence.
 
 | Character | Unicode code point | UTF-8 bytes | Bytes so far |
 |---|---|---|---|
@@ -141,25 +171,118 @@ For example, UTF-8 encodes “café” one code point at a time. A code point is
 
 The four characters take five bytes because `é` uses the two bytes `C3 A9`.
 
+</details>
+
 **Byte fallback** reserves one token for each of the 256 possible bytes. If the tokenizer has no piece for 東, it can use three byte tokens to spell it. Llama 2 combines character-based BPE with byte fallback.
 
-**Byte-level BPE** starts with all 256 possible byte values in its vocabulary, one token per byte. Training adds tokens for learned merges and keeps all 256 byte tokens, so the tokenizer can encode text even when no merge applies. GPT-2’s tokenizer ([Radford et al.](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)) uses five tokens for “ 東京”, which contains one space and two characters stored in seven bytes. Some of the tokens represent only part of a character and display as � on their own. The [example story model](/tutorials/llm-fundamentals/#story-model) also uses byte-level BPE, with byte IDs 0 to 255. Its learned merges leave the characters in “ 東京” as separate byte tokens. Counting the space, it uses all seven bytes as tokens.
+**Byte-level BPE** starts with all 256 possible byte values in its vocabulary, one token per byte. Training adds tokens for learned merges and keeps all 256 byte tokens, so the tokenizer can encode text even when no merge applies. For example, GPT-2’s tokenizer ([Radford et al.](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)) uses five tokens for “ 東京”, which contains one space and two characters stored in seven bytes. Some of the tokens represent only part of a character and display as � on their own. The [example story model](/tutorials/llm-fundamentals/#story-model) also uses byte-level BPE, with byte IDs 0 to 255. Its learned merges leave the characters in “ 東京” as separate byte tokens. Counting the space, it uses all seven bytes as tokens.
 
-Both approaches can represent any valid UTF-8 text. If the tokenizer changes the text through normalization before encoding, decoding recovers that normalized spelling and spacing. Being able to represent a character is the first step. The model still has to learn what those pieces mean, and a string that breaks into many rare pieces takes up more of the context window. The [fertility](#fertility) section shows how large that cost can be.
+Both approaches can represent any valid UTF-8 text, so neither needs an unknown token. Some tokenizers first normalize the text, rewriting it into a standard form, for example by lowercasing it or by storing an e followed by a separate accent mark as the single character é. Decoding then returns the normalized text rather than the original. Being able to represent a character is only the first step. The model still has to learn what the pieces mean, and the next two sections show where that goes wrong.
+
+## Tokenization failure modes
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why do LLMs struggle to count the letters in strawberry?</p>
+<p>What are glitch tokens, and why do they exist?</p>
+</aside>
+
+The model reads token IDs, not letters. Several well-known failures follow from that, and each traces back to a tokenizer choice.
+
+The examples below use GPT-2’s tokens. GPT-2 uses byte-level BPE and displays each byte as a printable character, so its tokens can be shown as text. The space byte displays as Ġ. The token Ġcat is therefore “ cat” with its leading space.
+
+A tokenizer can preserve a word even when the model struggles to count its letters. For example, GPT-2 encodes `" strawberry"` as the single token Ġstrawberry. To count the three letters `r`, the model needs to recover the spelling from what it learned about the whole piece. Without the leading space, the tokenizer uses `st`, `raw`, and `berry`. The new split still leaves the counting to the model. A character-aware tool can read the decoded word and count the letters directly.
+
+A single space can change which vector the model reads. For instance, GPT-2 assigns ID 9246 to `"cat"` and 3797 to `" cat"`. Both take one position, but each ID looks up a different row and was trained in different contexts. The story tokenizer handles this case differently by giving the space its own token.
+
+Digits are split by the same frequency rules as words. GPT-2 encodes “ the lowest price is 12345” as Ġthe, Ġlowest, Ġprice, Ġis, Ġ123, and 45. Where a number breaks depends on which digit strings were common in the training corpus, so the same digit position can land in different pieces in different numbers. That makes arithmetic harder to learn. SmolLM2 and Llama 2 split every digit into its own token instead.
+
+The tokenizer and the model can learn from different text. For example, a piece might be frequent when the tokenizer learns its vocabulary and rare in the model’s training data after filtering. An **under-trained token** then gets few chances to learn how it is used, either as an input or as the next-token target. The output softmax can still update its row on examples where another token comes next. Some under-trained entries can trigger unrelated responses or repetition. These are informally called **glitch tokens**. [Fishing for Magikarp](https://aclanthology.org/2024.emnlp-main.649/) documents examples and traces them to gaps between the corpora.
+
+## Fertility
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why can the same sentence cost far more tokens in Hindi than English?</p>
+</aside>
+
+A tokenizer can use one token for a common word in one language and several for its translation in another. **Fertility** is the average number of tokens per word. It depends on how much of that language the tokenizer’s training text covered. English-heavy text teaches the tokenizer many English pieces, so other languages and code fall back to shorter pieces.
+
+Consider “The doctor said the test results will be ready next week”. GPT-2 uses 12 tokens for its 11 English words, a fertility of about 1.1. The Hindi translation takes 94 tokens, about 7.8 times as many. A Devanagari letter needs three UTF-8 bytes, which can become three separate tokens if the tokenizer has no suitable merge.
+
+That ratio shows up wherever tokens are counted. The same context window holds roughly an eighth as much Hindi text. The model does the same work per token, so the same content costs about 7.8 times the compute, and a service that bills per token charges about 7.8 times as much. A tokenizer trained on multilingual text narrows the gap. Qwen2.5’s tokenizer needs 58 tokens for the Hindi sentence, still about 4.8 times its English count.
+
+![Fertility across languages](/images/llm-fundamentals/15b-fertility-across-languages.png)
+
+<details class="cm-collapse" id="fertility-token-premium">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Token premiums across languages and tokenizers</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+The **token premium** compares the token counts of translations that say the same thing, with English as the baseline. For the doctor sentence, GPT-2 uses 79 tokens for Russian and 94 for Hindi, or 6.6 and 7.8 times its English count. Even the Spanish and German translations use about 2.4 times as many tokens as English. Sharing an alphabet helps only so much when the tokenizer learned mostly English merges.
+
+Qwen2.5 learned its 151,665 pieces from multilingual text. It uses 20 tokens for the Russian sentence, about a quarter of GPT-2’s count. The Chinese translation takes just 8 tokens because common Chinese strings can be single pieces. Hindi remains the most expensive of the languages shown for Qwen2.5.
+
+[Petrov et al.](https://arxiv.org/abs/2305.15425) measured premiums above 10 for some tokenizer and language pairs. The [example story model](/tutorials/llm-fundamentals/#story-model) shows how that can happen. Its tokenizer learned from English children’s stories. For the same sentence, it uses 24 English tokens and 159 Hindi tokens, about 6.6 times as many, because the Hindi sentence uses one token per byte. At that rate, 512 Hindi tokens hold roughly as much content as 77 English tokens.
+
+Billing follows the same ratio. If the GPT-2 ratio held for a longer answer of 130 English tokens, the Hindi version would take about 1,020 tokens. The figure uses a single sentence, so a production estimate needs representative text from each language.
+
+</details>
+
+## Special tokens and chat templates
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why mark chat roles with reserved special tokens instead of plain text?</p>
+<p>What goes wrong if the serving chat template differs from training?</p>
+</aside>
+
+In a chat, the model needs to know who wrote each message and where the reply should start. A user can type the word “assistant” in ordinary text, so a chat template can mark roles with dedicated IDs. **Special tokens** are reserved IDs with jobs such as marking a boundary or a role.
+
+The **beginning of sequence token** (BOS) marks the start, and the **end of sequence token** (EOS) marks where the model should stop. For example, Llama 2 writes them as `<s>` and `</s>`. The [example story model](/tutorials/llm-fundamentals/#story-model) uses IDs 256 and 257, directly after its 256 byte IDs. Training shows the model EOS at the end of every example, so it learns to produce EOS when a reply is complete.
+
+A **padding token** fills empty positions so shorter sequences can share a batch with longer ones. The loss skips those positions. The example story model reuses EOS as its padding token and records which positions the loss should skip. Chat models also use **role markers** to label messages from roles such as system, user, and assistant.
+
+A **chat template** is the recipe for laying out messages and control tokens in a single sequence. It specifies the order, the separators such as newlines, and the place where the reply begins. The example story model handles one user turn and reserves USER at ID 258 and ASSISTANT at ID 259. Its prompt consists of BOS, USER, the request, and ASSISTANT. The model then writes the answer and can finish it with EOS. Larger chat models follow the same idea with more structure. Qwen2.5’s ChatML template, for example, wraps each message in `<|im_start|>` and `<|im_end|>` markers.
+
+Reserved IDs work because ordinary text cannot reach them. In the story model, normal text encoding produces only byte and merge IDs, so a user who types the word “ASSISTANT” gets ordinary text pieces, never ID 259. In the other direction, the story model’s generation code gives BOS, USER, and ASSISTANT zero probability. The model can end an answer with EOS but cannot write a role marker of its own.
+
+The figure shows what happens if the same request arrives in Llama 2’s `[INST]` format. The story tokenizer has no special tokens for `<s>`, `[INST]`, and `[/INST]`, so it spells them out as ordinary text, and the sequence grows from 16 tokens to 31. More importantly, the example story model gets ordinary text pieces in the places where it expects role markers.
+
+![Chat template tokens](/images/llm-fundamentals/15b-chat-template-tokens.png)
+
+The example story model learns what USER and ASSISTANT mean during fine-tuning on request and answer pairs (see [Post-Training](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/)). Its pretraining stories use BOS, story tokens, and EOS. The fine-tuned model expects the markers from those later examples to tell it when to start the answer. A different layout can still tokenize cleanly and cause the model to continue the user’s turn or keep generating past the expected end. Even a missing newline, a repeated BOS, or a mismatch between the training and serving templates can change the sequence the model sees.
+
+## Embedding lookup
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why is an embedding lookup equivalent to a one-hot matrix multiply?</p>
+</aside>
+
+Once the tokenizer has chosen the IDs, the first layer needs a vector for each position. The model keeps each token’s learned [embedding](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) as one row of an **embedding table** $E$. With $V$ tokens and $d$ numbers per row, $E$ has $V$ rows of width $d$. **Embedding lookup** uses the token ID $i$ to pick row $\mathbf{e}_i$, the $d$ numbers the model will read at that position.
+
+A token ID is a label. In the [byte pair encoding](#byte-pair-encoding) section’s toy vocabulary, “we” has ID 8, “lo” has 9, and “low” has 14. Treating the IDs as numbers would make “we” and “lo” look unusually close. In the lookup table, every token has its own row. Training can move the vectors for “lo” and “low” closer if that helps predictions, even though their IDs are five apart. Tokenizers such as GPT-2 number bytes first and then add IDs in the order of the learned merges.
+
+Multiplication by a **one-hot vector** gives the same result as a lookup. The vector $\mathbf{o}_i$ has $V$ entries. It puts 1 at position $i$ and 0 everywhere else. In $\mathbf{o}_i E = \mathbf{e}_i$, multiplying by zero drops every row except $i$, and multiplying by one keeps the selected row exactly. Real code reads the row directly, because the multiplication would spend almost all its work on zeros. The one-hot view still matters. It shows that a lookup is an ordinary linear layer with weight matrix $E$, so training updates the table by gradient descent like any other weights.
+
+The [example story model](/tutorials/llm-fundamentals/#story-model) stores 4,096 rows of 384 learned numbers, for 1,572,864 parameters in the table. At four bytes per number, the table takes about 6.3 MB.
+
+The lookup also tells us which rows learn from the input. If a token never appears in a batch, the lookups in that batch never use its row, so they give it zero gradient. For example, in one 512-token input, at least 3,584 of the 4,096 rows receive no signal from lookups. Rare tokens therefore learn slowly, which matters when choosing the vocabulary size. The story model also uses the table to score outputs, as the [weight tying](#weight-tying) section explains, so the softmax can still give a row some gradient when its token is absent.
+
+At the input, each occurrence of a token starts from the same embedding row, whatever its neighbors are. [Attention](/tutorials/llm-fundamentals/attention-and-positional-information/) shows how the model can use position and surrounding text to make those occurrences behave differently.
 
 ## Vocabulary size
 
-A bigger vocabulary can shorten the same story by keeping more text in one token. Each new token also needs a row of learned numbers for the model to read it. That row is the token’s **embedding**. With $V$ tokens and $d$ numbers per row, the **embedding table** $E$ has $V$ rows of width $d$.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>What are the costs and benefits of a larger vocabulary?</p>
+</aside>
 
-The **output head** $W$ has the same shape. In the [neural language model diagram](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models), it takes the final hidden vector $\mathbf{h}$ from the Transformer blocks and produces one raw score, or logit $z_j$, for every token $j$. [Softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax) turns the scores into next-token probabilities.
+The embedding table has one row per token, so the vocabulary size $V$ sets its height. A bigger vocabulary keeps more text in one token and shortens the same story. It pays for that in three places.
 
-Each learned number in a table is one **parameter**. With separate embedding and output tables, each new token adds a row of width $d$ to each table, for $2d$ more parameters. Models that use weight tying share one table, so each new token adds $d$ parameters, as the [weight tying](#weight-tying) section explains.
+The first cost is parameters. The [output head](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) $W$ has the same $V \times d$ shape as $E$. It takes the final hidden vector $\mathbf{h}$ from the Transformer blocks and produces one logit $z_j$ for every token $j$, and [softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax) turns the logits into next-token probabilities. With separate embedding and output tables, each new token adds a row of width $d$ to each table, for $2d$ more parameters. Models that use [weight tying](#weight-tying) share one table, so each new token adds $d$ parameters.
 
-A bigger vocabulary can save work by giving the model fewer tokens, but each remaining token becomes more expensive to score. Reading the input embedding takes one row lookup. The output head compares the final vector with every row. Counting a multiplication and an addition for each entry gives $2 \times d \times V$ [floating-point operations (FLOPs)](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token) per token. At a fixed width, doubling the vocabulary doubles the work in the output head per token.
+The second cost is compute. Reading the input embedding takes one row lookup, but the output head compares the final vector with every row. Counting a multiplication and an addition for each entry gives $2 \times d \times V$ [floating-point operations (FLOPs)](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token) per token. At a fixed width, doubling the vocabulary doubles the work in the output head per token.
+
+The third cost is training signal per row. A larger table spreads the same corpus over more rows, so each row is trained less often, and the last merges in a large vocabulary join pairs that appeared only a handful of times. A bigger vocabulary pays off only when the shorter sequences save more than these costs add.
 
 ### Practice: Comparison of 4,096 and 16,384 vocabularies
 
-Both vocabularies below were trained with byte-level BPE on the same 20,000 stories. The smaller vocabulary is the one the example story model uses. The comparison starts with how many tokens each uses for the same text, then asks whether the shorter sequence pays for the larger table.
+Both vocabularies below were trained with byte-level BPE on the same 20,000 stories. The smaller vocabulary is the one the example story model uses. The comparison starts with how many tokens each uses for the same text, then asks whether the shorter sequence pays for the larger table. The answer is no: the larger vocabulary cuts tokens by only about 2% and does about 40% more work for the same text.
 
 <details class="cm-steps not-content" data-walkthrough="comparison-of-4-096-and-16-384-vocabularies">
 <summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Vocabulary size comparison</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">The example story model's 4,096-token vocabulary is compared with a 16,384-token one trained the same way on the same 20,000 TinyStories stories, and both are measured on 1,500 held-out stories. The comparison counts tokens per word, compute per 1,000 words, logit memory and how often each row of the table gets trained.</span></summary>
@@ -174,81 +297,31 @@ Both vocabularies below were trained with byte-level BPE on the same 20,000 stor
 
 ![Vocabulary compute per word](/images/llm-fundamentals/15b-vocabulary-compute-per-word.png)
 
-The figure shows where extra entries stop paying for themselves. Going from 512 to 1,024 cuts tokens per word from 2.96 to 2.53, about 15%. Going from 8,192 to 16,384 only cuts them from 2.180 to 2.173. Even then, the head doubles from 6.3 to 12.6 million FLOPs per token. The lowest compute in this sweep is at 2,048 entries. The example story model’s 4,096 costs about 3% more per word and gives 4% shorter sequences, so more of each story fits into the window. The sweep stops at 16,384. In this corpus, all 13,236 distinct pre-tokenized pieces can already be written as single tokens after 17,013 merges.
+The figure extends the comparison to a sweep of sizes. Early doublings cut tokens per word sharply, later ones barely move it, and every doubling doubles the output head’s cost. Compute per word is lowest at 2,048 entries in this sweep. The example story model’s 4,096 costs about 3% more per word and gives 4% shorter sequences, so more of each story fits into the window.
 
-TinyStories uses many of the same simple words, so extra entries save little after a point. A corpus with more varied text can benefit from more merges. Model width matters too. The head grows with $d \times V$, while the body grows with $d^2$ for a fixed number of blocks.
+The answer changes with scale and data. The head grows with $d \times V$, while the Transformer blocks that make up the rest of the model grow with $d^2$ for a fixed number of blocks ([Transformer Block](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#parameter-counting) shows why), so in a wide model the head is a small share of the work. Varied, multilingual text also has more useful pieces to learn than TinyStories. That is part of the case for the large vocabularies of multilingual models, such as Llama 3’s 128,000 entries.
+
+<details class="cm-collapse" id="vocabulary-sweep-numbers">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">The vocabulary sweep in numbers, and the Llama 2 7B case</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+In the sweep, going from 512 to 1,024 cuts tokens per word from 2.96 to 2.53, about 15%. Going from 8,192 to 16,384 only cuts them from 2.180 to 2.173. Even then, the head doubles from 6.3 to 12.6 million FLOPs per token. The sweep stops at 16,384. In this corpus, all 13,236 distinct pre-tokenized pieces can already be written as single tokens after 17,013 merges.
+
+TinyStories uses many of the same simple words, so extra entries save little after a point. A corpus with more varied text can benefit from more merges.
 
 Llama 2 7B has width 4,096. Its 32,000-entry head costs about 262 million FLOPs per token alongside about 13 billion for the body. Quadrupling the vocabulary adds about 6% per token in that comparison, so a 15% reduction in the number of tokens could more than pay for it. Shorter sequences also save context space and attention work, which this figure does not count. That is part of the case for larger vocabularies in multilingual models.
 
-## Fertility
-A tokenizer can use one token for a common word in one language and several for its translation in another. **Fertility** $F$ is the average number of tokens per word. It depends on how much of that language the tokenizer’s training text covered and which pieces it learned.
-
-Consider “The doctor said the test results will be ready next week”. GPT-2 uses 12 tokens for its 11 English words, a fertility of about $12/11 \approx 1.1$. The Russian translation takes 79 tokens, and the Hindi translation takes 94. Relative to the English sentence, those are 6.6 and 7.8 times as many. Even the Spanish and German translations use about 2.4 times as many tokens as English. Sharing an alphabet helps only so much when the tokenizer learned mostly English merges.
-
-Qwen2.5 learned its 151,665 pieces from multilingual text. It uses 20 tokens for the Russian sentence, about a quarter of GPT-2’s count. The Chinese translation takes just 8 tokens because common Chinese strings can be single pieces. Hindi remains the most expensive of the languages shown for Qwen2.5, at 58 tokens or about 4.8 times its English count. A Devanagari letter needs three UTF-8 bytes, which can become three separate tokens if the tokenizer has no suitable merge.
-
-![Fertility across languages](/images/llm-fundamentals/15b-fertility-across-languages.png)
-
-The **token premium** compares the token counts of translations that say the same thing. The English count is the baseline here. [Petrov et al.](https://arxiv.org/abs/2305.15425) measured premiums above 10 for some tokenizer and language pairs. The [example story model](/tutorials/llm-fundamentals/#story-model) shows how that can happen. Its tokenizer learned from English children’s stories. For the same example, it uses 24 English tokens and 159 Hindi tokens, about 6.6 times as many. The Hindi sentence uses one token per byte. That difference affects how much text fits in the window. At the rates in this example, 512 Hindi tokens hold roughly as much content as 77 English tokens with that tokenizer. The model still does about 22.0 million FLOPs of weight arithmetic per token. Billing per token can show the same effect. If the GPT-2 ratio held for a longer answer of 130 English tokens, the Hindi version would take about 1,020 tokens and cost about 7.8 times as much at the same rate. The figure uses a single sentence. A production estimate needs representative text from each language.
-
-### Tokenization failure modes
-
-A tokenizer can preserve a word even when the model struggles to count its letters. GPT-2 encodes `" strawberry"` as one token. To count the three letters `r`, the model needs to recover the spelling from what it learned about the whole piece. Without the leading space, the tokenizer uses `st`, `raw`, and `berry`. The new split still leaves the counting to the model. A character-aware tool can read the decoded word and count the letters directly.
-
-A single space can change which vector the model reads. GPT-2 assigns ID 9246 to `"cat"` and 3797 to `" cat"`. Both take one position, but each ID looks up a different row and was trained in different contexts. The story tokenizer handles this case differently by giving the space its own token.
-
-The tokenizer and the model can learn from different text. A piece might be frequent when the tokenizer learns its vocabulary and rare in the model’s training data after filtering. An **under-trained token** then gets few chances to learn how it is used, either as an input or as the next-token target. The output softmax can still update its row on examples where another token comes next. Some under-trained entries can trigger unrelated responses or repetition. These are informally called **glitch tokens**. [Fishing for Magikarp](https://aclanthology.org/2024.emnlp-main.649/) documents examples and traces them to gaps between the corpora.
-
-## Special tokens and chat templates
-
-In a chat, the model needs to know who wrote each message and where the reply should start. A user can type the word “assistant” in ordinary text, so a chat template can mark roles with dedicated IDs. **Special tokens** are reserved IDs with jobs such as marking a boundary or a role.
-
-The **beginning of sequence token** (BOS) marks the start. The **end of sequence token** (EOS) marks where the model should stop. Llama 2 writes them as `<s>` and `</s>`. The [example story model](/tutorials/llm-fundamentals/#story-model) uses IDs 256 and 257, directly after its 256 byte IDs. Training shows the model EOS at the end of examples so it learns to produce it when a reply is complete.
-
-A **padding token** fills empty positions so shorter sequences can share a batch with longer ones. The loss skips those positions. The example story model reuses EOS for unused slots at the end of a packed row and records which slots to skip. Chat models also use **role markers** to label messages from roles such as system, user, and assistant.
-
-A **chat template** is the recipe for laying out messages and control tokens in a single sequence. It specifies the order, the separators such as newlines, and the place where the reply begins. The example story model handles one user turn and reserves USER at ID 258 and ASSISTANT at ID 259. Its prompt consists of BOS, USER, the request, and ASSISTANT. The model then writes the answer and can finish it with EOS. “Use these words: kite, duck.” takes 13 tokens on its own and 16 after adding the three prompt markers. “Use” takes two pieces, “U” and “se”. Normal text encoding produces only byte and merge IDs, so it cannot accidentally turn a typed word into one of the reserved IDs 256 to 259. During generation, the notebook allows EOS and blocks BOS, USER, and ASSISTANT. Larger chat models add more structure. One three-message example under Qwen2.5’s ChatML template takes 26 tokens, including three `<|im_start|>` and three `<|im_end|>` markers.
-
-The figure also shows what happens if the same request arrives in Llama 2’s `[INST]` format. The story tokenizer spells out `<s>`, `[INST]`, and `[/INST]` as ordinary text. That takes 31 tokens, nearly twice as many as the expected prompt. More importantly, the example story model gets ordinary text pieces in the places where it expects role markers.
-
-![Chat template tokens](/images/llm-fundamentals/15b-chat-template-tokens.png)
-
-The example story model learns what USER and ASSISTANT mean during **fine-tuning** on request and answer pairs (see [Post-Training](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/)). Its pretraining stories use BOS, story tokens, and EOS. The fine-tuned model expects the markers from those later examples to tell it when to start the answer. A different layout can still tokenize cleanly and cause the model to continue the user’s turn or keep generating past the expected end. Even a missing newline, a repeated BOS, or a mismatch between the training and serving templates can change the sequence the model sees.
-
-## Embedding lookup
-
-Once the tokenizer has chosen the IDs, the first layer needs a vector for each position. **Embedding lookup** uses the token ID $i$ to pick a row from the embedding table $E$. The row $\mathbf{e}_i$ contains the $d$ numbers the model will read. The practice example below shows how both methods pick the same row.
-
-A token ID is a label. In the [byte pair encoding](#byte-pair-encoding) section’s toy vocabulary, “we” has ID 8, “lo” has 9, and “low” has 14. Treating the IDs as numbers would make “we” and “lo” look unusually close. In the lookup table, every token has its own row. Training can move the vectors for “lo” and “low” closer if that helps predictions, even though their IDs are five apart. Tokenizers such as GPT-2 number bytes first and then add IDs in the order of the learned merges.
-
-Multiplication by a **one-hot vector** gives the same result as a lookup. The vector $\mathbf{o}_i$ has $V$ entries. It puts 1 at position $i$ and 0 everywhere else. In $\mathbf{o}_i E = \mathbf{e}_i$, multiplying by zero drops every row except $i$, and multiplying by one keeps the selected row exactly.
-
-A row lookup is a direct memory read. The [example story model](/tutorials/llm-fundamentals/#story-model) stores 4,096 rows of 384 learned numbers, for 1,572,864 parameters in the table. At four bytes per number in float32, the table takes about 6.3 MB. One lookup reads 384 numbers, or 1,536 bytes. A full 512-token context reads at most 512 distinct rows. The model stacks the selected rows into a $512 \times 384$ matrix with 196,608 numbers, about 0.79 MB, and sends it to the first layer.
-
-### Practice: A lookup computed both ways
-
-The example picks out “cat” from a vocabulary of five tokens. A direct lookup reads one row. The one-hot multiplication shows why that is the row we want.
-
-<details class="cm-steps not-content" data-walkthrough="a-lookup-computed-both-ways">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Embedding lookup</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">A five-token vocabulary gives each token a row of 3 learned numbers. The example fetches the vector for &quot;cat&quot;, id 1, once by multiplying a one-hot vector by the table and once by reading the row directly.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The table has five tokens and width <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">d = 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>.</span> The tokens are the, cat, sat, on, and mat, with IDs 0 to 4. Their rows are the (0.1, 0.3, −0.2), cat (0.7, −0.4, 0.5), sat (−0.3, 0.8, 0.1), on (0, 0, −0.6), and mat (0.6, −0.3, 0.4).</div><img src="/images/steps/15b-embedding-lookup/step-01.png" alt="Step 1 of 5, Embedding lookup" loading="lazy" decoding="async"></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The token cat has id 1, so its one-hot vector is <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">o</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{o}_1 = (0, 1, 0, 0, 0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">o</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span></span></span></span>.</span></div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>For the first coordinate, multiply the first number of every row by its one-hot entry and add the results. That gives <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo stretchy="false">(</mo><mn>0.1</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo stretchy="false">(</mo><mn>0.7</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0</mn><mo stretchy="false">(</mo><mo>−</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0</mn><mo stretchy="false">(</mo><mn>0.0</mn><mo stretchy="false">)</mo><mo>+</mo><mn>0</mn><mo stretchy="false">(</mo><mn>0.6</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">0(0.1) + 1(0.7) + 0(-0.3) + 0(0.0) + 0(0.6) = 0.7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0</span><span class="mopen">(</span><span class="mord">0.1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mopen">(</span><span class="mord">0.7</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0</span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0</span><span class="mopen">(</span><span class="mord">0.0</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0</span><span class="mopen">(</span><span class="mord">0.6</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.7</span></span></span></span>.</span> The other coordinates are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.4</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">1 \times (-0.4) = -0.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.4</span></span></span></span> and <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>0.5</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">1 \times 0.5 = 0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span>,</span> because the same row is selected each time.</div><img src="/images/steps/15b-embedding-lookup/step-04.png" alt="Step 3 of 5, Embedding lookup" loading="lazy" decoding="async"></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>The result is (0.7, −0.4, 0.5), exactly what the lookup reads from row 1.</div><img src="/images/steps/15b-embedding-lookup/step-05.png" alt="Step 4 of 5, Embedding lookup" loading="lazy" decoding="async"></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>At the example story model’s scale, a dense multiplication would spend <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>4,096</mn><mo>×</mo><mn>384</mn><mo>=</mo><mn>3,145,728</mn></mrow><annotation encoding="application/x-tex">2 \times 4{,}096 \times 384 = 3{,}145{,}728</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">096</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">384</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">145</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">728</span></span></span></span> FLOPs on the same selection. The lookup just reads 384 entries, or 1,536 bytes in <a href="/tutorials/llm-fundamentals/pretraining-at-scale/#mixed-precision">float32</a>.</div><img src="/images/steps/15b-embedding-lookup/step-06.png" alt="Step 5 of 5, Embedding lookup" loading="lazy" decoding="async"></li>
-</ol>
 </details>
-
-The lookup tells us which rows get a training signal from the input. A parameter’s **gradient** measures how the loss changes when that parameter increases. Training moves against the gradient. If a token never appears in a batch, the lookups in that batch never use its row, so they give it zero gradient. In one 512-token input, at least 3,584 of the 4,096 rows receive no signal from lookups.
-
-The example story model also uses the table to score outputs, as the [weight tying](#weight-tying) section explains. The softmax can therefore give the same row a gradient when other tokens appear as targets. At the input, each occurrence of a token still starts from the same embedding row. [Attention](/tutorials/llm-fundamentals/attention-and-positional-information/) shows how the model can use position and surrounding text to make those occurrences behave differently.
 
 ## Embedding geometry
 
-The vectors learned for “cat” and “dog” can point much more nearly in the same direction than those for “cat” and “car”. To describe that difference, we need a way to compare directions even when one vector is longer than the other.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why compare embeddings with cosine similarity rather than the dot product?</p>
+<p>What does it mean for an embedding space to be anisotropic?</p>
+</aside>
 
-The **dot product** of vectors $\mathbf{u}$ and $\mathbf{v}$ multiplies matching coordinates and adds them. If two vectors point in similar directions, their dot product can be large. Making either vector longer can also increase it. **Cosine similarity** divides by both lengths to measure just the angle $\theta$ between them.
+Knowing how big the table is, we can ask what its rows look like. As [Language Modeling](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) showed, tokens used in similar contexts end up with similar vectors. The vectors learned for “cat” and “dog” can point much more nearly in the same direction than those for “cat” and “car”. To describe that difference, we need a way to compare directions even when one vector is longer than the other.
+
+The [dot product](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) $\mathbf{u} \cdot \mathbf{v}$ multiplies matching coordinates and adds them. If two vectors point in similar directions, their dot product can be large, but making either vector longer also increases it. **Cosine similarity** divides by both lengths to measure just the angle $\theta$ between them.
 
 $$
 \cos\theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\lVert \mathbf{u} \rVert \, \lVert \mathbf{v} \rVert}
@@ -256,9 +329,7 @@ $$
 
 In the formula, $\mathbf{u} \cdot \mathbf{v}$ is the dot product and $\lVert \mathbf{u} \rVert$ is the length of $\mathbf{u}$, found by taking the square root of the sum of its squared coordinates. A cosine of 1 means the directions agree, 0 means the vectors are perpendicular, and −1 means they point in opposite directions.
 
-The figure uses three two-number embeddings. They are cat (3, 1), dog (2, 2), and car (−1, 3). Cat and dog have dot product $3 \times 2 + 1 \times 2 = 8$. Their lengths are $\sqrt{10} \approx 3.162$ and $\sqrt{8} \approx 2.828$, so their cosine is $8 / 8.944 \approx 0.894$. That is an angle of about 27 degrees. Cat and car have dot product $3 \times (-1) + 1 \times 3 = 0$, so they are perpendicular.
-
-Stretching cat to (6, 2) doubles its dot product with dog to 16 and doubles its length. The two changes cancel in the cosine, which stays at 0.894. That is why cosine works for searches that care about direction even when the vectors have different lengths.
+The figure uses three two-number embeddings: cat (3, 1), dog (2, 2), and car (−1, 3). Cat and dog have dot product 8 and lengths $\sqrt{10}$ and $\sqrt{8}$, so their cosine is $8/\sqrt{80} \approx 0.89$, an angle of about 27 degrees. Cat and car have dot product $-3 + 3 = 0$, so they are perpendicular. Stretching cat to (6, 2) doubles both its dot product with dog and its length, so the cosine stays at 0.89. That is why cosine works for searches that care about direction even when the vectors have different lengths.
 
 ![Cosine similarity](/images/llm-fundamentals/15b-cosine-similarity.png)
 
@@ -268,9 +339,13 @@ Real embedding tables can be **anisotropic**. Many rows share a common direction
 
 ## Weight tying
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p>What are the pros and cons of tying input and output embeddings?</p>
+</aside>
+
 The input table turns “cat” into a vector. The output head goes the other way. It scores “cat” and every other token against the final vector. Both need one row of $d$ numbers for each of the $V$ tokens, so one table can do both jobs.
 
-**Weight tying** means learning one shared table. The output head is the embedding table, so $W = E$. To score token $j$, the model takes the dot product $z_j = \mathbf{h} \cdot \mathbf{e}_j$ with that token’s own embedding. The same row then learns from times the token appears in the input and from the loss on the output scores. [Press and Wolf](https://arxiv.org/abs/1608.05859) found that this can also improve language modeling.
+**Weight tying** means learning one shared table. The output head is the embedding table, so $W = E$. To score token $j$, the model takes the dot product $z_j = \mathbf{h} \cdot \mathbf{e}_j$ with that token’s own embedding. The same row then learns both from the times the token appears in the input and from the loss on the output scores. [Press and Wolf](https://arxiv.org/abs/1608.05859) found that this can also improve language modeling. Sharing is sensible because both jobs reward the same geometry: tokens that fit similar contexts should have similar vectors.
 
 | Approach | Pros | Cons |
 |---|---|---|
@@ -279,11 +354,20 @@ The input table turns “cat” into a vector. The output head goes the other wa
 
 The [example story model](/tutorials/llm-fundamentals/#story-model) saves 1,572,864 parameters by tying the tables. It would have 12,587,904 parameters with separate tables, so sharing removes 12.5% of that total and saves about 6.3 MB of float32 weights.
 
-The saving matters most when the table accounts for a large share of the model’s parameters. At the same vocabulary size and model width, both designs do the same scoring arithmetic in the output head. [Parameter Efficient Adaptation](/tutorials/llm-deep-dive/parameter-efficient-adaptation/#sharing-levels) covers other ways of sharing weights.
+The saving matters most when the table accounts for a large share of the model’s parameters. At the same vocabulary size and model width, both designs do the same scoring arithmetic in the output head. [Parameter Efficient Adaptation](/tutorials/llm-deep-dive/parameter-efficient-adaptation/#sharing-levels) covers other ways of sharing weights. Recent models use both designs, even within one model family, and a model’s published configuration records the choice in a flag such as `tie_word_embeddings`.
 
-Recent models use both designs, even within one family. Qwen3.5-0.8B and Gemma 4 31B IT tie the tables. Qwen3.5-9B and DeepSeek V4.1 Flash keep them separate. Their published configurations record the choice in `tie_word_embeddings` ([Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/config.json), [Gemma 4 31B IT](https://huggingface.co/google/gemma-4-31B-it/blob/main/config.json), [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json), [DeepSeek V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)).
+## Key takeaways
 
-At this point one position holds one embedding vector. The [Attention chapter](/tutorials/llm-fundamentals/attention-and-positional-information/#token-mixing) starts from those vectors and shows how they pass information between positions.
+- A tokenizer trades sequence length against coverage. Characters give long sequences, whole words leave rare words unknown, and subwords give short sequences without unknown words.
+- BPE training repeatedly merges the most frequent adjacent pair and records the merge list. Encoding new text applies those merges in the order they were learned.
+- WordPiece scores a pair by its count divided by the counts of its parts, so it prefers pairs that occur together more often than chance. Unigram starts from a large vocabulary and prunes it.
+- Byte-level BPE and byte fallback include all 256 byte values, so any UTF-8 text can be encoded without an unknown token, at the cost of several tokens for a rare multi-byte character.
+- The model sees tokens, not letters. That explains trouble with counting letters, different IDs for “cat” and “ cat”, inconsistent digit splits, and under-trained glitch tokens. A language with high fertility gets less text into the same window and pays more per sentence.
+- Special tokens such as BOS, EOS, padding, and role markers are reserved IDs that ordinary text cannot produce. A chat template lays them out, and serving with a different template than the model was tuned on degrades its behavior.
+- Embedding lookup selects row $i$ of the $V \times d$ table $E$, which equals multiplying a one-hot vector by $E$. A bigger $V$ shortens sequences but adds $2d$ parameters per token (or $d$ when tied), $2dV$ output-head FLOPs per token, and rarer rows.
+- Cosine similarity compares embedding directions, and tokens used in similar contexts end up with similar vectors. Weight tying reuses $E$ as the output head and saves $V \times d$ parameters.
+
+Each position now holds one vector that depends only on its own token: “cat” starts from the same row wherever it appears, so these vectors alone cannot tell “the cat chased the dog” from “the dog chased the cat”.
 
 ---
 

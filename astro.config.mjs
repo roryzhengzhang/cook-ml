@@ -64,6 +64,7 @@ export default defineConfig({
         './src/styles/notebook-panel.css',
         './src/styles/notebook-reader.css',
         './src/styles/link-preview.css',
+        './src/styles/interview-notes.css',
       ],
       components: {
         Header: './src/components/Header.astro',
@@ -81,6 +82,7 @@ export default defineConfig({
         // Hover previews for links in tutorial text (see public/link-preview.js).
         { tag: 'script', attrs: { src: '/link-preview.js', defer: true } },
         { tag: 'script', attrs: { src: '/story-codepad.js', defer: true } },
+        { tag: 'script', attrs: { src: '/check-yourself.js', defer: true } },
       ],
       sidebar: [
         { label: 'Tutorials', link: '/tutorials/' },

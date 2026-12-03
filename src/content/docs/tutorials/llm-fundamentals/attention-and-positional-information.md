@@ -4,32 +4,28 @@ description: "How queries, keys and values let tokens read each other, and how p
 sidebar:
   order: 3
   label: "Attention"
-lastUpdated: 2026-11-23
+lastUpdated: 2026-12-02
 ---
 
-A word like “it” means very little on its own. Up in Lily’s attic, changing one verb makes “it” refer to two different things.
+A token's embedding is the same in every text, yet what a word means depends on the words around it. In the two sentences below, only the verb changes, yet “it” refers to different objects.
 
 > Lily set her scarf beside the lantern. She lit **it**.
 >
 > Lily set her scarf beside the lantern. She wore **it**.
 
-Both objects sit in the same places, yet the verb flips what “it” means. “Lit” points back to the lantern, while “wore” reaches further back to the scarf. To predict whether the next sentence is about light or warmth, a model has to connect “it” to the right earlier words, even when they sit several words away.
+Both objects sit in the same places, yet the verb flips what “it” means. “Lit” points back to the lantern, while “wore” reaches further back to the scarf. To predict whether the next sentence is about light or warmth, a model has to connect “it” to the right earlier words, even when they sit several words away, and it has to know which words came first.
 
-**Attention** is how the model makes those connections. Each token looks across its **context**, the positions it is allowed to read, and gives higher weights to the ones that matter most. Blending information with those weights lets “it” pull in details mainly from “lantern” in the first passage and “scarf” in the second.
+<span id="token-mixing"></span>
 
-[![For “lit”, the query (0, 1) and key (1, 1) give a dot product of 0 × 1 + 1 × 1 = 1. Scaling gives about 0.71. The causal mask and softmax give weights of about 33% for “she”, 67% for “lit” and 0% for “it”. Multiplying each value vector by its weight and adding the results gives about (1.34, 0.33).](/images/llm-fundamentals/15c-causal-self-attention.png)](/images/llm-fundamentals/15c-causal-self-attention.png)
+**Attention** is how a [Transformer](https://arxiv.org/abs/1706.03762) makes those connections. A token starts from the same [embedding](/tutorials/llm-fundamentals/tokenization-and-embeddings/#embedding-lookup) in every text, and attention updates that vector with information from other positions, which is why it is also called token mixing. Each token looks across its **context**, the positions it is allowed to read, gives higher weights to the ones that matter most, and blends their information with those weights. The weights come from what the vectors contain rather than from distance, so a token far back can count for more than a nearby one. Attention runs again in every layer. For example, an earlier layer can bring information from the verb into the vector for “it”, and a later layer can use that clue to give more weight to “lantern” after “lit” and to “scarf” after “wore”.
 
-When the model updates “lit”, only “she” and “lit” can contribute. Giving the later “it” zero weight lets the model predict that word from “she lit”.
-
-We’ll work through the arithmetic on just “she lit it”. We’ll reuse those numbers to see how a causal mask blocks future words and how position changes the scores. Longer stories leave more positions to compare, which matters for both computation and memory.
-
-## Token mixing
-
-The same token starts with the same embedding in every context. **Token mixing** lets the model update that vector using information from other positions. In a [Transformer](https://arxiv.org/abs/1706.03762), attention uses the current vectors to decide how much each available position contributes. A token farther back can contribute more than a nearby one.
-
-An earlier layer can bring information from the verb into the vector for “it”. In the next layer, that vector can look for different clues in the two passages. Both nouns are already in the prefix, so attention can give more weight to “lantern” after “lit” and more to “scarf” after “wore”.
+The worked examples use just “she lit it”.
 
 ## Queries keys and values
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>What roles do queries, keys and values play in attention?</p>
+</aside>
 
 In “she lit it”, the verb gives the model a clue about what “it” refers to. Attention uses three vectors per token to decide which words are relevant and what information to take from them.
 
@@ -37,17 +33,23 @@ In “she lit it”, the verb gives the model a clue about what “it” refers 
 - The **key** $k_j$ represents the features of token $j$ that a query can match. The stronger the match, the higher the attention score for token $j$.
 - The **value** $v_j$ represents the information token $j$ contributes. The attention weight determines how much of that information is mixed into the update.
 
-Each vector is made by a **projection**, which multiplies the token vector by a learned **matrix**. A matrix is a rectangular table of numbers. The three projections are $q_i = x_iW_Q$, $k_j = x_jW_K$ and $v_j = x_jW_V$. Multiplying a row vector by a matrix means each output number is the sum of the vector's entries times one column of the matrix.
+Each of the three comes from a learned **projection** of the token’s current vector $x_i$, written as a row: $q_i = x_iW_Q$, $k_j = x_jW_K$ and $v_j = x_jW_V$. Training learns the weight matrices $W_Q$, $W_K$ and $W_V$. Attention for one token then takes three steps.
 
 $$
 s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d_k}}, \qquad a_{ij} = \frac{e^{s_{ij}}}{\sum_{j'} e^{s_{ij'}}}, \qquad o_i = \sum_j a_{ij}\, v_j
 $$
 
-The **dot product** $q_i \cdot k_j$ multiplies matching entries and adds them, so it is large when the two vectors point the same way. Here $s_{ij}$ is the **score** of position $j$ for position $i$. The **head width** $d_k$ is the number of entries in each query and key. Wider vectors add more terms to the dot product, so the raw scores tend to spread farther apart. Dividing by $\sqrt{d_k}$ keeps that spread roughly steady as head width increases. This helps keep softmax from giving nearly all the weight to one token just because there are more entries. The derivation in the [square root scaling](#square-root-scaling) section shows why the divisor is a square root.
+The dot product $q_i \cdot k_j$ is large when the query and key point the same way, so $s_{ij}$ is the **score** of position $j$ for position $i$. The **head width** $d_k$ is the number of entries in each query and key. Dividing by $\sqrt{d_k}$ keeps the scores in a range softmax handles well, and the [square root scaling](#square-root-scaling) section shows why.
 
-**Softmax** turns the scaled scores into weights. It raises $e \approx 2.718$ to each score and divides by the sum, which makes every **attention weight** $a_{ij}$ positive, keeps the scores' order, and makes the weights in a row add to 1. The **output** $o_i$ is the weighted average of the values, and $j'$ just runs over every position $i$ may read.
+[Softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax), from Language Modeling, turns one row of scores into **attention weights** $a_{ij}$ that are positive and add to 1. Here $j'$ runs over every position $i$ may read. The output $o_i$ is the average of the values, weighted by those attention weights.
 
-An attention layer can compute all the query–key dot products at once. It stacks the queries into the matrix $Q$ and the keys into $K$. Each row of $QK^{\mathsf T}$ contains one token’s dot products with all the keys.
+A layer computes every token’s row at once. Stack the $n$ queries as the rows of a matrix $Q$, and stack the keys and values the same way into $K$ and $V$. Row $i$ of $QK^{\mathsf T}$ then holds token $i$’s dot products with every key, so $QK^{\mathsf T}$ is an $n \times n$ grid of scores. Softmax runs along each row, and multiplying the weights by $V$ forms every output in one step:
+
+$$
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{QK^{\mathsf T}}{\sqrt{d_k}} + M\right)V
+$$
+
+This is **scaled dot-product attention**, the form that papers and code use. $M$ is the mask, an $n \times n$ grid added to the scores to block some positions. With $M = 0$ every token reads every other one. The [causal mask](#the-causal-mask) section fills it in for generation.
 
 ### Practice: A complete calculation on three tokens
 
@@ -57,7 +59,7 @@ $$
 W_Q = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}, \qquad W_K = \begin{bmatrix} 1 & 1 \\ -1 & 0 \end{bmatrix}, \qquad W_V = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}.
 $$
 
-These are chosen teaching numbers, while a trained model learns its matrices. A projection multiplies a token's row vector by the matrix, as in $q = x\,W_Q$. That adds up the matrix rows weighted by the entries of $x$.
+These are chosen teaching numbers, while a trained model learns its matrices.
 
 <details class="cm-steps not-content" data-walkthrough="a-complete-calculation-on-three-tokens">
 <summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Attention on three tokens</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">In “she lit it”, every token starts with two numbers. Follow the query for “it” as it scores all three keys, then use softmax to find how much of each value enters the output.</span></summary>
@@ -85,101 +87,148 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </div>
 </details>
 
-The playground starts from this calculation. With “it” as the query, changing the key for “lit” changes its score. Changing the value changes what “lit” contributes to the output.
+“It” ends up putting 62% of its weight on “lit”, so the verb’s value dominates the pronoun’s output. The playground starts from this calculation. With “it” as the query, changing the key for “lit” changes its score. Changing the value changes what “lit” contributes to the output.
 
 <!-- attention-playground -->
 
 ## Square root scaling
 
-Attention divides each query–key dot product by $\sqrt{d_k}$ before applying [softmax](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax). The unscaled scores tend to spread farther apart as $d_k$ increases. Softmax turns a large gap into a strong preference, so one key can get nearly all the weight even when the queries and keys are random.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why scale attention scores by the square root of the head dimension?</p>
+</aside>
 
-Suppose the query and key entries are independent, with mean 0 and variance 1. **Variance** is the average squared distance from the mean. Each product of matching entries also has variance 1. The dot product adds $d_k$ independent products, so their variances add to $d_k$. The **standard deviation** is then $\sqrt{d_k}$, the square root of the variance. Dividing the score by $\sqrt{d_k}$ brings that spread back to 1.
+Attention divides each query–key dot product by $\sqrt{d_k}$ before softmax. Without that division, the scores spread farther apart as $d_k$ grows. Softmax turns a large gap into a strong preference, so one key can get nearly all the weight even when the queries and keys are random.
 
-For example, at width 4, raw scores of 0 and 2 are one standard deviation apart. The higher score gets $e^2/(1 + e^2)$, or 88.1% of the weight. The [example story model](/tutorials/llm-fundamentals/#story-model) uses heads of width 64. At that width, scores of 0 and 8 are also one standard deviation apart, and the higher score gets 99.97% of the weight. Scaling divides the first pair by 2 and the second pair by 8. Both pairs become 0 and 1, so the higher score gets 73.1% in either case.
+Suppose the query and key entries are independent, with mean 0 and variance 1. Each product of matching entries then has variance 1. The dot product adds $d_k$ of them, so its variance is $d_k$ and its standard deviation is $\sqrt{d_k}$. Dividing by $\sqrt{d_k}$ brings the spread back to 1 at any head width.
 
-When one key gets almost all the weight, nudging its score barely changes the weight. With two keys, the sensitivity of the higher weight $a$ to its own softmax input is $a(1-a)$. It is about 0.197 at a weight of 73.1% and about 0.0003 at 99.97%. The **gradient** tells training how the loss responds to small changes in the model. When the weights barely respond to the scores, very little of that learning signal reaches the queries and keys through softmax.
+The [example story model](/tutorials/llm-fundamentals/#story-model) uses heads of width 64, so scores of 0 and 8 are one standard deviation apart. Softmax gives the higher of the two 99.97% of the weight. After dividing by 8 they become 0 and 1, and the higher one gets 73.1%.
 
-The figure shows what happens when a random query scores 16 random keys. Without scaling, the largest weight averages 0.42 at width 4 and 0.85 at width 64. With scaling, it stays near 0.25 across the widths shown. An even split would give each key $1/16$ of the weight, so a scaled head can still favor some keys without concentrating nearly everything on one.
+The real cost of that saturation shows up in training. With two keys, the higher weight $a$ changes with its own score at the rate $a(1-a)$. That rate is about 0.2 at a weight of 73.1% but only 0.0003 at 99.97%. A saturated softmax passes almost no gradient back to the queries and keys, so the head barely learns.
+
+The figure scores a random query against 16 random keys. Without scaling, the largest weight climbs steeply with width and averages 0.85 at width 64. With scaling, it stays near 0.25 at every width shown. That is still above the even share of 1/16, so a scaled head can favour some keys without putting nearly everything on one.
 
 ![Softmax sharpness](/images/llm-fundamentals/15c-softmax-sharpness.png)
 
-The calculation assumes independent entries with variance 1. Real queries and keys can change scale during training. Some attention variants [normalize queries and keys](/tutorials/llm-deep-dive/numerics-and-training-stability/#attention-logits-and-qk-norm) before taking their dot product, or use a learned temperature to adjust the score gaps before softmax.
+The calculation assumes independent entries with variance 1. However, real queries and keys can change scale during training. Some attention variants [normalize queries and keys](/tutorials/llm-deep-dive/numerics-and-training-stability/#attention-logits-and-qk-norm) before taking their dot product, or use a learned temperature to adjust the score gaps before softmax.
 
 ## The causal mask
 
-A **causal mask** keeps each position from reading later tokens. That matters during training because the model scores all positions in a [training sequence](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#teacher-forcing-and-exposure-bias) in parallel. The mask limits each prediction to its prefix, just as in generation. Position $i$ may read any position $j \le i$.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does the causal mask let training predict every position in one pass?</p>
+<p>How would you test that a causal mask does not leak future tokens?</p>
+</aside>
+
+A **causal mask** keeps each position from reading later tokens. During [training](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#teacher-forcing-and-exposure-bias) the model scores every position of a sequence in one parallel pass. The mask limits each prediction to its prefix, just as in generation. Position $i$ may read any position $j \le i$.
 
 $$
 a_{ij} = \operatorname{softmax}_j\left(s_{ij} + M_{ij}\right), \qquad M_{ij} = \begin{cases} 0 & j \le i \\ -\infty & j > i \end{cases}
 $$
 
-The mask entry $M_{ij}$ is added to the score before softmax. A score of $-\infty$ has exponential $e^{-\infty} = 0$, so a future position gets weight exactly zero and the remaining weights still add to 1. Here $\operatorname{softmax}_j$ means the normalization runs over $j$ in one row. Arranged as a grid with one row per query position, the allowed cells form a lower triangle.
+The mask entry $M_{ij}$ is added to the score before softmax. A score of $-\infty$ has exponential $e^{-\infty} = 0$, so a future position gets weight exactly zero and the remaining weights still add to 1. Here $\operatorname{softmax}_j$ means the normalization runs over $j$ in one row. Arranged as a grid with one row per query position, the allowed cells form a lower triangle. That grid is the $M$ in the matrix form: zeros on and below the diagonal, and $-\infty$ above it.
 
-In “she lit it”, the model uses the output at “lit” to predict “it”. A broken mask can let “lit” read the answer during training. A **future perturbation test** checks for that shortcut by changing something at a later position and comparing the earlier outputs before and after. The figure changes the value vector for “it”. With a working mask, “she” and “lit” each give the same output as before. A change at either position exposes a leak.
+[![For “lit”, the query (0, 1) and key (1, 1) give a dot product of 0 × 1 + 1 × 1 = 1. Scaling gives about 0.71. The causal mask and softmax give weights of about 33% for “she”, 67% for “lit” and 0% for “it”. Multiplying each value vector by its weight and adding the results gives about (1.34, 0.33).](/images/llm-fundamentals/15c-causal-self-attention.png)](/images/llm-fundamentals/15c-causal-self-attention.png)
+
+The figure runs the whole calculation for “lit”. Only “she” and “lit” can contribute, and the later “it” gets zero weight, so the output at “lit” can be trained to predict “it” without seeing it. Every row is masked by the same rule, so one pass over a training sequence gives a fair prediction at every position at once.
+
+The models in this tutorial are **decoders**, which generate text left to right and so need the mask. Encoder models such as BERT read a whole text instead of generating it, so they drop the mask and let every token see both sides. [Transformer Block](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#architecture-families) compares the two designs.
+
+<details class="cm-collapse" id="testing-a-mask-for-leaks">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Testing a mask for leaks</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+In “she lit it”, the model uses the output at “lit” to predict “it”. A broken mask can let “lit” read the answer during training, and the symptom is a training loss that is suspiciously low. A **future perturbation test** checks for that shortcut by changing something at a later position and comparing the earlier outputs before and after. The figure changes the value vector for “it”. With a working mask, “she” and “lit” each give the same output as before. A change at either position exposes a leak.
 
 ![Causal mask test](/images/llm-fundamentals/15c-causal-mask-test.png)
 
+</details>
+
 ## Multi head attention
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why use multiple attention heads, and do they add parameters?</p>
+</aside>
 
 In Lily’s story, the token “it” can draw on two clues. The verb “lit” tells the model what happened. The earlier word “lantern” tells it what was lit. A single attention head can read both words, but it combines their values using one set of weights across every coordinate of its output. If it gives most of its weight to “lit” to capture the action, “lantern” gets less weight even for features that describe the object.
 
-**Multi-head attention** lets the model give different clues different weights in the same layer. One head could focus on “lit” while another focuses on “lantern”. Standard multi-head attention runs $h$ attention operations in parallel. Each **head** has its own learned query, key and value projections, so it can score the same positions differently and produce its own weighted average.
+**Multi-head attention** lets the model give different clues different weights in the same layer. For example, one head could focus on “lit” while another focuses on “lantern”. Standard multi-head attention runs $h$ attention operations in parallel. Each **head** has its own learned query, key and value projections, so it can score the same positions differently and produce its own weighted average.
 
-Each head gets a slice of the projected vectors, and the slices together span the model’s full width. A token vector of width $d$ is projected to queries, keys and values of width $d$, and each is cut into $h$ slices of width $d_k = d/h$. In a toy with $d = 4$ and $h = 2$, a query $(1, 0, 2, 1)$ becomes head 1's query $(1,0)$ and head 2's query $(2,1)$, and each head runs the [queries keys and values](#queries-keys-and-values) section's calculation on its own slice. In the [example story model](/tutorials/llm-fundamentals/#story-model), $d = 384$ splits into $h = 6$ query heads of $d_k = 64$. The 6 head outputs of width 64 are placed side by side, which gives width 384 again. An **output projection** $W_O$ then mixes them so information found by one head can reach every coordinate. The example story model saves on keys and values. It projects them to width 128 only, which makes 2 heads of width 64, and each of those serves 3 query heads. The [head sharing](#head-sharing) section explains why that sharing costs little.
+Each head works on a slice of the projected vectors, and the slices together span the model’s full width. A token vector of width $d$ is projected to queries, keys and values of width $d$, and each is cut into $h$ slices of width $d_k = d/h$. In a toy with $d = 4$ and $h = 2$, a query $(1, 0, 2, 1)$ becomes head 1’s query $(1,0)$ and head 2’s query $(2,1)$, and each head runs the [queries keys and values](#queries-keys-and-values) calculation on its own slice. In the [example story model](/tutorials/llm-fundamentals/#story-model), $d = 384$ splits into $h = 6$ heads of $d_k = 64$. The 6 head outputs of width 64 are placed side by side, which gives width 384 again. An **output projection** $W_O$ then mixes them so information found by one head can reach every coordinate.
 
-![Multi head attention split](/images/llm-fundamentals/15c-multi-head-attention-split.png)
-
-The parameter count follows from the four matrices. $W_Q$ and $W_O$ are $384 \times 384 = 147{,}456$ numbers each, and $W_K$ and $W_V$ are $384 \times 128 = 49{,}152$ each, so one layer's attention holds 393,216 parameters. The example story model uses no bias terms that would add to it. Across $L = 6$ layers that is 2,359,296, about 21% of the model's 11.0 million. With a private key and value head for every query head, all four matrices would be $384 \times 384$ and one layer would hold $4d^2 = 589{,}824$, so the shared key value heads save 196,608 parameters per layer. That full count of $4d^2$ does not depend on $h$, since 6 heads of 64 and one head of 384 use the same four matrices cut differently. The head count changes what the layer can represent, with more heads giving more independent patterns of narrower width. [Transformer Block](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/) places this layer inside the full block.
+Splitting into heads adds no parameters. In standard multi-head attention $W_Q$, $W_K$, $W_V$ and $W_O$ are each $d \times d$, so one layer holds $4d^2$ parameters whether they are cut into 6 heads of width 64 or used as one head of width 384. What changes is what the layer can represent: more heads give more independent attention patterns, each of narrower width. [Parameter counting](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#parameter-counting) in Transformer Block adds this layer to the rest of the model.
 
 ## Permutation equivariance
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why does self-attention need explicit position information?</p>
+</aside>
+
 Basic self-attention uses the contents of the token vectors to decide what each position reads. With no position information and no mask, reordering the tokens just reorders the output vectors. Each query still matches the same keys and mixes the same values with the same weights. This property is called **permutation equivariance**.
 
-That limits what attention can infer about word order. In “dog bites man” and “man bites dog”, swapping the nouns changes who did the biting. The output for “bites” is identical in both sentences because its query sees the same keys and values. The outputs for “dog” and “man” simply move with those tokens.
+That limits what attention can infer about word order. In “dog bites man” and “man bites dog”, swapping the nouns changes who did the biting. Yet the output for “bites” is identical in both sentences because its query sees the same keys and values. The outputs for “dog” and “man” simply move with those tokens.
 
-The [causal mask](/tutorials/llm-fundamentals/attention-and-positional-information/#the-causal-mask) gives a decoder some information about order. A token near the start sees a short prefix, and a token farther along sees a longer one. [Some decoders](https://arxiv.org/abs/2305.19466) can learn positional cues from that pattern during training.
+The [causal mask](#the-causal-mask) gives a decoder some information about order. A token near the start sees a short prefix, and a token farther along sees a longer one. [Some decoders](https://arxiv.org/abs/2305.19466) can learn positional cues from that pattern during training.
 
-An explicit position signal gives attention a direct way to use where a token sits and how far away another token is. [Absolute position embeddings](/tutorials/llm-fundamentals/attention-and-positional-information/#absolute-and-sinusoidal-positions) add a position vector to each token’s embedding. [Rotary embeddings](/tutorials/llm-fundamentals/attention-and-positional-information/#rotary-position-embedding) and [ALiBi](/tutorials/llm-fundamentals/attention-and-positional-information/#alibi-and-length-extrapolation) make the query–key scores depend on the relative positions of the tokens.
+An explicit position signal gives attention a direct way to use where a token sits and how far away another token is. The next two sections cover the two main approaches. One adds a position vector to each token’s embedding. The other rotates queries and keys so that their scores depend on the tokens’ relative positions.
 
 ## Absolute and sinusoidal positions
 
-If the position is part of the input vector, the query and key can depend on where the token appeared. A **position encoding** is any signal that lets the computation depend on where a token sits, and an **absolute position embedding** does it by adding a vector $P_i$ to the token vector, so the layer receives $x_i + P_i$. The simplest version is a **learned position table**, one trained row per position. GPT-2 has 1,024 rows, which also makes 1,024 a hard limit, since position 1,025 has no row to look up.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Learned vs sinusoidal position embeddings: what are the trade-offs?</p>
+</aside>
 
-The original Transformer used a fixed **sinusoidal encoding** instead, built from sine and cosine waves of many speeds. Coordinates come in pairs, and pair $t$ turns at **frequency** $\omega_t = 10{,}000^{-2t/d}$:
+If the position is part of the input vector, the query and key can depend on where the token appeared. An **absolute position embedding** adds a vector $P_i$ for position $i$ to the token vector, so the layer receives $x_i + P_i$. The simplest version is a **learned position table** with one trained row per position. For example, GPT-2 has 1,024 rows, which also makes 1,024 a hard limit, since position 1,025 has no row to look up.
+
+The original Transformer used a fixed **sinusoidal encoding** instead, built from sine and cosine waves of many speeds. Coordinates come in pairs, and pair $t$ turns at the frequency $\omega_t = 10{,}000^{-2t/d}$ radians per position. The constant 10,000 is called the **base**.
 
 $$
 P_{i,2t} = \sin(i\,\omega_t), \qquad P_{i,2t+1} = \cos(i\,\omega_t)
 $$
 
-Here $i$ is the position, $t$ numbers the pair from 0, and $d$ is the vector width. The fast pairs change a lot between neighbours and the slow pairs barely move across thousands of positions, so the fast pairs tell neighbouring positions apart and the slow pairs tell distant ones apart. With $d = 4$, the two frequencies are $\omega_0 = 1$ and $\omega_1 = 10{,}000^{-1/2} = 0.01$. The first two positions get
+Here $i$ is the position, $t$ numbers the pair from 0, and $d$ is the vector width. Angles are in radians: a full turn is $2\pi \approx 6.28$ radians, so 1 radian is about 57°. Pair 0 turns a full radian per position, and later pairs turn more and more slowly. With $d = 4$, for example, the two pairs turn at $\omega_0 = 1$ and $\omega_1 = 10{,}000^{-1/2} = 0.01$ radians per position. Fast pairs change a lot between neighbours and slow pairs barely move across thousands of positions, so together they tell both near and far positions apart.
+
+The dot product of two such vectors depends only on the gap between the positions. By the identity $\sin a \sin b + \cos a \cos b = \cos(a-b)$, each pair contributes $\cos((i-j)\omega_t)$, so positions 1 and 2 give the same dot product as positions 101 and 102. In principle, then, a pattern such as “look one token back” can be learned once and works at every position.
+
+<details class="cm-collapse" id="sinusoid-similarity-by-offset">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">How similar two sinusoidal positions are at each offset</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+With $d = 4$, the first two positions get
 
 $$
 \begin{aligned} \text{position 1:}\quad & (\sin 1,\ \cos 1,\ \sin 0.01,\ \cos 0.01) = (0.841,\ 0.540,\ 0.010,\ 1.000) \\ \text{position 2:}\quad & (\sin 2,\ \cos 2,\ \sin 0.02,\ \cos 0.02) = (0.909,\ -0.416,\ 0.020,\ 1.000) \end{aligned}
 $$
 
-The dot product of two such vectors depends only on the gap between positions. By the identity $\sin a \sin b + \cos a \cos b = \cos(a-b)$, each pair contributes $\cos((i-j)\omega_t)$. For positions 1 and 2 that is $\cos 1 + \cos 0.01 = 0.540 + 1.000 = 1.540$, the same as for positions 101 and 102. At width 128, with the dot product divided by the 64 pairs so that a position scores 1 with itself, the similarity is 0.97 at offset 1, 0.71 at offset 8 and 0.48 at offset 64. It is identical whether counting starts at position 100 or 1,000. In principle, then, a pattern such as "look one token back" can be learned once and works at every position. The similarity drops fast over the first few offsets and slowly after that. The fast pairs have already turned through whole circles within a few tokens, so their cosines average out to roughly zero, while the slow pairs have barely moved and keep the vectors alike. Past about 40 tokens the curve only ripples between about 0.33 and 0.55, so a larger offset does not always mean a lower similarity. Position vectors of this kind tell near neighbours apart sharply and distant positions only roughly.
+Their dot product is $\cos 1 + \cos 0.01 = 0.540 + 1.000 = 1.540$, the same as for positions 101 and 102.
+
+The figure uses width 128 and divides the dot product by the 64 pairs, so that a position scores 1 with itself. The similarity is 0.97 at offset 1, 0.71 at offset 8 and 0.48 at offset 64, and it is identical whether counting starts at position 100 or 1,000. It drops fast over the first few offsets and slowly after that. The fast pairs have already turned through whole circles within a few tokens, so their cosines average out to roughly zero, while the slow pairs have barely moved and keep the vectors alike. Past about 40 tokens the curve ripples, staying between about 0.36 and 0.55 over the offsets shown, so a larger offset does not always mean a lower similarity. Position vectors of this kind tell near neighbours apart sharply and distant positions only roughly.
 
 ![Sinusoid similarity](/images/llm-fundamentals/15c-sinusoid-similarity.png)
 
-Adding position vectors changes the query to $(x_i + P_i)W_Q$. The score then mixes information about the tokens with information about their positions. **Relative position** schemes make the offset $i - j$ between the two positions part of the score more directly.
+</details>
+
+Adding position vectors changes the query to $(x_i + P_i)W_Q$, so the score mixes information about the tokens with information about their positions. **Relative position** schemes make the offset $i - j$ between the two positions part of the score more directly.
 
 ## Rotary position embedding
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does RoPE make attention scores depend on relative position?</p>
+</aside>
+
 In “she lit it” and “in the attic she lit it,” “lit” is one token before “it.” **Rotary position embedding**, or [RoPE](https://arxiv.org/abs/2104.09864), makes that relative offset part of the attention score.
 
-RoPE groups the coordinates of each projected query and key into pairs. For one pair, it rotates the query $q$ at position $i$ by $i\theta$ and the key $k$ at position $j$ by $j\theta$. Here $R(\alpha)$ is a rotation by angle $\alpha$, and $\theta$ is the amount of rotation per token. Different pairs rotate at different rates.
+RoPE groups the coordinates of each projected query and key into pairs and treats each pair as a point in a plane. For one pair, it rotates the query $q$ at position $i$ by the angle $i\omega$ and the key $k$ at position $j$ by $j\omega$, where $\omega$ is that pair’s rotation per token and $R(\alpha)$ is a rotation by angle $\alpha$.
 
 $$
-\big(R(i\theta)\,q\big) \cdot \big(R(j\theta)\,k\big) = q \cdot R\big((j-i)\theta\big)\,k
+\big(R(i\omega)\,q\big) \cdot \big(R(j\omega)\,k\big) = q \cdot R\big((j-i)\omega\big)\,k
 $$
 
-Shifting both tokens by the same amount leaves the offset $j-i$ unchanged, so the dot product stays the same for fixed $q$ and $k$. Standard RoPE introduces no learned parameters. The [example story model](/tutorials/llm-fundamentals/#story-model) uses fixed rotation rates, and each rotation preserves vector length with just a few operations per pair.
+Rotating both vectors changes their dot product only through the angle between them, and that angle depends on $j - i$. Shifting both tokens by the same amount leaves the offset unchanged, so the score stays the same for fixed $q$ and $k$.
 
-The [RoPE extrapolation](/tutorials/llm-deep-dive/long-context-and-document-models/#rope-extrapolation) section in LLM Deep Dive explains what happens when the model sees sequences longer than those it trained on.
+The rotation happens inside every attention layer, after each token’s vector has been projected to a query and a key and before any score is computed. The values are not rotated, so they carry content alone. Standard RoPE adds no learned parameters, and each rotation preserves vector length with just a few operations per pair.
+
+A real head rotates many pairs at different speeds, using the same rates and the same base of 10,000 as the sinusoids: pair $t$ turns by $\omega_t = 10{,}000^{-2t/d_k}$ radians per position. The example story model’s heads of width 64 give 32 pairs. The fastest pair turns 1 radian per token and comes back around every 6.3 tokens. The slowest turns only 0.000133 radians per token and needs about 47,000 tokens to come around. Fast pairs separate neighbours and slow pairs separate distant tokens.
 
 ### Practice: RoPE on a sentence
 
-The rotation happens inside every attention layer, after each token's vector has been projected to a query and a key and before any score is computed. The values are not rotated. The [queries keys and values](#queries-keys-and-values) section's sentence "she lit it" shows the effect with its own projected vectors. The pronoun’s query is $q_{\text{it}} = (1,1)$ and the keys are $k_{\text{she}} = (-1,0)$, $k_{\text{lit}} = (1,1)$ and $k_{\text{it}} = (0,1)$. Without position information “it” scores these keys $-1$, $2$ and $1$. Each vector has two numbers, so it is a single coordinate pair. Here it turns by $\theta = 45°$ per position, close to the 57° per position of the fastest pair in the example story model.
+The [queries keys and values](#queries-keys-and-values) example shows the effect with its own projected vectors. The pronoun’s query is $q_{\text{it}} = (1,1)$ and the keys are $k_{\text{she}} = (-1,0)$, $k_{\text{lit}} = (1,1)$ and $k_{\text{it}} = (0,1)$. Without position information “it” scores these keys $-1$, $2$ and $1$. Each vector has two numbers, so it is a single coordinate pair. Here it turns by $\omega = 45°$ per position, a little less than the 1 radian (about 57°) per position of the story model’s fastest pair.
 
 <details class="cm-steps not-content" data-walkthrough="rope-on-a-sentence">
 <summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Rotary position embedding</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">The query for “it” and the keys from “she lit it” are rotated by their positions, 45 degrees per step. Placing the same phrase at different points in a sentence shows that the score depends only on how far apart two tokens are.</span></summary>
@@ -205,37 +254,44 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 With the projected vectors held fixed, shifting the whole phrase leaves the scores the same. Moving two words farther apart changes their relative rotation and can change their score.
 
-A real head rotates many pairs at different speeds. The example story model uses RoPE with head width 64, which gives 32 pairs. Pair $t$ turns by $\omega_t = 10{,}000^{-2t/64}$ radians per position. The fastest pair turns 1 radian per token and repeats every 6.3 tokens, while the slowest turns 0.000133 radians per token and repeats only every 47,117 tokens. Fast pairs separate neighbours and slow pairs separate distant tokens, the same mix of speeds as the [absolute and sinusoidal positions](#absolute-and-sinusoidal-positions) section's sinusoids. RoPE rotates only queries and keys, so the values carry content alone, and it is applied in every layer instead of once at the input.
-
 ## ALiBi and length extrapolation
 
-**ALiBi** gives nearby tokens a head start by subtracting a penalty that grows with distance. The name stands for attention with linear biases. The method from [Press and colleagues](https://arxiv.org/abs/2108.12409) gives each query and key a score of $s_{ij} - m\,(i-j)$, where $m$ is the head's **slope**. Different heads get different slopes, so some heads stay local and some look far. For 8 heads the slopes form the geometric series $1/2, 1/4, \ldots, 1/256$.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>How does ALiBi handle sequences longer than the trained context?</p>
+<p>How does position interpolation extend a RoPE model's context window?</p>
+</aside>
 
-The slopes turn into concrete factors. A head with slope $1/2$ subtracts 2.5 from a key five tokens back, which multiplies that key's unnormalized weight by $e^{-2.5} = 0.082$. A head with slope $1/8$ subtracts 0.625 at the same distance, a factor of 0.54. The penalty is a simple rule defined at every distance, so a sequence longer than training needs nothing new. The paper reports that a model trained on 1,024 tokens matched a sinusoidal model trained on 2,048 when both ran at 2,048 tokens.
+Every position scheme is trained on sequences up to some **trained context length** $n_{\text{train}}$, which is 512 tokens for the [example story model](/tutorials/llm-fundamentals/#story-model). **Length extrapolation** is a model’s ability to work on longer inputs, and most schemes are poor at it. For instance, a learned table has no rows past its end. Sinusoidal and rotary encodings still produce numbers, but the slow pairs reach angles that training never showed. In the story model, the slowest RoPE pair has turned at most $512 \times 0.000133 = 0.068$ radians by the end of a training sequence, but at position 2,048 it reaches 0.27 radians. Attention scores and accuracy degrade at those unseen angles, and [perplexity](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#perplexity) typically shoots up within a few hundred tokens past $n_{\text{train}}$.
+
+**ALiBi**, short for attention with linear biases, from [Press and colleagues](https://arxiv.org/abs/2108.12409), handles this with no position vectors at all. It subtracts a penalty that grows with distance, giving each query and key the score $s_{ij} - m\,(i-j)$, where $m$ is the head’s **slope**. Different heads get different slopes, so some heads stay local and some look far. For 8 heads the slopes form the series $1/2, 1/4, \ldots, 1/256$. A head with slope $1/2$ subtracts 2.5 from a key five tokens back, which multiplies that key’s unnormalized weight by $e^{-2.5} \approx 0.082$.
 
 ![Alibi bias grid](/images/llm-fundamentals/15c-alibi-bias-grid.png)
 
-**Length extrapolation** is a model's ability to work on inputs longer than its **trained context length** $n_{\text{train}}$, and most schemes are poor at it. A learned table has no rows past its end. Sinusoidal and rotary encodings still produce numbers, but the slow pairs reach angles training never showed. With rotary position embedding (RoPE) in the [example story model](/tutorials/llm-fundamentals/#story-model), the slowest pair has turned at most $512 \times 0.000133 = 0.068$ radians by the end of training, and at position 2,048 it reaches 0.27 radians. Those positions produce relative offsets the model saw little or none of during training. Attention scores and task accuracy can degrade outside that range. **Perplexity** is the exponential of the average per-token prediction loss, defined in [Language Modeling](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/). It typically shoots up within a few hundred tokens past $n_{\text{train}}$.
+The penalty is a simple rule defined at every distance, so a sequence longer than training needs nothing new. The paper reports that a model trained on 1,024 tokens matched a sinusoidal model trained on 2,048 when both ran at 2,048 tokens.
 
-**Position interpolation** avoids the unseen angles by squeezing positions. It comes from [Chen and colleagues](https://arxiv.org/abs/2306.15595). Running at 2,048 tokens means multiplying every position by $512 / 2{,}048 = 1/4$, so position 2,000 rotates like position 500, a range the model knows. Neighbours now differ by a quarter step, so the model needs a short **fine-tuning** run, meaning more training on the new setting. The paper reports about 1,000 steps. ALiBi extrapolates more gracefully but its far heads still attend weakly to distant tokens, so most current open models use RoPE and extend its range by interpolation or by raising its base frequency. [Long Context and Document Models](/tutorials/llm-deep-dive/long-context-and-document-models/#position-interpolation) covers the extension methods in depth.
+RoPE models take a different route. **Position interpolation**, from [Chen and colleagues](https://arxiv.org/abs/2306.15595), squeezes positions back into the trained range. Running the story model at 2,048 tokens means multiplying every position by $512 / 2{,}048 = 1/4$, so position 2,000 rotates like position 500, an angle the model knows. Neighbours now differ by only a quarter step, so the model needs a short fine-tuning run on the new setting. A related fix raises the base above 10,000, which slows every pair so that long-range angles stay closer to those seen in training. Most current open models use RoPE extended in one of these two ways, partly because ALiBi’s far heads still attend only weakly to distant tokens. [Long Context and Document Models](/tutorials/llm-deep-dive/long-context-and-document-models/#position-interpolation) covers the extension methods, and its [RoPE extrapolation](/tutorials/llm-deep-dive/long-context-and-document-models/#rope-extrapolation) section shows what goes wrong past the trained length.
 
 ## Quadratic cost and the key value cache
 
-When the model reads a prompt, it scores every token against the positions it can see. With a causal mask, the first token scores only itself, the second scores two positions, and the third scores three. A three-token prompt needs 6 scores per head, and a six-token prompt needs 21. With $n$ tokens, the total is $n(n+1)/2$ per head in each layer. That is why doubling a long prompt takes about four times as much attention work.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>Why does attention cost grow quadratically with prompt length?</p>
+<p>What does the KV cache store, and why does it speed up generation?</p>
+</aside>
 
-During generation, the model processes one new token at a time. Earlier tokens cannot see it through the causal mask, so their keys and values stay the same. The **key-value cache**, or KV cache, stores those vectors in every layer so the model can reuse them. The new query still scores every key it can see and takes a weighted sum of the values. Doubling the context therefore roughly doubles the attention work for a single generation step.
+When the model reads a prompt, a step called prefill (the [Inference](/tutorials/llm-fundamentals/inference-and-decoding/#prefill-and-decode-phases) chapter covers its cost), it scores every token against the positions it can see. With a causal mask, the first token scores only itself, the second scores two positions, and the third scores three. With $n$ tokens that is $n(n+1)/2$ scores per head in each layer, so a three-token prompt needs 6 and a six-token prompt needs 21. Doubling a long prompt therefore takes about four times as much attention work.
 
-At the [example story model](/tutorials/llm-fundamentals/#story-model)’s 512-token limit, that step takes about 0.79 million floating-point operations (FLOPs) per layer for attention. The projections and feed-forward network take about 3.15 million [FLOPs per token](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token) regardless of context length. The two costs would meet at about 2,050 tokens if the model could run with a longer window.
+During generation the model adds one token at a time. Because of the causal mask, earlier tokens cannot see the new one, so their keys and values never change. The **key-value cache**, or KV cache, stores them in every layer so that each step reuses them instead of recomputing the whole prefix. The new token computes only its own query, key and value. Its query then scores every cached key and takes a weighted sum of the cached values. One generation step therefore costs attention work in proportion to the context length $n$, and doubling the context roughly doubles it.
+
+The cache holds a key and a value for each head (or each shared key-value head, see [Head sharing](#head-sharing)), in each layer, for each token. It grows linearly with context length and with depth, and for long contexts or many users it can outgrow the model’s weights. The [key value cache](/tutorials/llm-fundamentals/inference-and-decoding/#the-key-value-cache) section in Inference turns this into bytes and memory budgets.
+
+<details class="cm-collapse" id="attention-cost-crossover">
+<summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">When attention outgrows the rest of the layer</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
+
+At the [example story model](/tutorials/llm-fundamentals/#story-model)’s 512-token limit, one generation step takes about 0.79 million floating-point operations (FLOPs) per layer for attention: scoring 512 keys and summing 512 values for each of 6 heads of width 64. The projections and feed-forward network take about 3.15 million [FLOPs per token](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token) regardless of context length. Attention grows with the context and the rest does not, so the two costs would meet at about 2,050 tokens if the model could run with a longer window.
 
 ![Attention cost crossover](/images/llm-fundamentals/15c-attention-cost-crossover.png)
 
-Cache memory grows by a fixed amount for each token. The story model stores a key and a value in each of its 6 layers, with 2 key-value heads per layer and 64 numbers per vector. At 2 bytes per number, it needs
-
-$$
-2 \times 6 \times 2 \times 64 \times 2 = 3{,}072 \text{ bytes} = 3 \text{ KiB per token}.
-$$
-
-A full 512-token context takes 1.5 MiB of cache, and doubling the context doubles that memory. The [key value cache](/tutorials/llm-fundamentals/inference-and-decoding/#the-key-value-cache) section in Inference and Decoding shows how this memory adds up in larger models.
+</details>
 
 ### FlashAttention and memory traffic
 
@@ -244,23 +300,31 @@ A straightforward attention implementation writes two temporary tables to the GP
 **FlashAttention** computes scores in small tiles and keeps each tile in fast on-chip memory just long enough to update the result. **Online softmax** lets it update the weighted sum and its normalizer as each tile arrives. This gives the same result up to rounding while avoiding the full tables. The work of scoring token pairs still grows quadratically. The [FlashAttention](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#flashattention) section in LLM Deep Dive works through the tile updates.
 
 ## Head sharing
-With full multi-head attention, every query head has its own keys and values in the cache. Several query heads can read the same keys and values and still produce different weights, because their queries differ. **Multi-query attention**, or MQA, keeps all the query heads but gives them one shared key head and value head, so $h_{\text{kv}} = 1$. [Shazeer](https://arxiv.org/abs/1911.02150) introduced it. **Grouped-query attention**, or [GQA](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#grouped-query-attention), sits between the two. [Ainslie and colleagues](https://arxiv.org/abs/2305.13245) proposed it. Query heads are split into $h_{\text{kv}}$ groups that each share one key value head. The [example story model](/tutorials/llm-fundamentals/#story-model) uses GQA with $h_{\text{kv}} = 2$, which gives the [quadratic cost and the key value cache](#quadratic-cost-and-the-key-value-cache) section's 3 KiB per token. With full multi-head attention it would keep a key and value head for each of its 6 query heads and store 9 KiB per token, and with MQA it would store 1.5 KiB. Among public models, [Llama 2](https://arxiv.org/abs/2307.09288) 70B uses 8 key value heads for 64 query heads, while Llama 2 7B keeps full multi-head attention. The score arithmetic does not shrink, because every query head still reads every cached key. Fewer key value heads also cost some quality.
 
-The grouping is easiest to see on the example story model, and the [multi head attention](#multi-head-attention) section's figure draws it. With $h_{\text{kv}} = 2$ the 6 query heads form 2 groups of 3, so heads 1 to 3 read the first cached key value head and heads 4 to 6 read the second. Each head keeps its own query, so the three heads of a group can still put their weight on different tokens. Only the keys and values they read from are shared, and that is also where the quality cost comes from, since one set of keys now has to serve three different kinds of question. Cache size scales with the number of key-value heads, so sharing shrinks it by $h / h_{\text{kv}}$, here a factor of 3. A full 512-token context needs 1.5 MiB instead of 4.5 MiB, and with MQA it would need 768 KiB. The saving matters most at scale. A model of Llama 2 7B's shape with 8 key value heads would need 4 GiB for a 32,768-token conversation instead of 16 GiB, back below its 12.55 GiB of weights.
+<aside class="cm-iq" aria-label="Check yourself">
+<p>MHA vs GQA vs MQA: what trade-off does sharing key-value heads make?</p>
+</aside>
 
-The choices in this chapter reduce to a few decisions a model designer actually makes.
+The cache stores keys and values for every key-value head, so with full multi-head attention each of the $h$ query heads adds its own. Yet several query heads can read the same keys and values and still produce different weights, because their queries differ. **Multi-query attention**, or MQA, from [Shazeer](https://arxiv.org/abs/1911.02150), keeps all the query heads but gives them one shared key head and value head, so the number of key-value heads is $h_{\text{kv}} = 1$. **Grouped-query attention**, or [GQA](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#grouped-query-attention), from [Ainslie and colleagues](https://arxiv.org/abs/2305.13245), sits between the two. The query heads are split into $h_{\text{kv}}$ groups that each share one key-value head.
 
-Each row of the table starts from a situation or a symptom, names the choice from this chapter that answers it, and gives the reason in a phrase. The section behind each reason holds the numbers. The rows are not alternatives. A new model starts from the first row and picks up others as its context grows. One case on the example story model shows how two rows connect. A team feeds it 2,048-token texts, and its output garbles everything after roughly the first quarter of each text. The first measurement is perplexity at each position, which rises sharply soon after position 512. That points at position rather than memory or the mask, since the slowest RoPE pair reaches 0.27 radians by the end of a text, where training stopped at 0.068. The second row is the fix, scaling every position by 1/4 and running a short fine-tune. Memory never becomes the question at this size, since one 2,048-token text needs 6 MiB of cache. The same diagnosis on a model of Llama 2 7B's shape, reading 16,384-token reports with full multi-head attention, ends differently. Its cache is 8 GiB per report, and eight reports at once need 64 GiB on top of the weights, which is more than an 80 GB H100 holds. So the fourth row becomes the next decision there.
+The [example story model](/tutorials/llm-fundamentals/#story-model) uses GQA with $h_{\text{kv}} = 2$. Its 6 query heads form 2 groups of 3, so heads 1 to 3 read the first key-value head and heads 4 to 6 read the second. $W_K$ and $W_V$ therefore project to width 128, two heads of 64, instead of 384. Each head keeps its own query, so the three heads of a group can still put their weight on different tokens.
 
-| Situation | Choice | Reason |
-|---|---|---|
-| New decoder model trained from scratch | Scaled dot-product attention, causal mask, RoPE | Relative positions and a well-tested route to longer context |
-| Need to serve contexts 4 times longer than $n_{\text{train}}$ | RoPE with position interpolation and a short fine-tune | Keeps every rotation angle inside the trained range |
-| Must handle longer inputs with no further training | ALiBi or a similar distance bias | The penalty is defined at any distance |
-| Generation memory dominated by the cache | GQA with about 8 key value heads | Cuts cache size by $h / h_{\text{kv}}$ with small quality loss |
-| Training loss suspiciously low | Future perturbation test on the mask | A leak lets the model copy the answer |
-| Score and probability tables dominate prefill memory or traffic | [FlashAttention](#flashattention-and-memory-traffic) | Keeps the intermediate tables off HBM |
-| Pairwise arithmetic dominates at long context | [Sparse attention](/tutorials/llm-deep-dive/efficient-attention-mechanisms/#fixed-sparse-patterns) when supported by the model | Limits the number of pairs scored |
+![Multi head attention split](/images/llm-fundamentals/15c-multi-head-attention-split.png)
+
+Cache size scales with the number of key-value heads, so sharing shrinks it by a factor of $h / h_{\text{kv}}$. That is 3 for the story model, and it would be 6 with MQA. [Llama 2](https://arxiv.org/abs/2307.09288) 70B uses 8 key-value heads for 64 query heads, an 8-fold saving. The score arithmetic does not shrink, because every query head still reads every cached key. The price is some quality, since one set of keys now has to serve several different kinds of question. GQA with a handful of key-value heads loses little, while MQA loses more. [Inference](/tutorials/llm-fundamentals/inference-and-decoding/#the-key-value-cache) works out what the saving means in bytes.
+
+## Key takeaways
+
+- Scaled dot-product attention is $\operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k} + M)V$. Each query scores every key, softmax turns a row of scores into weights, and the output is the weighted average of the values.
+- Dividing by $\sqrt{d_k}$ keeps the score variance at 1 as the head width grows. Without it, softmax saturates on one key and the gradient to the queries and keys nearly vanishes.
+- The causal mask puts $-\infty$ above the diagonal, so each position reads only its prefix and training can score every position in one parallel pass. Encoders such as BERT drop the mask.
+- Multi-head attention splits width $d$ into $h$ heads that learn different patterns, then mixes them with $W_O$. The layer still has $4d^2$ parameters whatever $h$ is.
+- Attention alone is permutation equivariant, so order has to be added. Absolute embeddings add a vector per position, while RoPE rotates queries and keys so that their score depends only on the relative offset.
+- Most position schemes break past the trained context length. ALiBi’s distance penalty extends directly, and RoPE models are extended by position interpolation or a larger base plus a short fine-tune.
+- Prefill scores $O(n^2)$ pairs. During generation the causal mask means past keys and values never change, so a KV cache makes each step $O(n)$ while its memory grows linearly with tokens and layers.
+- MQA and GQA let several query heads share one key-value head, which shrinks the cache by $h/h_{\text{kv}}$ for a small quality cost.
+
+Attention gathers information across positions but does little computing on what it gathers. In a full model it is one sublayer of a block, and the model's size and cost depend on the whole stack.
 
 ---
 
