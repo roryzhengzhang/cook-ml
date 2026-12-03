@@ -22,6 +22,19 @@ const year = new Date().getFullYear();
   if (document.querySelector('#attention-playground.cm-attention')) {
     void import('../labs/attention.js');
   }
+
+  // A link into a hidden project card tab (such as #hardware-requirement) opens that tab first.
+  const openTabForHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    const panel = target?.closest<HTMLElement>('[data-pc-panel]');
+    const input = panel?.closest('.cm-proj')?.querySelector<HTMLInputElement>(`input[value="${panel.dataset.pcPanel}"]`);
+    if (!target || !input || input.checked) return;
+    input.checked = true;
+    target.scrollIntoView();
+  };
+  openTabForHash();
+  addEventListener('hashchange', openTabForHash);
 </script>
 
 <style>

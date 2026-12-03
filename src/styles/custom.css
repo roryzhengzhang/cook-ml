@@ -247,25 +247,6 @@ starlight-toc a[aria-current='true'] {
   }
 }
 
-/* Inline formulas sit in a grey chip, the same as inline code, so they stand out from prose.
-   On wide screens the chip is an inline block, which grows to fit fractions and exponents.
-   On phones it stays inline so a long formula can still wrap, and each piece keeps its chip. */
-.sl-markdown-content :not(.katex-display):not(.cm-algo-code) > .katex {
-  padding: 0.08em 0.3em;
-  border-radius: 0.3rem;
-  background: var(--sl-color-gray-6);
-  border: 1px solid var(--sl-color-hairline);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-@media (min-width: 40rem) {
-  .sl-markdown-content :not(.katex-display):not(.cm-algo-code) > .katex {
-    display: inline-block;
-    line-height: 1.2;
-  }
-}
-
 .sl-markdown-content .katex-display > .katex {
   font-size: 1.22em;
 }
@@ -1553,4 +1534,242 @@ main:has(.cm-nb) {
 @media (max-width: 480px) {
   .sl-markdown-content details:is(.cm-collapse, .cm-codepad) > summary { gap: 0.5rem; padding-inline: 0.65rem; }
   .sl-markdown-content .cm-codepad-body { padding: 0.65rem; }
+}
+
+/* ---------- Project card tabs: Overview and Hardware ---------- */
+:root {
+  --cm-i-overview: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 10 5-10 5L2 7z'/%3E%3Cpath d='m2 17 10 5 10-5'/%3E%3Cpath d='m2 12 10 5 10-5'/%3E%3C/svg%3E");
+  --cm-i-chip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Crect x='9' y='9' width='6' height='6'/%3E%3Cpath d='M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2'/%3E%3C/svg%3E");
+  --cm-i-memory: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 19v-3M10 19v-3M14 19v-3M18 19v-3M8 11V9M12 11V9M16 11V9M2 15h20'/%3E%3Cpath d='M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.8V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.8z'/%3E%3C/svg%3E");
+  --cm-i-system: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E");
+  --cm-i-precision: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h16M4 15h16M10 3 8 21M16 3l-2 18'/%3E%3C/svg%3E");
+  --cm-i-time: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2 2M10 2h4'/%3E%3C/svg%3E");
+  --cm-i-laptop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.3 2.6a1 1 0 0 1-.9 1.4H3.6a1 1 0 0 1-.9-1.4L4 16'/%3E%3C/svg%3E");
+  --cm-i-gpu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 21V3M2 5h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2M7 17v3a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-3'/%3E%3Ccircle cx='16' cy='11' r='2'/%3E%3Ccircle cx='8' cy='11' r='2'/%3E%3C/svg%3E");
+  --cm-i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+/* Main tab switch: a flat underline tab bar under the project title. */
+.sl-markdown-content .cm-pc-tabs {
+  display: flex;
+  gap: 1.5rem;
+  min-inline-size: 0;
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content .cm-pc-tabs label {
+  margin: 0;
+  cursor: pointer;
+}
+
+.cm-pc-tabs label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 2.5rem;
+  margin-block-end: -1px;
+  padding: 0.3rem 0.1rem;
+  border-block-end: 2px solid transparent;
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+  font-weight: 650;
+  line-height: 1;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.cm-pc-tabs label > span::before,
+.cm-proj .cm-hw-switch label > span::before,
+.cm-proj .cm-hw-spec dt::before,
+.cm-proj .cm-hw-shared-label::before {
+  content: '';
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: var(--cm-icon) center / contain no-repeat;
+  mask: var(--cm-icon) center / contain no-repeat;
+}
+
+.cm-pc-tabs [data-pc-icon='overview'] { --cm-icon: var(--cm-i-overview); }
+.cm-pc-tabs [data-pc-icon='hardware'] { --cm-icon: var(--cm-i-chip); }
+
+.cm-pc-tabs label:hover > span { color: var(--sl-color-white); }
+
+.cm-pc-tabs input:checked + span {
+  border-block-end-color: var(--sl-color-text-accent);
+  color: var(--sl-color-accent-high);
+}
+
+.cm-pc-tabs input:focus-visible + span {
+  outline: 2px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.cm-proj:has(input[value='overview']:checked) > [data-pc-panel='hardware'],
+.cm-proj:has(input[value='hardware']:checked) > [data-pc-panel='overview'] {
+  display: none;
+}
+
+.sl-markdown-content .cm-pc-panel {
+  margin-top: 1rem;
+  animation: cm-pc-in 0.22s ease-out;
+}
+
+.sl-markdown-content .cm-pc-panel > p {
+  font-size: 0.95rem;
+  color: var(--sl-color-gray-2);
+}
+
+.sl-markdown-content .cm-pc-panel > :first-child { margin-top: 0; }
+.cm-pc-anchor { display: block; scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem); }
+.sl-markdown-content .cm-pc-anchor + p { margin-top: 0; }
+
+@keyframes cm-pc-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-markdown-content .cm-pc-panel { animation: none; }
+}
+
+/* Hardware tab: a platform switch and a grid of spec tiles. */
+.sl-markdown-content .cm-proj .cm-hw {
+  max-inline-size: none;
+  margin-block: 1rem 0;
+  border: 0;
+  background: none;
+}
+
+.sl-markdown-content .cm-proj .cm-hw-switch {
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.cm-proj .cm-hw-switch label > span {
+  gap: 0.5rem;
+  min-block-size: 2.4rem;
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--sl-color-black) 70%, transparent);
+  color: var(--sl-color-gray-2);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.cm-proj .cm-hw-switch input[value='apple'] + span { --cm-icon: var(--cm-i-laptop); }
+.cm-proj .cm-hw-switch input[value='nvidia'] + span { --cm-icon: var(--cm-i-gpu); }
+
+.cm-proj .cm-hw-switch label:hover > span {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 50%, var(--sl-color-hairline));
+  color: var(--sl-color-white);
+}
+
+.cm-proj .cm-hw-switch input:checked + span {
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+.cm-proj .cm-hw-switch input:focus-visible + span { outline-offset: 2px; }
+
+.sl-markdown-content .cm-proj .cm-hw-card {
+  margin-top: 0.85rem;
+  padding: 0;
+  animation: cm-pc-in 0.22s ease-out;
+}
+
+/* The platform chip already names the panel. */
+.sl-markdown-content .cm-proj .cm-hw-card h3 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sl-markdown-content .cm-proj .cm-hw-card dl {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) 1fr;
+  column-gap: 1.25rem;
+  border-block-start: 1px solid var(--sl-color-hairline);
+}
+
+/* One row per spec: label on the left, value on the right. */
+.sl-markdown-content .cm-proj .cm-hw-spec {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-block-end: 1px solid var(--sl-color-hairline);
+}
+
+.cm-hw-spec[data-kind='chip'] { --cm-icon: var(--cm-i-chip); }
+.cm-hw-spec[data-kind='memory'] { --cm-icon: var(--cm-i-memory); }
+.cm-hw-spec[data-kind='system'] { --cm-icon: var(--cm-i-system); }
+.cm-hw-spec[data-kind='precision'] { --cm-icon: var(--cm-i-precision); }
+.cm-hw-spec[data-kind='time'] { --cm-icon: var(--cm-i-time); }
+
+.sl-markdown-content .cm-proj .cm-hw-spec dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+  padding-block-start: 0.2rem;
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content .cm-proj .cm-hw-spec dd {
+  margin: 0;
+  color: var(--sl-color-gray-2);
+  line-height: 1.55;
+}
+
+.sl-markdown-content .cm-proj .cm-hw-spec dd strong {
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .cm-hw-shared {
+  margin-top: 1.25rem;
+}
+
+.sl-markdown-content .cm-hw-shared-label {
+  --cm-icon: var(--cm-i-check);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sl-markdown-content .cm-hw-shared > p:not(.cm-hw-shared-label) {
+  margin-top: 0.4rem;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  line-height: 1.55;
+}
+
+@media (max-width: 560px) {
+  .sl-markdown-content .cm-proj .cm-hw-card dl { display: block; }
+  .sl-markdown-content .cm-proj .cm-hw-spec { display: block; }
+  .sl-markdown-content .cm-proj .cm-hw-spec dd { margin-top: 0.3rem; }
+}
+
+.sl-markdown-content .cm-proj > .cm-notebook-actions { margin-top: 1.1rem; }
+
+@media (max-width: 480px) {
+  .sl-markdown-content .cm-pc-tabs { gap: 1.1rem; }
 }

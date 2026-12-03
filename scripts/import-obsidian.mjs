@@ -764,6 +764,75 @@ const COLLAPSE_ICON =
 const DEEP_START = '<!--cm-deep-dive-start:';
 const DEEP_END = '<!--cm-deep-dive-end-->';
 
+// The project card's tab switch: radio buttons, so the tabs work without JavaScript.
+function projectTabs(id) {
+  const tab = (value, label, checked) => [
+    '  <label>',
+    `    <input class="sr-only" type="radio" name="${id}-view" value="${value}" aria-controls="${id}-${value}"${checked ? ' checked' : ''}>`,
+    `    <span data-pc-icon="${value}">${label}</span>`,
+    '  </label>',
+  ];
+  return [
+    '<fieldset class="cm-pc-tabs">',
+    '  <legend class="sr-only">Project details</legend>',
+    ...tab('overview', 'Overview', true),
+    ...tab('hardware', 'Hardware', false),
+    '</fieldset>',
+  ];
+}
+
+// Kind of a hardware spec, from its label, for the icon shown beside it.
+function specKind(label) {
+  const l = label.toLowerCase();
+  if (l.includes('memory')) return 'memory';
+  if (l.includes('system')) return 'system';
+  if (l.includes('precision')) return 'precision';
+  if (l.includes('time') || l.includes('measure')) return 'time';
+  return 'chip';
+}
+
+// Takes the "## Hardware requirement" section that starts at or after `from` (blank lines skipped)
+// and returns the card's hardware tab panel. The section keeps the anchor #hardware-requirement.
+function takeHardwareSection(lines, from) {
+  let start = from;
+  while (start < lines.length && lines[start].trim() === '') start++;
+  if (!/^##\s+Hardware requirements?\s*$/i.test(lines[start] ?? '')) return null;
+  let end = start + 1;
+  while (end < lines.length && !/^#{1,2}\s/.test(lines[end])) end++;
+  const body = lines.slice(start + 1, end);
+  const open = body.findIndex((line) => line.startsWith('<div class="cm-hw"'));
+  let close = open;
+  while (close >= 0 && close < body.length && body[close] !== '</div>') close++;
+  if (open < 0 || close >= body.length) throw new Error('The hardware requirement section needs a <div class="cm-hw"> block');
+  const trim = (part) => {
+    while (part.length && part[0].trim() === '') part.shift();
+    while (part.length && part[part.length - 1].trim() === '') part.pop();
+    return part;
+  };
+  const lede = trim(body.slice(0, open));
+  const shared = trim(body.slice(close + 1));
+  const block = body.slice(open, close + 1).map((line) =>
+    line.replace(/^<dt>(.*?)<\/dt>(<dd>.*<\/dd>)$/, (_, label, dd) => `<div class="cm-hw-spec" data-kind="${specKind(label)}"><dt>${label}</dt>${dd}</div>`),
+  );
+  return {
+    end: end - 1,
+    panel: [
+      '<div class="cm-pc-panel" data-pc-panel="hardware" id="story-model-hardware">',
+      '<span id="hardware-requirement" class="cm-pc-anchor"></span>',
+      '',
+      ...lede,
+      '',
+      ...block,
+      '',
+      ...(shared.length
+        ? ['<div class="cm-hw-shared">', '<p class="cm-hw-shared-label">Both platforms</p>', '', ...shared, '', '</div>', '']
+        : []),
+      '</div>',
+      '',
+    ],
+  };
+}
+
 // Pass 1, on the raw note: strip the "> " prefix from deep-dive callouts and mark where they start and end,
 // so the body goes through the normal conversion (links, figures, math).
 function unwrapCallouts(text) {
@@ -788,10 +857,16 @@ function unwrapCallouts(text) {
         if (specs < 0) throw new Error('The example story model card needs a specifications table');
         let specsEnd = specs;
         while (inner[specsEnd]?.startsWith('|')) specsEnd++;
+        // The "## Hardware requirement" section right after the card becomes the card's second tab.
+        let last = blockId ? k : j - 1;
+        const hardware = takeHardwareSection(lines, last + 1);
+        if (hardware) last = hardware.end;
         out.push(
-          `<aside class="cm-model-card cm-notebook-card" id="${id}">`,
+          `<aside class="cm-model-card cm-notebook-card cm-proj" id="${id}">`,
           '<div class="cm-notebook-kicker" id="story-model-project">Project</div>',
           `<p class="cm-notebook-title">${title}</p>`,
+          ...(hardware ? projectTabs(id) : []),
+          ...(hardware ? ['<div class="cm-pc-panel" data-pc-panel="overview" id="story-model-overview">'] : []),
           '',
           ...inner.slice(0, specs),
           '<div class="cm-notebook-specs" role="region" aria-label="Model specifications" tabindex="0">',
@@ -802,10 +877,12 @@ function unwrapCallouts(text) {
           '',
           ...inner.slice(specsEnd),
           '',
+          ...(hardware ? ['</div>', ...hardware.panel] : []),
           '<div class="cm-notebook-actions"><a href="/notebooks/llm-fundamentals/source/#readme" data-notebook-expand="llm-fundamentals">Open code project</a></div>',
           '</aside>',
+          ...(hardware ? [''] : []),
         );
-        i = blockId ? k : j - 1;
+        i = last;
         continue;
       }
       const label = id === 'scale-reference-models' ? '' : '<span class="cm-model-label">Running example</span>';

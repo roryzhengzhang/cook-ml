@@ -45,7 +45,7 @@ The attention chapters build on [queries, keys and values](/tutorials/llm-fundam
 | Chapter | What it covers |
 |---|---|
 | [Efficient Attention](/tutorials/llm-deep-dive/efficient-attention-mechanisms/) | Where attention's time and memory go, and how grouped and latent key-value heads, local and trained sparse attention, FlashAttention, and hybrid linear-attention and state space layers reduce them. |
-| [Long Context](/tutorials/llm-deep-dive/long-context-and-document-models/) | How RoPE scaling, staged long-context training and mixed positional schemes extend a model past its training length, and whether it actually uses evidence spread across a long document. |
+| [Long Context](/tutorials/llm-deep-dive/long-context-and-document-models/) | How RoPE scaling and staged long-context training extend a model past its training length, and whether it actually uses evidence spread across a long document. |
 | [Parallelism](/tutorials/llm-deep-dive/distributed-training-and-parallelism/) | How data, tensor, pipeline, context and expert parallelism and sharded optimizer state split one training run across thousands of GPUs, as in the Llama 3 and DeepSeek-V3 layouts. |
 | [Numerics and Stability](/tutorials/llm-deep-dive/numerics-and-training-stability/) | How bf16, FP8 and microscaled 4-bit arithmetic, recomputation, QK-norm and other stabilizers, newer optimizers such as Muon, and checkpointing keep a long training run fast and on track. |
 | [Mixture of Experts](/tutorials/llm-deep-dive/mixture-of-experts-at-scale/) | How a router sends each token to a few of many fine-grained experts, how the load is balanced with or without an auxiliary loss, and what expert parallelism costs. |
