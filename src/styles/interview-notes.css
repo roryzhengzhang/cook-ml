@@ -27,15 +27,6 @@
   line-height: 1.45;
 }
 
-.sl-markdown-content aside.cm-iq::before {
-  content: 'Check yourself';
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--sl-color-text-accent);
-}
-
 /* One card per question; the whole card is the copy button. */
 .sl-markdown-content aside.cm-iq > p {
   position: relative;
