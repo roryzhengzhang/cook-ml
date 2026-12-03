@@ -4,12 +4,12 @@ description: "How bf16, FP8 and microscaled 4-bit arithmetic, recomputation, QK-
 sidebar:
   order: 4
   label: "Numerics and Stability"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
-In bf16, 256 plus 1 is 256. The format keeps 8 significant bits, so between 256 and 512 it stores only even numbers, and 257 rounds back to 256 without any warning. The [reference 7B model](/tutorials/llm-deep-dive/#scale-reference-models) takes about 477,000 optimizer steps of about $1.7 \times 10^{17}$ floating point operations each, every one rounded to some format, and a run spread over thousands of GPUs loses some piece of hardware every few hours.
+Every number in a training run is stored in some format, and every format rounds. **Numerics** is the study of what those roundings do to a computation: which values a format can hold, how much error each operation adds and where the error piles up. For example, in bf16, 256 plus 1 is 256. The format keeps 8 significant bits, so between 256 and 512 it stores only even numbers, and 257 rounds back to 256 without any warning.
 
-**Numerics** is the study of what those roundings do to a computation: which values a format can hold, how much error each operation adds and where the error piles up. **Training stability** asks whether the loss keeps falling smoothly or spikes and diverges, sometimes from rounding alone and sometimes from growth inside the model that the format only exposes sooner. Which number format can each part of a training step use, and what keeps a run of nearly half a million low-precision steps on thousands of GPUs from spiking, diverging or losing its progress to failed hardware?
+**Training stability** asks whether the loss keeps falling smoothly or spikes and diverges, sometimes from rounding alone and sometimes from growth inside the model that the format only exposes sooner. Small errors have a long time to add up. The [reference 7B model](/tutorials/llm-deep-dive/#scale-reference-models) takes about 477,000 optimizer steps of about $1.7 \times 10^{17}$ floating point operations each, every one rounded to some format. On top of that, a run spread over thousands of GPUs loses some piece of hardware every few hours. Which number format can each part of a training step use, and what keeps a run of nearly half a million low-precision steps on thousands of GPUs from spiking, diverging or losing its progress to failed hardware?
 
 ## Floating point formats
 A floating point number is scientific notation in base two, and its format decides how far apart neighbouring values are at every size. Fundamentals gave fp32, fp16 and bf16 as bit counts in [mixed precision](/tutorials/llm-fundamentals/pretraining-at-scale/#mixed-precision). The layout below gives exactly which values each format stores. A value is built from three fields:

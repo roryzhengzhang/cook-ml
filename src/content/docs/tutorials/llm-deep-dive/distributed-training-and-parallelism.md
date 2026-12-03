@@ -4,16 +4,16 @@ description: "How data, tensor, pipeline, context and expert parallelism and sha
 sidebar:
   order: 3
   label: "Parallelism"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
-The reference 70B model needs the same $8.28 \times 10^{23}$ FLOPs on any number of GPUs, the $6N$ per token over 2 trillion tokens that the [compute budget](/tutorials/llm-fundamentals/pretraining-at-scale/#the-compute-budget) gives. On 2,048 H100s that comes to 11.8 days if the run sustains 40% utilization. Nothing about the hardware promises it, because the 2,048 GPUs now spend part of every step sending numbers to each other. If communication pulls utilization down to 30%, the same run takes 15.8 days.
+A model too large for one GPU has to be trained on many, and two limits decide how the work is split. Memory comes first. The reference 70B's [training state](/tutorials/llm-fundamentals/pretraining-at-scale/#optimizer-memory) at 16 bytes per parameter is 1,103.6 GB, against 80 GB on one GPU. Time comes next. The run needs the same $8.28 \times 10^{23}$ FLOPs on any number of GPUs, the $6N$ per token over 2 trillion tokens that the [compute budget](/tutorials/llm-fundamentals/pretraining-at-scale/#the-compute-budget) gives. On 2,048 H100s that comes to 11.8 days if the run sustains 40% utilization.
 
-Memory is the other obstacle, and it applies before speed does. The 70B's [training state](/tutorials/llm-fundamentals/pretraining-at-scale/#optimizer-memory) at 16 bytes per parameter is 1,103.6 GB, against 80 GB on one GPU. Every method in this chapter cuts the training computation along one axis, so that both the memory and the arithmetic per GPU shrink, and each method pays for its cut in communication.
+Nothing about the hardware promises that utilization, because the GPUs now spend part of every step sending numbers to each other. For example, if communication pulls utilization down to 30%, the same run takes 15.8 days. Every parallelism method cuts the training computation along one axis, so that both the memory and the arithmetic per GPU shrink, and each method pays for its cut in communication.
 
 ![Memory and time walls](/images/llm-deep-dive/16c-memory-and-time-walls.png)
 
-The chapter prices memory and messages first, then applies the cuts in the order they disturb the model and combines them into one layout. How do you cut one 70B training run across 2,048 GPUs so that every GPU's share fits in 80 GB and communication does not eat the 40% utilization that the 11.8-day estimate assumes?
+How do you cut one 70B training run across 2,048 GPUs so that every GPU's share fits in 80 GB and communication does not eat the 40% utilization that the 11.8-day estimate assumes?
 
 ## Training memory
 A training step needs two kinds of memory, and they respond to different cuts. **Training state** is everything that lives for the whole run. The [optimizer memory](/tutorials/llm-fundamentals/pretraining-at-scale/#optimizer-memory) section of Fundamentals counted it at 16 bytes per parameter: bf16 weights and gradients, plus fp32 master weights and the two AdamW moments. For the 70B that is 137.95 GB of weights, 137.95 GB of gradients and 827.7 GB of fp32 optimizer state, 1,103.6 GB in all. Three quarters of it is touched only by the optimizer step, which is why sharding the optimizer state is the cheapest saving later in the chapter.

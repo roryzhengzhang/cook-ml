@@ -4,16 +4,16 @@ description: "How rooflines, chunked prefill, prefill-decode disaggregation, pre
 sidebar:
   order: 8
   label: "Serving Systems"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
 When the 7B reference model generates text for one user, it uses about a third of one percent of an H100's arithmetic. The rest of the chip waits for weights to arrive from memory. A serving system puts that idle capacity to work on other users' requests, while still giving each user a fast first token and a steady stream of tokens after it.
 
-How well it does this decides how many GPUs a product needs. This chapter sizes one workload throughout. A product sends the 70B model 50 requests per second, each with a 1,000-token prompt and a 500-token reply, and promises the first token within one second and a new token at least every 30 ms. Serving one request at a time would take about 1,360 GPUs. The plan at the end of the chapter needs 40.
+How well it does this decides how many GPUs a product needs. For example, suppose a product sends the 70B model 50 requests per second, each with a 1,000-token prompt and a 500-token reply, and promises the first token within one second and a new token at least every 30 ms. Serving one request at a time would take about 1,360 GPUs, while a well-tuned plan for the same workload needs 40.
 
 ![Serving stack](/images/llm-deep-dive/16h-serving-stack.png)
 
-Each layer of the stack runs out of something different. Inside one GPU, prefill runs out of arithmetic and decode runs out of memory bandwidth. Above that, the scheduler has to keep one long prompt from stalling every stream, cache memory caps how large a batch can grow, and the fleet has to hold its targets at the peak rather than on average. The chapter works through the GPU, the scheduler and the cache first, then two ways to get more from each byte read (narrower numbers and speculative drafts), prices each technique on the reference models and ends with a fleet plan. How many GPUs does this workload need, and which limit (arithmetic, bandwidth or cache memory) does each technique buy back?
+Each layer of the stack runs out of something different. Inside one GPU, prefill runs out of arithmetic and decode runs out of memory bandwidth. Above that, the scheduler has to keep one long prompt from stalling every stream, cache memory caps how large a batch can grow, and the fleet has to hold its targets at the peak rather than on average. How many GPUs does this workload need, and which limit (arithmetic, bandwidth or cache memory) does each technique buy back?
 
 ## The roofline model
 

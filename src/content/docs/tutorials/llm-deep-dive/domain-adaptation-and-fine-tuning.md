@@ -4,12 +4,12 @@ description: "How to diagnose what a model lacks in a new domain, and how contin
 sidebar:
   order: 7
   label: "Domain Adaptation"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
-Consider a fictional finance adaptation run on the [reference 7B architecture](/tutorials/llm-deep-dive/#scale-reference-models). After a 20-billion-token continued-pretraining run on filings and earnings-call transcripts, held-out loss falls from 1.93 to 1.65 nats per token. After the same fine-tuning recipe, exact extraction accuracy falls from 71% to 68%. The model now predicts filing text better and does the job worse. The constructed numbers belong to one worked case that runs through the whole chapter.
+Adapting a general model to a specialist field is **domain adaptation**, and its methods repair different things. Retrieval supplies facts that change often. Fine-tuning on labeled examples teaches a task's behavior. Continued training on raw text from the field teaches its language. Picking the wrong fix is expensive, and a lower loss does not prove that the model got better at the job.
 
-Adapting a general model to a specialist field is **domain adaptation**, and its methods repair different things. Retrieval supplies facts that change every quarter. Fine-tuning on labeled examples teaches a task's behavior. Continued training on raw filings teaches the field's language. The run above spent 20 billion tokens on the third before anyone checked which of the three was missing. When a model fails in a new domain, how do you find what it lacks, choose the cheapest fix that repairs it, and prove the gain is real before shipping?
+For example, consider a fictional finance adaptation of the [reference 7B architecture](/tutorials/llm-deep-dive/#scale-reference-models), with constructed numbers, that serves as the running case. After a 20-billion-token continued-pretraining run on filings and earnings-call transcripts, held-out loss falls from 1.93 to 1.65 nats per token. Yet after the same fine-tuning recipe, exact extraction accuracy falls from 71% to 68%. The model now predicts filing text better and does the job worse, because the run spent 20 billion tokens on the field's language before anyone checked which of the three fixes was missing. When a model fails in a new domain, how do you find what it lacks, choose the cheapest fix that repairs it, and prove the gain is real before shipping?
 
 ## Failure diagnosis
 Three causes often produce similar wrong answers in finance. The model may misread the field's language, such as taking "material weakness" as an ordinary flaw. It may read the right figures and get the task behavior wrong, such as returning net debt when the product asked for total debt. Or the input may lack fresh facts that came out after training. Other causes, including extraction errors, multi-step reasoning failures and bad labels, can look similar. The [method selection](/tutorials/llm-fundamentals/using-llms-in-applications/#method-selection) table in LLM Fundamentals maps each kind of missing piece to a first fix. In a new domain the hard part is telling which piece is missing.

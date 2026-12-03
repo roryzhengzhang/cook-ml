@@ -4,12 +4,12 @@ description: "How a router sends each token to a few of many fine-grained expert
 sidebar:
   order: 5
   label: "Mixture of Experts"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
-The name Mixtral 8x7B suggests eight 7B models side by side, which at Mistral 7B's 7.2 billion each would come to about 58 billion parameters. The model has 46.7 billion. Only the feed-forward network is copied eight times, while attention, the embeddings and the norms exist once. Even 46.7 billion overstates what any one token uses, because each token runs through 12.9 billion of them. The larger number decides how much memory the model needs and the smaller one decides how much arithmetic each token costs.
+The name Mixtral 8x7B suggests eight 7B models side by side, which at Mistral 7B's 7.2 billion each would come to about 58 billion parameters. The model has 46.7 billion. Only the feed-forward network is copied eight times, while attention, the embeddings and the norms exist once. Even 46.7 billion overstates what any one token uses, because each token runs through only 12.9 billion of them. In short, the larger number decides how much memory the model needs and the smaller one decides how much arithmetic each token costs.
 
-The [mixture of experts](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#mixture-of-experts) basics are already in place: a router scores the experts, keeps the top two and mixes their outputs. The reference MoE is a model with Mixtral 8x7B's shape. This chapter follows it from one routed token to thousands of tokens per step spread across many GPUs. How does an MoE route each token so that the 3.6-fold gap between its stored and active parameters becomes cheaper training and serving, rather than idle GPUs, dropped tokens and network traffic?
+The [mixture of experts](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#mixture-of-experts) basics are already in place: a router scores the experts, keeps the top two and mixes their outputs. The reference MoE has Mixtral 8x7B's shape. At scale, however, each step routes thousands of tokens to experts spread across many GPUs, and the savings are easy to lose. How does an MoE route each token so that the 3.6-fold gap between its stored and active parameters becomes cheaper training and serving, rather than idle GPUs, dropped tokens and network traffic?
 
 ![Memory and compute](/images/llm-deep-dive/16e-memory-and-compute.png)
 

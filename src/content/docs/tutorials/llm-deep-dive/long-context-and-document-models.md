@@ -4,16 +4,18 @@ description: "How RoPE scaling and long-context continued training extend a mode
 sidebar:
   order: 2
   label: "Long Context"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
-A 120-page annual report filed as a 10-K comes to about 96,000 tokens, at an estimated 800 tokens per page. That is 23 times the 4,096-token window the reference 7B model was trained on, and well inside the 131,072-token window that many current models advertise. Fitting is the easy part. A question as plain as "what was net debt under the credit agreement at year end?" needs three passages from three different parts of the filing. They are a definition in the liquidity discussion on page 58, the cash balance on page 66, and a debt table with a footnote on page 91. The answer is $1{,}840 - 140 - 310 = 1{,}390$ million, and a model that misses the footnote answers 1,530 with the same confidence.
+A long-context model has to do two things with a document: accept every token, and use the right ones. The first is mostly a matter of positions and memory. The second is harder to see, because a model that misses the evidence answers with the same confidence as one that finds it.
+
+For example, a 120-page annual report filed as a 10-K comes to about 96,000 tokens, at an estimated 800 tokens per page. That is 23 times the 4,096-token window the reference 7B model was trained on, yet well inside the 131,072-token window that many current models advertise. A question as plain as "what was net debt under the credit agreement at year end?" needs three passages from three different parts of the filing: a definition in the liquidity discussion on page 58, the cash balance on page 66, and a debt table with a footnote on page 91. The answer is $1{,}840 - 140 - 310 = 1{,}390$ million, and a model that misses the footnote answers 1,530.
 
 ![Evidence in a 10-K](/images/llm-deep-dive/16b-evidence-in-a-10-k.png)
 
-All three passages sit between 48% and 76% of the way through the document, which is exactly where long-context models tend to read least carefully. They are also far apart. About 26,000 tokens separate the liquidity definition from the debt table, more than six times the 7B's trained window, so in training the model never saw an offset that large between any two tokens. A model can accept all 96,000 tokens without an error and still answer from the wrong two of them.
+All three passages sit between 48% and 76% of the way through the document, which is exactly where long-context models tend to read least carefully. They are also far apart. About 26,000 tokens separate the liquidity definition from the debt table, more than six times the 7B's trained window, so in training the model never saw an offset that large between any two tokens. In other words, a model can accept all 96,000 tokens without an error and still answer from the wrong two of them.
 
-The first half of this chapter works inside the model. It shows why rotary positions break past the trained length, how rescaling and continued training repair them, where attention still goes wrong, and how to measure the result. The second half works outside the model, choosing between retrieval and a long prompt, preparing documents so tables and footnotes survive, reading them in pieces and debugging a wrong answer. Together they answer one question. How do you make a model trained on 4,096 tokens accept a 100,000-token document, and how do you tell, and fix, the case where it accepts the input but does not use it?
+Some fixes work inside the model, on rotary positions that break past the trained length and on where attention goes wrong. Others work outside it, by choosing between retrieval and a long prompt and by preparing and splitting documents so that tables and footnotes survive. How do you make a model trained on 4,096 tokens accept a 100,000-token document, and how do you tell, and fix, the case where it accepts the input but does not use it?
 
 ## Effective context length
 A model's context window is a limit on how many tokens it accepts, and it says nothing about how well the model uses them. Three separate things have to go right for the net debt question. The positions of all 96,000 tokens must produce attention scores the model knows how to read. Attention must actually find the three relevant passages among 95,000 tokens of plausible financial text. The model must then combine them correctly, subtracting the leasing debt only because the credit agreement says so.

@@ -4,14 +4,16 @@ description: "How adapters, LoRA and its variants, quantized adaptation and pref
 sidebar:
   order: 6
   label: "Efficient Adaptation"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
-Rank 16 [LoRA](/tutorials/llm-fundamentals/using-llms-in-applications/#low-rank-adaptation) on every attention and feed-forward matrix of the [reference 7B](/tutorials/llm-deep-dive/#scale-reference-models) trains 39,976,960 parameters, 0.59% of the model. The memory a training run needs does not fall to 0.59%. It falls from 107.8 GB to about 14 GB before activations, the activations stay where they were, and each token still costs the same 13.5 GFLOPs on the way forward. A share of trainable parameters describes one budget out of several, and the methods in this chapter differ mostly in which budget they cut.
+Parameter-efficient methods adapt a model by training a small set of new or selected parameters while the base stays frozen. They are usually compared by the share of parameters they train, but that share describes only one budget out of several, and the methods differ mostly in which budget they cut.
+
+For example, rank 16 [LoRA](/tutorials/llm-fundamentals/using-llms-in-applications/#low-rank-adaptation) on every attention and feed-forward matrix of the [reference 7B](/tutorials/llm-deep-dive/#scale-reference-models) trains 39,976,960 parameters, 0.59% of the model. Yet the memory a training run needs does not fall to 0.59%. It falls from 107.8 GB to about 14 GB before activations, the activations stay where they were, and each token still costs the same 13.5 GFLOPs on the way forward.
 
 ![Budgets for ten variants](/images/llm-deep-dive/16f-budgets-for-ten-variants.png)
 
-The figure puts four of those budgets side by side for ten fine-tuned variants of the 7B. LoRA shrinks training memory and storage, and leaves activations and per-token compute almost where full fine-tuning has them. Other methods move other bars. When one frozen base must serve many tasks, which adaptation method cuts the budget that actually binds: training memory, storage, latency or serving memory?
+The figure puts four of those budgets side by side for ten fine-tuned variants of the 7B. LoRA shrinks training memory and storage, and leaves activations and per-token compute almost where full fine-tuning has them. Other methods, by contrast, move other bars. When one frozen base must serve many tasks, which adaptation method cuts the budget that actually binds: training memory, storage, latency or serving memory?
 
 ## Sharing levels
 Every method in this chapter saves by sharing something, and what is shared decides which budget falls. Five budgets recur. **Stored parameters** are the weights kept on disk and in memory. **Training state** is what training keeps for each parameter it updates, 16 bytes in the [mixed-precision AdamW accounting](/tutorials/llm-fundamentals/pretraining-at-scale/#optimizer-memory) once the 2-byte weight is counted. Activations are the values saved for the backward pass. Compute is the arithmetic per token, and with it the latency a request sees. Serving memory is what a deployment keeps resident to answer requests for every task it supports.
