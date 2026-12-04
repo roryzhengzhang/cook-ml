@@ -5,7 +5,6 @@ import SeriesGrid from './SeriesGrid.astro';
 <div class="cm-landing not-content">
   <section class="intro" aria-labelledby="_top">
     <div class="intro-glow" aria-hidden="true"></div>
-    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Tutorials built from first principles</p>
     <h1 id="_top" data-page-title>Machine learning,<br /><span>cooked from scratch.</span></h1>
     <p class="intro-description">Slow-stewed ML knowledge and recipes you can actually follow.</p>
     <div class="intro-actions">
@@ -58,28 +57,7 @@ import SeriesGrid from './SeriesGrid.astro';
     filter: blur(28px);
     pointer-events: none;
   }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid var(--sl-color-hairline);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--sl-color-black) 70%, transparent);
-    backdrop-filter: blur(6px);
-    color: var(--sl-color-gray-2);
-    font-size: 0.8rem;
-    font-weight: 500;
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--sl-color-text-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-color-text-accent) 22%, transparent);
-  }
   .intro h1#_top {
-    margin-top: 1.5rem;
     font-size: clamp(2.6rem, 6vw, 4.4rem);
     font-weight: 600;
     letter-spacing: -0.045em;
