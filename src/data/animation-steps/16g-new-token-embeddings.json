@@ -1,10 +1,10 @@
 {
   "name": "16g new token embeddings",
   "title": "Initializing three new finance tokens",
-  "subtitle": "Llama 2 tokenizer splits measured; toy rows of 3 numbers stand in for rows of 4,096",
+  "subtitle": "Splits by the dense 27B's tokenizer (Ġ marks a leading space); toy rows of 3 numbers stand in for rows of 5,120",
   "steps": [
     {
-      "caption": "The Llama 2 tokenizer cuts each term into three pieces. Adding the terms gives them ids 32,000 to 32,002, and each needs a new input row and a new output row.",
+      "caption": "The 27B's tokenizer cuts each term into three pieces. Adding the terms gives them ids 248,077 to 248,079, spare padded rows that no token has used, so each still needs a starting input row and output row.",
       "image": "/images/steps/16g-new-token-embeddings/step-01.png"
     },
     {

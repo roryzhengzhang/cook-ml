@@ -1,22 +1,22 @@
 ---
 title: "Pretraining"
-description: "How a data corpus, the AdamW optimizer and a compute budget produce a trained base model."
+description: "How a data corpus, deduplication, sequence packing, AdamW, mixed precision and a 6ND compute budget turn a random network into a base model."
 sidebar:
   order: 5
   label: "Pretraining"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
 **Pretraining** is the first and by far the largest stage of training. The model predicts the next token across a large corpus and updates its weights after each batch, and this is where most of what it knows and most of its compute come from. The [example story model](/tutorials/llm-fundamentals/#story-model) went from guessing to writing short stories this way in about 21 minutes on one Apple M4 Max. On stories held out from training, its loss fell from 8.08 nats per token, close to a uniform guess over its 4,096 token IDs, to 1.049. The corpus decides what the model sees, the optimizer turns each batch's errors into weight updates, and the compute budget limits how large the model and how long the run can be. The result is a **base model**: the pretrained model, before any instruction tuning.
 
 ![Pretraining pipeline](/images/llm-fundamentals/15e-pretraining-pipeline.png)
 
-The figure traces that loop.
+[The figure](#fig-pretraining-pipeline) traces that loop.
 
 ## The pretraining corpus
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What steps turn raw web crawl pages into usable training text?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#the-pretraining-corpus" data-from="Raw web pages need cleaning first" data-to="uses a classifier to select English pages">What steps turn raw web crawl pages into usable training text?</p>
 </aside>
 
 A pretraining corpus can be narrow when the model needs to learn one kind of writing. For instance, the [example story model](/tutorials/llm-fundamentals/#story-model) trains on [TinyStories](https://arxiv.org/abs/2305.07759). The dataset contains about 2.1 million short stories that GPT-3.5 and GPT-4 wrote using vocabulary familiar to a 3- to 4-year-old. Eldan and Li designed it so that even a small model could learn to write fluent stories.
@@ -30,8 +30,8 @@ Past a certain size, what the corpus contains matters more than how much of it t
 ## Deduplication and quality filtering
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why deduplicate a pretraining corpus?</p>
-<p>How does MinHash find near duplicates without comparing every pair?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#deduplication-and-quality-filtering" data-from="Repeated documents cause three problems" data-to="or better accuracy in fewer steps">Why deduplicate a pretraining corpus?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#deduplication-and-quality-filtering" data-from="Comparing shingle sets for every pair is too slow" data-to="most pairs are never checked">How does MinHash find near duplicates without comparing every pair?</p>
 </aside>
 
 Repeated documents cause three problems. They spend training tokens on text the model has already seen, they make verbatim **memorization** more likely, and copies of benchmark questions inflate test scores. **Deduplication** removes copies before training. [Lee et al.](https://arxiv.org/abs/2107.06499) found about ten times less memorized text in model outputs after deduplication, with comparable or better accuracy in fewer steps.
@@ -46,14 +46,14 @@ Comparing shingle sets for every pair is too slow, since a billion documents giv
 
 ### Practice: A near duplicate check by hand
 
-Two eight-word headlines differ only in the day of the week. Their three-word shingles give an exact similarity to compare with the MinHash estimate.
+Two eight-word story openings differ only in the game the children play. Their three-word shingles give an exact similarity to compare with the MinHash estimate.
 
 <details class="cm-steps not-content" data-walkthrough="a-near-duplicate-check-by-hand">
 <summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> MinHash deduplication</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">Two sentences that differ in a single word are cut into overlapping three-word shingles. Four hash functions turn each sentence into a short signature, and the matching minimums estimate how much the two overlap without comparing them word by word.</span></summary>
 <ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>Each headline produces six three-word shingles. “Stocks fell sharply on Monday as rates rose” shares “stocks fell sharply,” “fell sharply on” and “as rates rose” with the Tuesday version. Counting the three shared shingles once gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">6+6-3=9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span></span></span></span> distinct shingles. The Jaccard similarity is <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo>≈</mo><mn>0.333</mn></mrow><annotation encoding="application/x-tex">3/9 \approx 0.333</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.333</span></span></span></span>.</span></div><img src="/images/steps/15e-minhash-shingles/step-01.png" alt="Step 1 of 4, MinHash deduplication" loading="lazy" decoding="async"></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The first hash gives “sharply on monday” a value of 7 and “as rates rose” a value of 10. For the Monday headline, 7 is the smallest of its six values. The Tuesday headline lacks “sharply on monday,” so its smallest value is 10. The first signature entries differ.</div><img src="/images/steps/15e-minhash-shingles/step-02.png" alt="Step 2 of 4, MinHash deduplication" loading="lazy" decoding="async"></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>The four minimums are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>7</mn><mo separator="true">,</mo><mn>22</mn><mo separator="true">,</mo><mn>7</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(7,22,7,8)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">22</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span></span></span></span> for Monday and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>22</mn><mo separator="true">,</mo><mn>19</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(10,22,19,8)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">22</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">19</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span></span></span></span> for Tuesday. Only the second and fourth entries match. MinHash estimates the similarity at <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">2/4=0.50</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.50</span></span></span></span>.</span></div><img src="/images/steps/15e-minhash-shingles/step-05.png" alt="Step 3 of 4, MinHash deduplication" loading="lazy" decoding="async"></li>
+<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>Each opening produces six three-word shingles. “Lily and Ben played tag in the park” shares “lily and ben,” “and ben played” and “in the park” with the version where they play ball. Counting the three shared shingles once gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">6+6-3=9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span></span></span></span> distinct shingles. The Jaccard similarity is <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>9</mn><mo>≈</mo><mn>0.333</mn></mrow><annotation encoding="application/x-tex">3/9 \approx 0.333</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.333</span></span></span></span>.</span></div><img src="/images/steps/15e-minhash-shingles/step-01.png" alt="Step 1 of 4, MinHash deduplication" loading="lazy" decoding="async"></li>
+<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The first hash gives “ben played tag” a value of 7 and “in the park” a value of 10. For the tag opening, 7 is the smallest of its six values. The ball opening lacks “ben played tag,” so its smallest value is 10. The first signature entries differ.</div><img src="/images/steps/15e-minhash-shingles/step-02.png" alt="Step 2 of 4, MinHash deduplication" loading="lazy" decoding="async"></li>
+<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>The four minimums are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>7</mn><mo separator="true">,</mo><mn>22</mn><mo separator="true">,</mo><mn>7</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(7,22,7,8)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">22</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span></span></span></span> for the tag opening and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>22</mn><mo separator="true">,</mo><mn>19</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(10,22,19,8)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">22</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">19</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span></span></span></span> for the ball opening. Only the second and fourth entries match. MinHash estimates the similarity at <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">2/4=0.50</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.50</span></span></span></span>.</span></div><img src="/images/steps/15e-minhash-shingles/step-05.png" alt="Step 3 of 4, MinHash deduplication" loading="lazy" decoding="async"></li>
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>Four hashes give a noisy estimate. Its standard deviation is <span class="cm-math-nowrap"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mi>J</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>J</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>k</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{J(1-J)/k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
 c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
 c340,-704.7,510.7,-1060.3,512,-1067
@@ -68,7 +68,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 </details>
 
-One changed word removes half the shingles of a short headline but barely touches a long article. For example, in an article with about a thousand shingles, the same change (one word sits in three shingles) leaves $J\approx0.994$, well above the cutoff.
+One changed word removes half the shingles of a short opening but barely touches a long document. For example, in a document with about a thousand shingles, the same change (one word sits in three shingles) leaves $J\approx0.994$, well above the cutoff.
 
 Deduplication leaves behind material such as cookie notices, keyword spam and garbled translations. A heuristic filter applies hand-written rules. [Gopher](https://arxiv.org/abs/2112.11446), for example, dropped documents with unusual lengths, unusual average word lengths or too few words containing a letter. A **quality classifier** learns to score documents from labeled examples instead. FineWeb trained one on a larger model's judgments of educational value and kept a 1.3 trillion token subset. Models trained on that subset scored higher on knowledge and reasoning benchmarks than models trained on unfiltered FineWeb.
 
@@ -83,8 +83,8 @@ Pipelines also filter for privacy, safety and evaluation integrity.
 ## Data mixtures
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why upsample small high-quality sources, and how many repeats are safe?</p>
-<p>How would you compare data mixtures without a full-size training run?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#data-mixtures" data-from="An epoch is one pass through a source" data-to="small beyond about sixteen">Why upsample small high-quality sources, and how many repeats are safe?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#data-mixtures" data-from="Whether a mixture works is an empirical question" data-to="its held-out loss starts rising">How would you compare data mixtures without a full-size training run?</p>
 </aside>
 
 Once the sources are clean, the team decides how much of the token budget each one gets. A **data mixture** specifies which sources supply training tokens, and each source's share of the budget is its **mixture weight**. The [example story model](/tutorials/llm-fundamentals/#story-model) puts its whole budget into TinyStories. By contrast, [LLaMA 1](https://arxiv.org/abs/2302.13971) drew about two thirds of its tokens from Common Crawl and the rest from a second filtered crawl, code, Wikipedia, books, arXiv and StackExchange.
@@ -93,7 +93,7 @@ An **epoch** is one pass through a source. When the run draws more tokens from a
 
 Repeats are cheap up to a point. In [Muennighoff et al.](https://arxiv.org/abs/2305.16264), up to about four passes were nearly as useful as fresh tokens. Returns fell with further passes and were small beyond about sixteen. The example story model reads about 91 percent of its training pool once, so it never repeats a story.
 
-The table shows one possible mix for a 2 trillion token run with 3.28 trillion clean tokens available.
+[The table](#table-source-clean-tokens-available) shows one possible mix for a 2 trillion token run with 3.28 trillion clean tokens available.
 
 | Source | Clean tokens available | Mixture weight | Tokens drawn | Epochs |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ The table shows one possible mix for a 2 trillion token run with 3.28 trillion c
 | Wikipedia | 10B | 2% | 40B | 4.0 |
 | Total | 3,280B | 100% | 2,000B | |
 
-Sampling in proportion to size would give the web 91.5 percent of the budget and Wikipedia 0.3 percent. The table reads the web less than half a pass instead. The freed budget pays for 1.6 to 4 passes through each of the smaller sources, which stays in the range where repeats are nearly free.
+Sampling in proportion to size would give the web 91.5 percent of the budget and Wikipedia 0.3 percent. [The table](#table-source-clean-tokens-available) reads the web less than half a pass instead. The freed budget pays for 1.6 to 4 passes through each of the smaller sources, which stays in the range where repeats are nearly free.
 
 One common way to propose such weights is square-root sampling. Each source's weight is proportional to the square root of its size, which shrinks the web-to-Wikipedia ratio from 300 to 1 to about 17 to 1. The proposed weights are only a starting point, and the number of repeats and held-out results decide whether to use them.
 
@@ -119,7 +119,7 @@ $$
 
 Here $n_i$ is the available token count for source $i$, $w_i$ is its share and the denominator adds the adjusted sizes across all sources $j$. At $T=1$, sampling follows the original sizes. At $T=2$, the weights are proportional to the square roots. Larger $T$ brings the shares closer together. Papers often call $T$ a temperature, but it is a different setting from the sampling temperature used when generating text.
 
-With $T=2$, Wikipedia's adjusted size is $\sqrt{10} \approx 3.16$ in the table's units. The adjusted sizes add up to 83.88, so Wikipedia gets $3.16/83.88 \approx 3.77$ percent of the training budget. At 2 trillion training tokens, that means drawing 75.4 billion tokens from a source with 10 billion unique tokens, about 7.5 epochs. That is past the four passes that are nearly free, so a team might cap Wikipedia's weight below the rule's proposal.
+With $T=2$, Wikipedia's adjusted size is $\sqrt{10} \approx 3.16$ in [the table](#table-source-clean-tokens-available)'s units. The adjusted sizes add up to 83.88, so Wikipedia gets $3.16/83.88 \approx 3.77$ percent of the training budget. At 2 trillion training tokens, that means drawing 75.4 billion tokens from a source with 10 billion unique tokens, about 7.5 epochs. That is past the four passes that are nearly free, so a team might cap Wikipedia's weight below the rule's proposal.
 
 </details>
 
@@ -141,7 +141,7 @@ The team fits a curve for code loss and another for general-text loss, then proj
 ## Sequence packing
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What is sequence packing, and why does it need a document mask?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#sequence-packing" data-from="Packing creates a new problem" data-to="document masking in more detail">What is sequence packing, and why does it need a document mask?</p>
 </aside>
 
 Training batches use windows of the same length so the hardware can process a rectangular block of tokens. The [example story model](/tutorials/llm-fundamentals/#story-model) uses windows of $n=512$ tokens and calls each window a row. Documents rarely fill a row exactly. Padding fills the leftover slots with a dummy token that the loss ignores, which wastes compute.
@@ -161,13 +161,13 @@ Training batches use windows of the same length so the hardware can process a re
 
 Packing creates a new problem. The [causal mask](/tutorials/llm-fundamentals/attention-and-positional-information/) lets each token read every earlier token in its window, so a token in the second document can read the first, an unrelated text. A **document mask** blocks those cross-document pairs. One implementation gives each token a document ID and lets it attend only to positions with the same ID. [Llama 3](https://arxiv.org/abs/2407.21783) found little difference from the mask in ordinary pretraining and a benefit when training on long sequences. The Deep Dive covers [document masking](/tutorials/llm-deep-dive/domain-adaptation-and-fine-tuning/#document-masking) in more detail.
 
-The example story model uses a variant that never cuts a story in two. When the next story does not fit in the space left, it pads the rest of the row and starts a new one. Keeping every story whole has a cost: only about 69 percent of its row slots hold real training targets.
+The example story model uses a variant that never cuts a story in two. When the next story does not fit in the space left, it pads the rest of the row and starts a new one. Keeping every story whole has a cost. Only about 69 percent of its row slots hold real training targets.
 
 ## AdamW
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does AdamW's weight decay differ from Adam with L2 regularization?</p>
-<p>Why does Adam need bias correction?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#adamw" data-from="In the original Adam implementation, the decay went into the gradient" data-to="leaves the RMSNorm gains alone">How does AdamW's weight decay differ from Adam with L2 regularization?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#adamw" data-from="Both averages start at zero, which pulls the first estimates down" data-to="raised to the step number">Why does Adam need bias correction?</p>
 </aside>
 
 With batches ready, the optimizer turns each batch's loss into weight updates. Plain gradient descent steps against the gradient $g$ of each parameter $\theta$, as in $\theta\leftarrow\theta-\eta g$, where the learning rate $\eta$ scales the step. Language-model pretraining almost always uses a refinement called AdamW.
@@ -205,13 +205,13 @@ With a gradient of 200 instead of 2, the ratio is still 1 and $\theta_1$ is unch
 ## Learning rate schedules
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why do Adam-trained LLMs need learning rate warmup?</p>
-<p>What does warmup stable decay offer over cosine decay?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#learning-rate-schedules" data-from="The first AdamW step shows why warmup helps" data-to="average over many batches">Why do Adam-trained LLMs need learning rate warmup?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#learning-rate-schedules" data-from="Warmup stable decay is a common alternative" data-to="without restarting the run">What does warmup stable decay offer over cosine decay?</p>
 </aside>
 
 The learning rate does not stay fixed. A **learning rate schedule** sets $\eta$ at each step. Small early steps give the optimizer's averages time to become reliable, and smaller steps near the end let the weights settle. **Warmup** handles the start by raising $\eta$ linearly from near zero to its peak over the first $W$ steps.
 
-**Cosine decay** then lowers $\eta$ along half a cosine wave to a floor $\eta_{\min}$ by the last step $T$, following [Loshchilov and Hutter](https://arxiv.org/abs/1608.03983). The [example story model](/tutorials/llm-fundamentals/#story-model) uses exactly this shape.
+**Cosine decay** then lowers $\eta$ along half a cosine wave to a floor $\eta_{\min}$ by the last step $T$, following [Loshchilov and Hutter](https://arxiv.org/abs/1608.03983). The [example story model](/tutorials/llm-fundamentals/#story-model) uses this shape.
 
 $$
 \eta(t) = \eta_{\max}\frac{t}{W} \;\text{ for } t<W, \qquad \eta(t) = \eta_{\min} + \tfrac12(\eta_{\max}-\eta_{\min})\left(1+\cos\frac{\pi(t-W)}{T-W}\right) \;\text{ for } t\ge W
@@ -221,15 +221,15 @@ The current step is $t$. The example story model warms up for $W=640$ of its $T=
 
 The first AdamW step shows why warmup helps. That step has size $\eta$ whatever the gradient, so one noisy batch can move every weight by the full learning rate. The story model's weights start with a standard deviation of 0.02, so a first step of $6\times10^{-4}$ would be 3 percent of their typical size, in a direction set by a single batch. With warmup, the first step is $6\times10^{-4}/640\approx9.4\times10^{-7}$. By the time the rate peaks, $m$ and $v$ average over many batches.
 
-**Warmup stable decay** is a common alternative. It keeps the peak rate for most of the run and decays only at the end. In the figure, decay starts at step 7,200, or 90 percent of the way through, a schedule popularized by [MiniCPM](https://arxiv.org/abs/2404.06395). Because the stable phase is shared, a team can branch off it at several token counts and give each branch a short decay. That gives finished checkpoints at each token count without restarting the run.
+**Warmup stable decay** is a common alternative. It keeps the peak rate for most of the run and decays only at the end. In [the figure](#fig-learning-rate-schedules), decay starts at step 7,200, or 90 percent of the way through, a schedule popularized by [MiniCPM](https://arxiv.org/abs/2404.06395). Because the stable phase is shared, a team can branch off it at several token counts and give each branch a short decay. That gives finished checkpoints at each token count without restarting the run.
 
 ![Learning rate schedules](/images/llm-fundamentals/15e-learning-rate-schedules.png)
 
 ## Batch size and learning rate
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How should the learning rate change when you double the batch size?</p>
-<p>What is the critical batch size?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#batch-size-and-learning-rate" data-from="A larger batch averages out more gradient noise" data-to="against validation loss at the same token budget">How should the learning rate change when you double the batch size?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#batch-size-and-learning-rate" data-from="The rule stops working past the critical batch size" data-to="as training proceeds and the loss falls">What is the critical batch size?</p>
 </aside>
 
 The right peak rate also depends on how many examples sit behind each update. The **effective batch size** counts the training targets behind one optimizer step. When a batch does not fit in memory, **gradient accumulation** splits it into smaller microbatches, runs them one after another and adds their gradients before a single update.
@@ -238,12 +238,12 @@ The [example story model](/tutorials/llm-fundamentals/#story-model) takes 16 row
 
 A larger batch averages out more gradient noise but gives fewer updates for the same tokens, so each update should be larger. For example, two small steps at rate $\eta$ on batch gradients of 0.2 and 0.4 move about $0.6\eta$ in total. Merging the batches gives one update with an average gradient of 0.3, and it takes a rate of $2\eta$ to move as far. That is the intuition behind the **linear scaling rule** for stochastic gradient descent, which scales the learning rate in proportion to the batch size ([Goyal et al.](https://arxiv.org/abs/1706.02677)). With AdamW, the running moments, warmup and gradient clipping (see [Loss spikes](#loss-spikes)) also affect the step, so a proportional increase is a starting hypothesis to test against validation loss at the same token budget.
 
-The rule stops working past the **critical batch size**, the rough point where doubling the batch no longer comes close to halving the updates needed to reach the same loss. Beyond it, added examples mostly repeat what the gradient already says. A larger batch can still improve hardware throughput, but it costs more tokens for the same progress. The point tends to grow as training proceeds and the loss falls. [McCandlish et al.](https://arxiv.org/abs/1812.06162)
+The rule stops working past the **critical batch size**, which [McCandlish et al.](https://arxiv.org/abs/1812.06162) describe as the rough point where doubling the batch no longer comes close to halving the updates needed to reach the same loss. Beyond it, added examples mostly repeat what the gradient already says. A larger batch can still improve hardware throughput, but it costs more tokens for the same progress. The point tends to grow as training proceeds and the loss falls.
 
 ## Dropout
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why do many large pretraining runs use zero dropout?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#dropout" data-from="Many large pretraining runs use dropout of 0" data-to="uses zero in both phases">Why do many large pretraining runs use zero dropout?</p>
 </aside>
 
 The size of the corpus also changes which regularizers are worth using. **Dropout** randomly zeros some activations during training. With a dropout probability of 0.1, about one in ten activations is zeroed on each pass and the rest are multiplied by $1/0.9$ to preserve their expected value. Evaluation uses all activations at their usual scale.
@@ -253,13 +253,13 @@ Many large pretraining runs use dropout of 0. A vast corpus seen once or a few t
 ## Mixed precision
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why do large runs prefer bf16 over fp16?</p>
-<p>Why keep fp32 master weights in mixed precision training?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#mixed-precision" data-from="fp16 has a narrow exponent range" data-to="prefer bf16 on hardware that supports it">Why do large runs prefer bf16 over fp16?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#mixed-precision" data-from="bf16 pays for its range with precision" data-to="keeps the weights, Adam moments, loss and softmax in fp32">Why keep fp32 master weights in mixed precision training?</p>
 </aside>
 
 So far, every number in training has been a 32-bit float (**fp32**), 4 bytes each. The [example story model](/tutorials/llm-fundamentals/#story-model) trains this way on Apple Silicon. On NVIDIA GPUs it uses bf16 for its matrix multiplications, as described below. Smaller number formats cut the memory needed for activations and speed up matrix multiplications on modern GPUs. **Mixed precision** training does the heavy arithmetic in a 16-bit format and keeps fp32 wherever small differences matter.
 
-Floating point works like scientific notation in base two. The sign bit stores the sign. The exponent bits set the range of magnitudes, and the mantissa bits set how finely the numbers are spaced. The two 16-bit formats split their bits differently. [Kalamkar et al.](https://arxiv.org/abs/1905.12322)
+Floating point works like scientific notation in base two. The sign bit stores the sign. The exponent bits set the range of magnitudes, and the mantissa bits set how finely the numbers are spaced. The two 16-bit formats split their bits differently. [Kalamkar et al.](https://arxiv.org/abs/1905.12322) studied deep learning training in bf16.
 
 | Format | Sign bits | Exponent bits | Mantissa bits | Largest value |
 |---|---|---|---|---|
@@ -267,7 +267,7 @@ Floating point works like scientific notation in base two. The sign bit stores t
 | fp16 | 1 | 5 | 10 | 65,504 |
 | bf16 | 1 | 8 | 7 | about $3.4\times10^{38}$ |
 
-**fp16** has a narrow exponent range. For example, an activation of $10^5$ overflows to infinity. At the other end, its smallest positive value is about $6\times10^{-8}$, so a gradient of $10^{-8}$ underflows to zero. **Loss scaling** multiplies the loss before backpropagation so small gradients stay in range. A factor of 1,024 raises the example gradient to about $10^{-5}$. The optimizer divides by the same factor before updating the weights and skips an update if the gradients overflowed. [Micikevicius et al.](https://arxiv.org/abs/1710.03740)
+**fp16** has a narrow exponent range. For example, an activation of $10^5$ overflows to infinity. At the other end, its smallest positive value is about $6\times10^{-8}$, so a gradient of $10^{-8}$ underflows to zero. The mixed precision recipe of [Micikevicius et al.](https://arxiv.org/abs/1710.03740) adds **loss scaling**, which multiplies the loss before backpropagation so small gradients stay in range. A factor of 1,024 raises the example gradient to about $10^{-5}$. The optimizer divides by the same factor before updating the weights and skips an update if the gradients overflowed.
 
 **bf16** keeps fp32's exponent range with fewer significant digits, so it represents both $10^5$ and $10^{-8}$. That is why bf16 training usually needs no loss scaling, and why large runs prefer bf16 on hardware that supports it. The Deep Dive covers when [loss scaling](/tutorials/llm-deep-dive/numerics-and-training-stability/#loss-scaling) is still needed.
 
@@ -280,8 +280,8 @@ This is why mixed precision keeps **master weights**, an fp32 copy of every weig
 ## Optimizer memory
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How many bytes per parameter does training with Adam need, and why?</p>
-<p>What does activation checkpointing trade, and roughly what does it cost?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#optimizer-memory" data-from="Each parameter needs its weight, its gradient and Adam" data-to="more than one 80 GB H100 can hold">How many bytes per parameter does training with Adam need, and why?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#activation-checkpointing" data-from="Activation checkpointing, also called gradient checkpointing, trades compute" data-to="free the most bytes for the least work">What does activation checkpointing trade, and roughly what does it cost?</p>
 </aside>
 
 Mixed precision sets how many bytes each number takes. The next question is how many numbers training keeps for each parameter. Each parameter needs its weight, its gradient and Adam's two averages $m$ and $v$. Those averages make up the **optimizer state**. The [example story model](/tutorials/llm-fundamentals/#story-model) stores all four in fp32, or $4+4+4+4=16$ bytes per parameter. That comes to about 176 MB for its 11 million parameters, four times the 44 MB of weights alone.
@@ -292,19 +292,19 @@ Mixed precision does not shrink the total. In one common layout, bf16 weights an
 
 Large runs therefore split the work across many GPUs: data parallelism gives each GPU different rows of the batch, tensor parallelism splits each weight matrix across GPUs, pipeline parallelism gives each GPU a slice of the layers, and ZeRO shards the weights, gradients and optimizer state across the data-parallel GPUs, so 8 GPUs hold about 13.5 GB each of the 7B model's 108 GB. The [Parallelism](/tutorials/llm-deep-dive/distributed-training-and-parallelism/) Deep Dive covers each scheme.
 
-The 16 bytes per parameter leave out **activations**, the intermediate values saved from the forward pass for backpropagation. They grow with the number of rows in flight and with their length. For example, the story model's output logits alone take $512\times4{,}096\times4$ bytes, about 8.4 MB, per row in fp32. At 7B scale, the estimate from [Korthikanti et al.](https://arxiv.org/abs/2205.05198) is about 18 GB of activations for one 4,096-token window.
+The 16 bytes per parameter leave out **activations**, the intermediate values saved from the forward pass for backpropagation. They grow with the number of rows in flight and with their length. For example, the story model's output logits alone take $512\times4{,}096\times4$ bytes, about 8.4 MB, per row in fp32. At 7B scale, the formula from [Korthikanti et al.](https://arxiv.org/abs/2205.05198) gives about 18 GB of 16-bit activations for one 4,096-token window. That figure assumes the attention score matrices are not stored. FlashAttention or selective recomputation rebuilds them during the backward pass instead. Storing them for all 32 heads in all 32 blocks would add about 86 GB, for roughly 104 GB in all.
 
 ### Activation checkpointing
 
 **Activation checkpointing**, also called gradient checkpointing, trades compute for that memory. It keeps a few boundary tensors, such as the input to each decoder block. It reruns the block during the backward pass to recreate the values it needs, then frees them once the gradients are computed. The rerun uses the same weights and, if dropout is enabled, the same random masks. Gradient accumulation changes how many rows are in flight. Checkpointing changes how much is kept for each row.
 
-Replaying almost the entire forward pass adds about $2N$ FLOPs per token to the usual [$6N$ training estimate](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token), where $N$ is the parameter count. That is roughly one third more arithmetic in exchange for keeping one tensor per block instead of every intermediate value. [Selective recomputation](/tutorials/llm-deep-dive/numerics-and-training-stability/#activation-recomputation) replays only the parts that free the most bytes for the least work. [Chen et al.](https://arxiv.org/abs/1604.06174)
+The checkpointing scheme of [Chen et al.](https://arxiv.org/abs/1604.06174) replays almost the entire forward pass. That adds about $2N$ FLOPs per token to the usual [$6N$ training estimate](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token), where $N$ is the parameter count. That is roughly one third more arithmetic in exchange for keeping one tensor per block instead of every intermediate value. [Selective recomputation](/tutorials/llm-deep-dive/numerics-and-training-stability/#activation-recomputation) replays only the parts that free the most bytes for the least work.
 
 ## Loss spikes
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What causes loss spikes, and how do you recover from one?</p>
-<p>How does gradient norm clipping work?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#loss-spikes" data-from="The jump can come from an unusual batch" data-to="the batch and the state of the weights mattered together">What causes loss spikes, and how do you recover from one?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#loss-spikes" data-from="The first defense is gradient clipping" data-to="already has length 0.5 and passes through">How does gradient norm clipping work?</p>
 </aside>
 
 With memory under control, the main risk in a long run is instability. A **loss spike** is a sudden jump in training loss. A run can recover within a few hundred updates, settle at a worse loss or diverge.
@@ -332,8 +332,8 @@ In the schematic, the run that rolls back and sees different batches returns to 
 ## The compute budget
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How would you estimate the training time for a 7B model on 2T tokens?</p>
-<p>What is model FLOPs utilization, and what values are typical?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#the-compute-budget" data-from="A time estimate for a run starts from the hardware" data-to="implies an MFU of about 39 percent">How would you estimate the training time for a 7B model on 2T tokens?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#the-compute-budget" data-from="Model FLOPs utilization, or MFU, is the fraction" data-to="35 to 50 percent">What is model FLOPs utilization, and what values are typical?</p>
 </aside>
 
 All of these choices run inside a fixed compute budget. Counting FLOPs estimates the work in a training run before choosing how many GPUs will share it. The [FLOPs per token](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token) section of the previous chapter showed that training costs about $6N$ FLOPs per token for $N$ parameters. Over $D$ training tokens, the total is
@@ -346,7 +346,7 @@ where $C$ is the total compute in FLOPs. With 11.0 million parameters and 45.4 m
 
 The story run took 1,232 seconds on an M4 Max. Dividing the compute estimate by that time gives roughly $2.4\times10^{12}$ FLOPs per second of model work.
 
-To estimate time before a run, start with the hardware's peak rate and discount it for communication, memory traffic and recomputation. **Model FLOPs utilization**, or [MFU](/tutorials/llm-deep-dive/distributed-training-and-parallelism/#model-flops-utilization), is the fraction of peak performance that goes into the model's $6N$ FLOPs per token. Large runs can reach 35 to 50 percent.
+A time estimate for a run starts from the hardware's peak rate and discounts it for communication, memory traffic and recomputation. **Model FLOPs utilization**, or [MFU](/tutorials/llm-deep-dive/distributed-training-and-parallelism/#model-flops-utilization), is the fraction of peak performance that goes into the model's $6N$ FLOPs per token. Large runs can reach 35 to 50 percent.
 
 $$
 \text{time} = \frac{C}{G\,F\,u}
@@ -363,8 +363,8 @@ Real runs land in this range. For example, Llama 2 reported 184,320 A100 GPU-hou
 ## Compute optimal scaling
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What did Chinchilla find about splitting compute between parameters and tokens?</p>
-<p>Why train a model far past the compute-optimal token count?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#compute-optimal-scaling" data-from="Chinchilla trained hundreds of models to completion" data-to="20 tokens per parameter">What did Chinchilla find about splitting compute between parameters and tokens?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#compute-optimal-scaling" data-from="Serving can make the smaller model worth its slightly higher loss" data-to="Llama 3 8B used about 1,875">Why train a model far past the compute-optimal token count?</p>
 </aside>
 
 The budget fixes $C$ but not how to split it. At a fixed budget, a larger model leaves room for fewer training tokens. A **scaling law** estimates the loss for each combination of model size and token count. The **compute-optimal** combination gives the lowest predicted loss at that budget.
@@ -382,7 +382,7 @@ An **iso-FLOP curve** holds compute fixed and varies $N$, with $D=C/(6N)$. At th
 <details class="cm-collapse" id="fitted-chinchilla-loss-curve">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">The fitted Chinchilla loss curve behind the iso-FLOP figure</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
-The curve in the figure comes from a fitted loss law.
+[The curve in the figure](#fig-iso-flop-curve) comes from a fitted loss law.
 
 $$
 L(N,D) = E + \frac{A}{N^{0.348}} + \frac{B}{D^{0.366}}
@@ -417,7 +417,7 @@ Take a four-token answer. In a simplified example where the four tokens each hav
 ## Mid-training
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What is mid-training, and why run it during learning rate decay?</p>
+<p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#mid-training" data-from="Mid-training is a short stage near the end" data-to="during the decay phase">What is mid-training, and why run it during learning rate decay?</p>
 </aside>
 
 **Mid-training** is a short stage near the end of pretraining. It uses the same next-token loss but shifts the mixture toward selected data, such as filtered web pages, math, code and instruction-style text. It usually runs while the learning rate falls and can take a few percent to a tenth of the run's compute.
@@ -435,7 +435,7 @@ The [example story model](/tutorials/llm-fundamentals/#story-model) keeps the sa
 <details class="cm-collapse" id="mid-training-in-olmo-2-and-llama-3">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Mid-training in OLMo 2 and Llama 3, and what reports call it</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
-[OLMo 2](https://arxiv.org/abs/2501.00656) shows how a targeted mixture can work. The 7B model first read 3.9 trillion tokens of mostly web text. A mid-training run then drew 50 billion tokens from filtered web pages, papers, Wikipedia, instruction-style text and math, much of it synthetic. The learning rate fell linearly to zero.
+[OLMo 2](https://arxiv.org/abs/2501.00656) used a targeted mixture in mid-training. Its 7B model first read 3.9 trillion tokens of mostly web text. A mid-training run then drew 50 billion tokens from filtered web pages, papers, Wikipedia, instruction-style text and math, much of it synthetic. The learning rate fell linearly to zero.
 
 The team tried three data orders and averaged the resulting weights. Altogether those runs read 150 billion tokens, about 3.7 percent of all tokens used. The average benchmark score rose from 53.0 to 62.9. The grade-school math score rose from 24.1 to 67.5. The mixture included the math benchmark's training split, so that result shows how far the targeted skill moved. It gives less evidence about general reasoning.
 

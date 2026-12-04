@@ -12,7 +12,7 @@ lastUpdated: 2026-12-02
 ## The residual stream
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why do residual connections help gradients reach the early layers of a deep network?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#the-residual-stream" data-from="The bigger payoff is in training" data-to="whatever the blocks above add to it">Why do residual connections help gradients reach the early layers of a deep network?</p>
 </aside>
 
 A **residual connection** adds a layer's output to its input instead of replacing the input. The **residual stream** is the running vector those additions build up for each token. It starts as the token's [embedding](/tutorials/llm-fundamentals/tokenization-and-embeddings/#embedding-lookup), and every block adds its updates to it. Residual connections were introduced for image networks by [ResNet](https://arxiv.org/abs/1512.03385) and have been in every Transformer since the [original](https://arxiv.org/abs/1706.03762).
@@ -50,7 +50,7 @@ In Lily’s attic story from [the attention chapter](/tutorials/llm-fundamentals
 ## Layer normalization and RMSNorm
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does RMSNorm differ from LayerNorm, and why do modern LLMs prefer it?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#layer-normalization-and-rmsnorm" data-from="The two methods differ in what they compare each coordinate with" data-to="and so does the story model, where each RMSNorm holds 384 gain numbers">How does RMSNorm differ from LayerNorm, and why do modern LLMs prefer it?</p>
 </aside>
 
 Twelve additions make the stream's numbers grow with depth, so a sublayer tuned for small inputs would see much larger ones near the top. **Normalization** rescales the copy a sublayer reads, so the sublayer always sees values on a predictable scale. **Layer normalization**, or LayerNorm, comes from [Ba et al.](https://arxiv.org/abs/1607.06450) and works within one token's vector. It subtracts the mean of the coordinates, divides by their standard deviation, then applies a learned scale and shift:
@@ -103,8 +103,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 ## Pre-norm and post-norm
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why is pre-norm easier to train than post-norm?</p>
-<p>What is the downside of pre-norm as a model gets deeper?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#pre-norm-and-post-norm" data-from="The difference is what happens to the identity path" data-to="That stability is why pre-norm is the standard choice for modern decoders">Why is pre-norm easier to train than post-norm?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#pre-norm-and-post-norm" data-from="Pre-norm has its own cost" data-to="so the head sees a vector of predictable size">What is the downside of pre-norm as a model gets deeper?</p>
 </aside>
 
 The location of normalization decides whether it changes the residual stream itself or only the input a sublayer reads. **Post-norm** was used in the original Transformer. It normalizes after the addition, $x_\ell = \operatorname{Norm}(x_{\ell-1} + F_\ell(x_{\ell-1}))$. **Pre-norm** became standard with GPT-2. It normalizes only the copy the sublayer reads and leaves the stream itself untouched, $x_\ell = x_{\ell-1} + F_\ell(\operatorname{Norm}(x_{\ell-1}))$. In both, $F_\ell$ is the sublayer's computation and Norm is LayerNorm or RMSNorm.
@@ -129,8 +129,8 @@ The residual additions add a second problem, because even well-scaled branches p
 ## The feed-forward network
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why does the feed-forward network need a nonlinear activation?</p>
-<p>What is a dead ReLU unit, and how does GELU avoid it?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#the-feed-forward-network" data-from="The activation is what makes the network more than one matrix" data-to="GPT-2 and BERT use GELU">Why does the feed-forward network need a nonlinear activation?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#the-feed-forward-network" data-from="The two curves differ only near zero" data-to="so such a unit stays trainable">What is a dead ReLU unit, and how does GELU avoid it?</p>
 </aside>
 
 Attention brings information from other positions into each token's vector. The **feed-forward network**, or FFN, then transforms that vector on its own. It uses the same weights at every position. The network widens the vector, applies a nonlinear function to each coordinate, and projects it back to the stream's width:
@@ -168,8 +168,8 @@ After attention has mixed information from the sentence into the vector for “i
 ## SwiGLU
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What does the gate in SwiGLU add over a plain activation?</p>
-<p>Why does a SwiGLU FFN shrink its hidden width to about 8/3 of the model width?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#swiglu" data-from="A plain activation decides how much of each hidden unit passes" data-to="The gate learns to make each call from the input">What does the gate in SwiGLU add over a plain activation?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#swiglu" data-from="Three matrices instead of two would raise the FFN's parameters" data-to="splits evenly across hardware tiles">Why does a SwiGLU FFN shrink its hidden width to about 8/3 of the model width?</p>
 </aside>
 
 A plain activation decides how much of each hidden unit passes based only on that unit's own value. By contrast, a gate lets a second learned signal, computed from the same input, make that decision instead. [Dauphin et al.](https://arxiv.org/abs/1612.08083) introduced the **gated linear unit**, which computes two projections of the input and multiplies them, one acting as the gate and the other as the value. **SwiGLU**, proposed by [Shazeer](https://arxiv.org/abs/2002.05202), puts the sigmoid linear unit $\operatorname{SiLU}(u) = u \cdot \frac{1}{1 + e^{-u}}$, a smooth curve close to GELU, on the gate branch:
@@ -187,7 +187,7 @@ Shazeer's experiments found the gated variants beat ReLU and GELU at matched par
 ## The decoder block
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What happens, in order, inside one pre-norm decoder block?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#the-decoder-block" data-from="A decoder block is the repeating unit of a Transformer text generator" data-to="Each RMSNorm has its own gain">What happens, in order, inside one pre-norm decoder block?</p>
 </aside>
 
 A **decoder block** is the repeating unit of a Transformer text generator. It puts the pieces so far in a fixed order: normalize, attend, add, then normalize, feed forward, add. The attention sublayer is the causal [multi-head attention](/tutorials/llm-fundamentals/attention-and-positional-information/#multi-head-attention) of the previous chapter. One block computes
@@ -209,7 +209,7 @@ The story model's attention uses one later variant. Its 6 query heads share 2 ke
 ## The output head
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why does a pre-norm model need one more normalization before the output head?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#pre-norm-and-post-norm" data-from="It is also why pre-norm models add a final normalization before the output head" data-to="so the head sees a vector of predictable size">Why does a pre-norm model need one more normalization before the output head?</p>
 </aside>
 
 After the last block, the model has one 384-number vector per position and needs a probability for every possible next token. The **output head** applies the final RMSNorm that pre-norm requires, multiplies by a $d \times V$ matrix $W_{\text{out}}$ to get one [logit](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax) per vocabulary entry, and turns the logits into probabilities with softmax:
@@ -223,7 +223,7 @@ Here $x_L$ is the stream after the last block and $z$ is the row of $V$ logits. 
 ## Parameter counting
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How would you estimate a decoder's parameter count from its depth, width and vocabulary?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#parameter-counting" data-from="Every parameter sits in a matrix or a normalization gain" data-to="for the embedding table">How would you estimate a decoder's parameter count from its depth, width and vocabulary?</p>
 </aside>
 
 Every parameter sits in a matrix or a normalization gain, and a matrix holds its rows times its columns. That gives a quick rule. Attention's four $d \times d$ matrices hold $4d^2$ and the FFN holds $8d^2$, so one block holds about $12d^2$. A model of $L$ blocks then holds about $N \approx 12Ld^2$, plus $V \cdot d$ for the embedding table.
@@ -250,8 +250,8 @@ The quick rule gives $12 \times 6 \times 384^2 = 10{,}616{,}832$ for the story m
 ## FLOPs per token
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why does training cost about 6N FLOPs per token?</p>
-<p>At what context length do attention FLOPs rival the weight FLOPs?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token" data-from="The backward pass computes gradients and costs about twice the forward pass" data-to="66.1 MFLOPs for the story model">Why does training cost about 6N FLOPs per token?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#flops-per-token" data-from="leaves out attention's own arithmetic" data-to="contexts of thousands of tokens">At what context length do attention FLOPs rival the weight FLOPs?</p>
 </aside>
 
 Parameter count tells us how many weights the model stores. However, the arithmetic depends on how those weights are used. A **FLOP**, or floating-point operation, is one addition or multiplication of two floating-point numbers. Multiplying a token's vector by a $d \times d$ matrix takes $d^2$ multiplications and about $d^2$ additions, so every weight is used for about 2 FLOPs per token. The **forward pass**, which computes the output from the input, therefore costs about $2N$ FLOPs per token. For the story model that is $2 \times 11.0 \times 10^6 = 22.0$ MFLOPs, where one MFLOP is a million FLOPs.
@@ -312,8 +312,8 @@ FLOPs set the cost of training and of reading a long prompt. Generating one toke
 ## Mixture of experts
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What is the difference between total and active parameters in an MoE?</p>
-<p>Why does a mixture of experts need a load balancing loss?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#mixture-of-experts" data-from="The gain and its price show up in two counts" data-to="because attention, norms and embeddings are not copied">What is the difference between total and active parameters in an MoE?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#mixture-of-experts" data-from="Routing only pays off if tokens spread across the experts" data-to="drop overflow tokens">Why does a mixture of experts need a load balancing loss?</p>
 </aside>
 
 In a dense feed-forward network every token multiplies every FFN weight, so adding weights adds arithmetic for every token. A **mixture of experts**, or MoE, breaks that link by running only part of the FFN for each token, following [Shazeer et al.](https://arxiv.org/abs/1701.06538) and [Switch Transformer](https://arxiv.org/abs/2101.03961). Each MoE layer keeps $E$ separate FFNs, each called an **expert**. Attention, norms and embeddings stay shared.
@@ -330,7 +330,7 @@ Routing only pays off if tokens spread across the experts, and they do not do so
 
 ### Practice: Routing one token through four experts
 
-The steps work out each number in the figure, from the router scores to the weighted output, then route five more tokens to show the imbalance and count the parameters.
+The steps work out each number in [the figure](#fig-mixture-of-experts-layer), from the router scores to the weighted output, then route five more tokens to show the imbalance and count the parameters.
 
 <details class="cm-steps not-content" data-walkthrough="routing-one-token-through-four-experts">
 <summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Mixture-of-experts routing</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">A layer with four expert feed-forward networks keeps the top two for each token. The first token is followed from its router scores to its weighted output, then five more tokens show how unevenly the work spreads over the experts.</span></summary>
@@ -349,8 +349,8 @@ The steps work out each number in the figure, from the router scores to the weig
 ## Architecture families
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why did decoder-only models come to dominate general-purpose LLMs?</p>
-<p>When would you still pick an encoder-only or encoder-decoder model?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#architecture-families" data-from="Decoder-only models came to dominate general-purpose large language models" data-to="leaves fewer design choices to scale">Why did decoder-only models come to dominate general-purpose LLMs?</p>
+<p data-answer="/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/#architecture-families" data-from="However, the win is about general-purpose use rather than every task" data-to="after multitask fine-tuning on many labeled tasks">When would you still pick an encoder-only or encoder-decoder model?</p>
 </aside>
 
 The same blocks can be wired three ways, and the wiring decides what the model can be trained to do. Each family pairs an attention pattern with an objective, the prediction task whose error training minimizes. The original Transformer from [Attention Is All You Need](https://arxiv.org/abs/1706.03762) was built for machine translation and used two stacks. An encoder read the source sentence, and a decoder wrote the translation while attending to it. The families that followed kept either both stacks or only one.

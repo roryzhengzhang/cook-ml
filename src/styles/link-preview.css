@@ -93,6 +93,12 @@
   font-size: 1em;
 }
 
+/* A "Check yourself" answer: the passage itself, so allow a few more lines. */
+.cm-lp-answer .cm-lp-text {
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+}
+
 /* Model card preview: its title row and spec table. */
 .cm-lp-model-title {
   display: flex;

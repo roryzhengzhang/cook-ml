@@ -7,15 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-A language model can describe how a return works and still leave O-17 untouched. To complete the exchange it has to produce calls the store can execute, use the results, and stop after giving the customer an accurate status. The scripted agent gives us a completed trace. A pretrained model gives us a way to see which parts of that behavior it already produces.
-
-The **baseline** in the CPU project is the supervised fine-tuning (SFT) warm start. It learns to submit an exchange when stock is confirmed and passes 605 of 1,024 held-out attempts. Both rejection fine-tuning and GRPO start from that same checkpoint. Rejection fine-tuning learns from its own verified successes. GRPO weights each attempt by how its reward compares with other attempts on the same task. The shared starting point makes those two updates comparable.
+A **baseline** is the starting point that later training is compared against. In the CPU project, the baseline is the supervised fine-tuning (SFT) warm start. It learns to submit an exchange when stock is confirmed and passes 605 of 1,024 held-out attempts. Rejection fine-tuning and GRPO both start from that same checkpoint, which makes their results comparable. Rejection fine-tuning learns from its own verified successes. GRPO weights each attempt by how its reward compares with other attempts on the same task.
 
 The optional language-model pilot starts with a **prompt-only baseline**. The proposed Qwen2.5-1.5B base checkpoint gets the store instructions, tool schemas and a request like O-17 with its weights unchanged. That test checks whether the starting model can already emit valid calls and complete the exchange after a timeout.
 
 ![Baseline training stages](/images/rl-for-llm-agents/17c-baseline-training-stages.png)
-
-The first sections work through scripted, prompted, and supervised versions of the same agent. The serialized trace then shows exactly which tokens the supervised update learns to produce. Fresh rollouts reveal how often the model gets things right and how often equally plausible attempts fail. Those frequencies decide what rejection fine-tuning can collect and whether GRPO will have a useful comparison to make.
 
 ## Checkpoint baselines
 
@@ -64,7 +60,7 @@ A **role marker** identifies the source of text. A tool role is inserted by the 
 
 **Tokenization** maps the serialized text into token identifiers, as [Tokenization](/tutorials/llm-fundamentals/tokenization-and-embeddings/) shows. A call name can occupy multiple tokens. The illustrative target names later in this chapter stand for selected positions. The actual mask and parser test read token positions from the model's template and tokenizer.
 
-In practice, the first check after selecting a base checkpoint is a round trip. A known chat trace is serialized and tokenized. The assistant call is decoded and parsed by the same code used at rollout time. In the pilot, a **command grammar** lists the complete set of accepted command lines. Action and observation markers distinguish each assistant command from the simulator response in the context. The expanded chat roles in the table show the same distinction for a native tool template. Restoring the same tool name and arguments tests the boundary where a correct training example could otherwise turn into an invalid action.
+In practice, the first check after selecting a base checkpoint is a round trip. A known chat trace is serialized and tokenized. The assistant call is decoded and parsed by the same code used at rollout time. In the pilot, a **command grammar** lists the complete set of accepted command lines. Action and observation markers distinguish each assistant command from the simulator response in the context. The expanded chat roles in [the table](#table-role-example-content-in-the-o-17-episode) show the same distinction for a native tool template. Restoring the same tool name and arguments tests the boundary where a correct training example could otherwise turn into an invalid action.
 
 ## Supervised fine-tuning
 
@@ -129,7 +125,7 @@ Suppose a given task has a single-attempt success probability of 0.25 under a fi
 
 ![Mixed rollout groups](/images/rl-for-llm-agents/17c-mixed-rollout-groups.png)
 
-The curve peaks when success and failure are equally likely. For four attempts, a single-task success probability of 0.5 gives a mixed-group probability of $1-2\times 0.5^4=0.875$. Raising completion from 50% to 95% is good for the agent, but leaves only about 18.5% of groups mixed on that task. Training may need more challenging fixtures as easier ones saturate.
+[The curve](#fig-mixed-rollout-groups) peaks when success and failure are equally likely. For four attempts, a single-task success probability of 0.5 gives a mixed-group probability of $1-2\times 0.5^4=0.875$. Raising completion from 50% to 95% is good for the agent, but leaves only about 18.5% of groups mixed on that task. Training may need more challenging fixtures as easier ones saturate.
 
 The success rate can vary by fixture and attempts can become correlated if rollout workers accidentally share state or reuse the same samples. The formula explains why the pilot should log mixed groups directly. A single average success rate can hide that most easy tasks are always solved and most hard tasks always fail.
 

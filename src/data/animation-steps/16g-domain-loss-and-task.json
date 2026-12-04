@@ -1,10 +1,10 @@
 {
   "name": "16g domain loss and task",
   "title": "Held-out loss and task accuracy for two checkpoints",
-  "subtitle": "Reference 7B before and after 20B tokens of domain-adaptive pretraining; same fine-tuning recipe on both",
+  "subtitle": "Dense 27B before and after 20B tokens of domain-adaptive pretraining; same fine-tuning recipe on both",
   "steps": [
     {
-      "caption": "The Llama 2 tokenizer writes every digit as its own token, so 16% of the tokens in recent 10-K filings are single digits. The held-out loss is split into those tokens and all the others.",
+      "caption": "The 27B's tokenizer writes every digit as its own token. With the older Llama 2 tokenizer, which does the same, 16% of the tokens in recent 10-K filings are single digits, and this example uses that share.",
       "image": "/images/steps/16g-domain-loss-and-task/step-01.png"
     },
     {

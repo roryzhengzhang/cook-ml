@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-The store can grade a sentence such as “Your exchange is complete” by opening the order record. In one attempt, O-17 now holds a medium shirt and stock has fallen to 0. In another, the same sentence follows a timeout and the order still holds a small. A word match accepts both responses. The store now has enough evidence to tell them apart.
-
 A **verifier** is a program that checks whether an attempt fulfilled a task. It needs an exact starting case and a description of the acceptable outcomes. For a task with more than one successful path, that description can name properties of the resulting state. It can also require an accurate customer-facing result when the store should take no action.
 
-![Exchange outcome verification](/images/rl-for-llm-agents/17b-exchange-outcome-verification.png)
+The verifier checks the store's state, not the reply's wording, because the same sentence can describe different outcomes. “Your exchange is complete” can follow a finished exchange, where O-17 now holds a medium shirt and stock has fallen to 0. It can also follow a timeout, where the order still holds a small. A word match accepts both, and the order record tells them apart.
 
-The task fixture pins the case the agent will face. Outcome checks then turn the state change into a score. Once a verifier can reject plausible mistakes, the task family and split design decide what that score can tell us about learning. The chapter closes by admitting a new task using tests for each of these pieces.
+![Exchange outcome verification](/images/rl-for-llm-agents/17b-exchange-outcome-verification.png)
 
 ## Task fixtures
 

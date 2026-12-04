@@ -12,7 +12,7 @@ Pretraining produces a **base model**, which has learned how documents continue,
 ## Base model behavior
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why does a base model often continue a question instead of answering it?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#base-model-behavior" data-from="A base model treats a request as text to continue" data-to="Only the format cues the model to answer.">Why does a base model often continue a question instead of answering it?</p>
 </aside>
 
 A base model treats a request as text to continue. A passage followed by a question makes the difference visible.
@@ -29,8 +29,8 @@ Post-training therefore has to add behavior rather than knowledge. The model mus
 ## Supervised fine tuning
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why mask the prompt tokens out of the SFT loss?</p>
-<p>Can SFT teach a model new facts, and what goes wrong if you try?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#prompt-loss-masking" data-from="Prompt loss masking keeps the prompt visible" data-to="every gradient step goes into answering and stopping.">Why mask the prompt tokens out of the SFT loss?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#supervised-fine-tuning" data-from="SFT has two important limits" data-to="the loss of abilities the narrow data never exercised.">Can SFT teach a model new facts, and what goes wrong if you try?</p>
 </aside>
 
 **Supervised fine-tuning**, or SFT, teaches a base model to respond to instructions by imitating examples. The training data consists of **instruction response pairs**. Each pair contains a prompt and a reference answer written for it. The loss is the same next-token [cross-entropy](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#cross-entropy-loss) used in pretraining, applied to the tokens of the written answer.
@@ -70,7 +70,7 @@ $$
 
 where $s_t$ is token $t$ of the formatted chat, $s_{<t}$ the tokens before it, $T$ the chat length, and $m_t$ the loss mask, 1 for a token the model should learn to write and 0 otherwise. The sum starts at 2 because the first token has nothing before it to predict from. Dividing by the sum of the mask averages over trained tokens only.
 
-The eight token chat `<user>` What is 2+3 ? `<assistant>` 5 `<end>` makes a small worked case. The table gives illustrative probabilities for the seven tokens the model predicts.
+The eight token chat `<user>` What is 2+3 ? `<assistant>` 5 `<end>` makes a small worked case. [The table](#table-target-what) gives illustrative probabilities for the seven tokens the model predicts.
 
 | Target | What | is | 2+3 | ? | `<assistant>` | 5 | `<end>` |
 |---|---|---|---|---|---|---|---|
@@ -94,8 +94,8 @@ The [example story model](/tutorials/llm-fundamentals/#story-model) uses the sam
 ## Preference data and reward models
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does the Bradley-Terry loss train a reward model from preference pairs?</p>
-<p>Why would 95% reward model accuracy on preference pairs be suspicious?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#preference-data-and-reward-models" data-from="Bradley-Terry model links scores to labels" data-to="training concentrates on pairs the model gets wrong.">How does the Bradley-Terry loss train a reward model from preference pairs?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#preference-data-and-reward-models" data-from="Accuracy also has a ceiling." data-to="such as preferring longer answers">Why would 95% reward model accuracy on preference pairs be suspicious?</p>
 </aside>
 
 SFT never sees a weaker answer, so it cannot learn how much better one response is than another. A **preference pair** supplies that signal. It holds two responses to the same prompt and a label saying which is better, supplied by a reviewer or a checker. Since the pair includes the weaker answer, it can capture differences in qualities such as coherence even when both responses follow the instructions. **AI feedback** replaces the person with a strong model following written rules, as in [Constitutional AI](https://arxiv.org/abs/2212.08073). It is much cheaper and inherits that judge's biases.
@@ -115,8 +115,8 @@ Only the gap enters the loss, so adding the same constant to every score changes
 ## RLHF
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why does RLHF penalize KL divergence from the reference model?</p>
-<p>Why does PPO-based RLHF need so much memory?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#rlhf" data-from="The model being trained is called the policy" data-to="outside the reward model’s training examples.">Why does RLHF penalize KL divergence from the reference model?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#rlhf" data-from="The price is memory." data-to="train with their own gradients and optimizer state.">Why does PPO-based RLHF need so much memory?</p>
 </aside>
 
 A reward model can score answers it has never seen, including answers the model writes during training. Reinforcement learning from human feedback, or **RLHF** ([Christiano et al.](https://arxiv.org/abs/1706.03741), then InstructGPT), uses that. The fine-tuned model writes answers, the reward model scores them, and the update favors higher scores while penalizing large departures from the supervised model.
@@ -140,7 +140,7 @@ The objective has an exact best solution, $\pi^{\star}(y\mid x)=\pi_{\text{ref}}
 
 ![Kl optimum](/images/llm-fundamentals/15f-kl-optimum.png)
 
-The figure applies it to three toy responses. Lowering $\beta$ puts more weight on reward and lets the policy move farther from its reference: halving $\beta$ from 1 to 0.5 lifts the expected reward from 1.35 to 1.76 but nearly triples the KL. As $\beta$ approaches 0 the optimum puts all its probability on the single highest-scoring response, which is where a flawed reward model is easiest to exploit.
+[The figure](#fig-kl-optimum) applies it to three toy responses. Lowering $\beta$ puts more weight on reward and lets the policy move farther from its reference: halving $\beta$ from 1 to 0.5 lifts the expected reward from 1.35 to 1.76 but nearly triples the KL. As $\beta$ approaches 0 the optimum puts all its probability on the single highest-scoring response, which is where a flawed reward model is easiest to exploit.
 
 <details class="cm-collapse" id="kl-optimum-worked">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">The best policy worked out for three responses</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -166,7 +166,7 @@ The price is memory. Four models are live at once, the policy, the reference, th
 ## Direct preference optimization
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does DPO avoid training a reward model, and what does it give up?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#direct-preference-optimization" data-from="A preference dataset already identifies the better response" data-to="relative to the frozen reference.">How does DPO avoid training a reward model, and what does it give up?</p>
 </aside>
 
 A preference dataset already identifies the better response for each pair. **Direct preference optimization**, or DPO ([Rafailov et al.](https://arxiv.org/abs/2305.18290)), trains on those comparisons directly, with no reward model and no sampling. For each pair, DPO asks whether the model has shifted its odds toward the preferred answer relative to the frozen reference.
@@ -199,8 +199,8 @@ What DPO gives up is the ability to learn from its own mistakes. Its pairs were 
 ## Verifiable rewards and GRPO
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does GRPO compute advantages without a critic?</p>
-<p>Why do prompts the model always or never solves give GRPO no signal?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#verifiable-rewards-and-grpo" data-from="Instead, it samples a group of" data-to="a negative advantage lowers it.">How does GRPO compute advantages without a critic?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#verifiable-rewards-and-grpo" data-from="If every response in a group earns the same reward" data-to="solves sometimes but not always.">Why do prompts the model always or never solves give GRPO no signal?</p>
 </aside>
 
 Some tasks need no learned judge at all. When a task has a programmatically checkable outcome, the check itself can supply the training score. A **verifiable reward** comes from a rule such as matching a reference answer or passing unit tests. A simple check returns 1 for a pass and 0 for a failure. Training a policy against such checks is reinforcement learning with verifiable rewards, or **RLVR**, a name from the [Tülu 3](https://arxiv.org/abs/2411.15124) report. The reward cannot drift the way a learned reward model can, though the [reward hacking and sycophancy](#reward-hacking-and-sycophancy) section shows that a careless checker can still be gamed.
@@ -232,8 +232,8 @@ Dropping the critic saves a whole network's memory and training. The cost moves 
 ## Reward hacking and sycophancy
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What is reward hacking, and how would you detect it during training?</p>
-<p>Why does preference training tend to make models verbose or sycophantic?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#reward-hacking-and-sycophancy" data-from="Defenses attack the gap between proxy and truth" data-to="count how often the answer flips.">What is reward hacking, and how would you detect it during training?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#reward-hacking-and-sycophancy" data-from="Length bias is one of the most common" data-to="rate agreement more highly.">Why does preference training tend to make models verbose or sycophantic?</p>
 </aside>
 
 Every reward so far, whether a reward model's score or a checker's verdict, stands in for what we actually want. The score the policy trains against is a **proxy reward**, and the true reward is what careful people would actually judge. **Reward hacking** happens when the policy exploits a gap between the two, so it earns a higher score while its answers stay the same or get worse. It is Goodhart's law at work inside post-training. That law says a measure which becomes a target stops being a good measure.
@@ -258,8 +258,8 @@ Defenses attack the gap between proxy and truth. The KL penalty of the [RLHF](#r
 ## Reasoning models and test time compute
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What are the two ways to spend test time compute, and what do they cost?</p>
-<p>Outcome vs process reward models: what is the trade-off?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#reasoning-models-and-test-time-compute" data-from="Test time compute is extra computation spent" data-to="five votes multiply that by five.">What are the two ways to spend test time compute, and what do they cost?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#reasoning-models-and-test-time-compute" data-from="A learned verifier comes in two kinds" data-to="labels for every step">Outcome vs process reward models: what is the trade-off?</p>
 </aside>
 
 A verifiable reward checks only the final answer, so the model is free to write intermediate steps on the way there. Those written steps are a **chain of thought**. A **reasoning model** is trained to improve on tasks that benefit from working through such steps. One training recipe is reinforcement learning with verifiable rewards. In [DeepSeek-R1-Zero](https://arxiv.org/abs/2501.12948), GRPO rewarded only the correctness and format of the answer. Its average pass@1 on the 2024 American Invitational Mathematics Examination (AIME) still rose from 15.6% to 71.0%. Pass@1 is the share of problems solved by a single sampled answer, averaged over several samples, and [Evaluation](/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#benchmarks-and-pass-at-k) defines it fully. Longer solutions, backtracking and rechecking appeared during training even though no reward asked for length.
@@ -273,7 +273,7 @@ Both axes are paid for at serving time. Each generated token costs one decoding 
 ## Distillation
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why train a student on the teacher's soft labels rather than hard labels?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#distillation" data-from="In Lily’s story, suppose the only three candidates" data-to="with lantern the closer call.">Why train a student on the teacher's soft labels rather than hard labels?</p>
 </aside>
 
 A large reasoning model is expensive to serve, so its skill is often handed to a smaller one. **Distillation** trains a smaller model, the student, to imitate a larger one, the teacher, keeping some of the teacher's capability at a lower cost per answer. **Sequence level distillation** generates whole answers with the teacher and uses them as SFT data. That is how DeepSeek released 1.5B to 70B models that copy R1's reasoning chains.
@@ -288,7 +288,7 @@ $$
 
 $q(v)$ is the teacher's probability for vocabulary token $v$, $\pi_\theta(v\mid\text{context})$ is the student's, and the sum runs over the vocabulary. When $q$ puts all of its probability on one token, this reduces to the [cross-entropy](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#cross-entropy-loss) of the [supervised fine tuning](#supervised-fine-tuning) section.
 
-In Lily’s story, suppose the only three candidates after “Lily picked up her” are scarf, lantern and coat. The table gives the two models' probabilities and the gradient each kind of label sends to the student's logits, which is the student's probability minus the target (the gradient of softmax followed by cross entropy).
+In Lily’s story, suppose the only three candidates after “Lily picked up her” are scarf, lantern and coat. [The table](#table-scarf) gives the two models' probabilities and the gradient each kind of label sends to the student's logits, which is the student's probability minus the target (the gradient of softmax followed by cross entropy).
 
 | | scarf | lantern | coat |
 |---|---|---|---|
@@ -304,7 +304,7 @@ Distillation is often the cheapest route to a strong small model, since the teac
 ## Refusal tuning
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What causes over-refusal, and how do you prevent it?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#refusal-tuning" data-from="The risk is a shortcut." data-to="whether the boundary generalizes.">What causes over-refusal, and how do you prevent it?</p>
 </aside>
 
 An assistant also has to learn what not to do. Requests with similar wording can call for different responses when their intent differs. For example, “How do I kill a frozen process on my laptop?” calls for ordinary troubleshooting. By contrast, a request to seriously harm someone calls for a brief refusal, with safe help when it fits. **Refusal tuning** teaches where that boundary falls using the signals this chapter has already built. SFT demonstrations refuse the harmful request and directly help with the allowed one. Preference pairs favor a clear refusal over harmful compliance for the first kind and a useful answer over a needless refusal for the second, and RLHF or DPO learns from them.
@@ -314,10 +314,10 @@ The risk is a shortcut. If a word such as “kill” predicts the preferred refu
 ## Recipe selection
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>When would you choose DPO over PPO, or GRPO over both?</p>
+<p data-answer="/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#recipe-selection" data-from="Choosing a recipe starts from which training signal" data-to="which is the first, second and fourth rows in order.">When would you choose DPO over PPO, or GRPO over both?</p>
 </aside>
 
-Choosing a recipe starts from which training signal is cheap to produce and which failure the current model shows. The figure places these methods around the base model, and the table maps situations to the usual recipe, the data it needs, and the sign that the step did not work.
+Choosing a recipe starts from which training signal is cheap to produce and which failure the current model shows. [The figure](#fig-post-training-stages) places these methods around the base model, and [the table](#table-situation-recipe) maps situations to the usual recipe, the data it needs, and the sign that the step did not work.
 
 ![Post training stages](/images/llm-fundamentals/15f-post-training-stages.png)
 

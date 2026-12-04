@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-The first inventory lookup for order O-17 times out. The next lookup returns one medium shirt. A customer receives the requested size only if the system treats the timeout as a reason to retry and completes the exchange after that check. A successful run has a physical result in miniature. The order goes from S to M, the stock count goes from 1 to 0, and the store records one exchange.
-
 An **agent** is a program that reads a request and chooses a series of actions to carry it out. In this project, a language model makes the choices and a small Python program runs the surrounding loop. An **environment** holds the store records and implements how each action affects them. Keeping the store in a simulator makes it possible to inspect exactly what changed after a run, and to give another attempt the same starting conditions.
 
-![Order exchange episode](/images/rl-for-llm-agents/17a-order-exchange-episode.png)
+The running example is order O-17, where a customer wants to exchange a small shirt for a medium. The first inventory lookup times out, and the next one returns one medium in stock. A successful run retries after the timeout and completes the exchange. The order goes from S to M, the stock count goes from 1 to 0, and the store records one exchange.
 
-The chapter begins with the order and inventory records because they determine what the agent can accomplish. It then follows the messages across the agent loop and records the complete attempt. The trace makes reset and replay meaningful. Sandbox isolation carries that same idea to settings where multiple agents run concurrently or execute code.
+![Order exchange episode](/images/rl-for-llm-agents/17a-order-exchange-episode.png)
 
 ## State and observations
 

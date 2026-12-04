@@ -1,10 +1,10 @@
 ---
 title: "Evaluation and Safety"
-description: "How models are measured, and how hallucination, contamination and attacks are checked before release."
+description: "How perplexity, benchmarks, pass@k, LLM judges and confidence intervals measure models, and how hallucination, contamination, jailbreaks and bias are checked before release."
 sidebar:
   order: 9
   label: "Evaluation and Safety"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
 A model can score 90% on a benchmark and still fail at a task it sees every day in an application. For example, a support assistant might answer general questions well and still quote last month's refund policy. Catching that failure before users do takes current policy questions and a way to check each answer against the source.
@@ -26,8 +26,8 @@ A failure found during red teaming or in production becomes a regression test th
 ## Intrinsic and task evaluation
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why can a model with lower perplexity do worse on a downstream task?</p>
-<p>Why does post-training often raise perplexity even though users prefer the tuned model?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#intrinsic-and-task-evaluation" data-from="The two can disagree because perplexity averages" data-to="failing the one thing the user asked.">Why can a model with lower perplexity do worse on a downstream task?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#intrinsic-and-task-evaluation" data-from="It can also move the wrong way for what users care about" data-to="people clearly prefer the tuned model.">Why does post-training often raise perplexity even though users prefer the tuned model?</p>
 </aside>
 
 The first question is whether a score measures what we care about, and the oldest score for a language model only partly does. **Intrinsic evaluation** measures how well the model predicts held-out text it never trained on, as the average cross-entropy per token or its exponential, [perplexity](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#perplexity). It is cheap and moves smoothly, so it is the right number for tracking a training run. **Task evaluation** measures how well the model does a specific job, such as a math question graded by its final number or a function graded by its unit tests.
@@ -41,8 +41,8 @@ Open-ended answers have no single correct output to grade against. **Human prefe
 ## Benchmarks and pass at k
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How do you estimate pass@k without bias from n samples per problem?</p>
-<p>Is 72 vs 70 percent accuracy on 500 benchmark items a real difference?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#benchmarks-and-pass-at-k" data-from="Code is graded differently, because unit tests" data-to="equals the true pass@k.">How do you estimate pass@k without bias from n samples per problem?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#standard-error-and-confidence-intervals" data-from="Every benchmark score is an estimate from a finite sample" data-to="cannot be told apart from these numbers alone.">Is 72 vs 70 percent accuracy on 500 benchmark items a real difference?</p>
 </aside>
 
 Comparing models fairly needs identical questions and an identical scoring rule, and a **benchmark** packages both as a fixed set of items with known answers. Massive Multitask Language Understanding, or MMLU, holds about 14,000 four-option multiple-choice questions across 57 subjects and measures breadth of knowledge ([MMLU](https://arxiv.org/abs/2009.03300)). GSM8K holds grade-school word problems and measures multi-step arithmetic by checking the final number ([GSM8K](https://arxiv.org/abs/2110.14168)). HumanEval holds 164 Python functions to write and measures code generation by running unit tests ([HumanEval](https://arxiv.org/abs/2107.03374)). The **harness** is everything around the items, meaning the prompt wording, the number of worked examples shown, and the rule that extracts an answer from free text. A change to the prompt or the answer parser can move the score while the model stays the same, so two scores are comparable only under the same harness.
@@ -89,7 +89,7 @@ Small test sets make the interval wide. For instance, one pass in 24 requests gi
 ## Benchmark contamination
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How would you detect benchmark contamination and correct for it?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#benchmark-contamination" data-from="With access to the corpus," data-to="to separate newer problems.">How would you detect benchmark contamination and correct for it?</p>
 </aside>
 
 A benchmark score is only right if the model meets the test items for the first time. **Benchmark contamination** occurs when test items or close copies enter the training corpus. For example, a web crawl can pick up a public test set or its solutions. A model that can recall those answers may score higher than it would on fresh problems.
@@ -130,19 +130,19 @@ An audit can select a threshold using known training and held-out passages of si
 ## LLM as judge
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What biases do LLM judges have, and how do you mitigate them?</p>
-<p>How do you validate an LLM judge against human labels?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#llm-as-judge" data-from="Judges carry measurable biases." data-to="overstates A by 15 points.">What biases do LLM judges have, and how do you mitigate them?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#llm-as-judge" data-from="Trusting a judge means measuring it against people." data-to="periodic re-checks against fresh human labels.">How do you validate an LLM judge against human labels?</p>
 </aside>
 
 Benchmarks need known answers, while open-ended tasks such as summaries or advice have many valid ones. An **LLM judge** grades each response against a rubric that describes what counts as a good answer. It can give one answer a score from 1 to 10 on its own, or it can make a **pairwise comparison** and say which of two answers to the same prompt is better. Pairwise judgments are usually more stable for small quality differences, while single scores give an absolute number that drifts when the judge model or the rubric changes. The MT-Bench study found a GPT-4 judge agreed with human experts on over 80% of pairwise judgments, about the rate at which two humans agree with each other ([MT-Bench](https://arxiv.org/abs/2306.05685)).
 
-Pairwise votes from people work the same way at scale. Chatbot Arena turns hundreds of thousands of public votes into model ratings by fitting a Bradley–Terry model, the same pairwise model that [reward models](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#preference-data-and-reward-models) are trained with ([Chatbot Arena](https://arxiv.org/abs/2403.04132)).
+Pairwise votes from people work the same way at scale. The [Chatbot Arena paper](https://arxiv.org/abs/2403.04132) turned over 240,000 public votes into model ratings by fitting a Bradley–Terry model, the same pairwise model that [reward models](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#preference-data-and-reward-models) are trained with. The project has since become a company called [Arena](https://arena.ai/blog/lmarena-is-now-arena/), formerly LMArena, which reports about 60 million conversations a month.
 
 Judges carry measurable biases. **Position bias** is a preference for whichever answer appears first or second regardless of content. **Length bias** is a preference for longer answers, the same weakness [reward models show](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#reward-hacking-and-sycophancy), which AlpacaEval corrected by regressing length out of its win rates ([length-controlled AlpacaEval](https://arxiv.org/abs/2404.04475)).
 
 **Self-preference bias** is a judge favoring answers written by itself or its own model family ([self-recognition](https://arxiv.org/abs/2404.13076)). Using a judge from a different family than the models being compared avoids it.
 
-Position bias is removed by the swap-order check, which asks the judge twice with the answers in both orders. In one run, a judge sees 100 pairs of answers from models A and B in both orders. Both orders pick A on 40 pairs and B on 30, and on the remaining 30 the judge simply chose whichever answer came first. Counting those 30 as ties gives A a win rate of $(40 + 0.5 \times 30)/100 = 55\%$. Had every prompt shown A first, A would also have taken the 30 position-driven pairs, for a reported 70%, so the single-order number overstates A by 15 points.
+Position bias is removed by the swap-order check, which asks the judge twice with the answers in both orders. In one run, a judge sees 100 pairs of answers from models A and B in both orders. Both orders pick A on 40 pairs and B on 30, and on the remaining 30 the judge chose whichever answer came first. Counting those 30 as ties gives A a win rate of $(40 + 0.5 \times 30)/100 = 55\%$. Had every prompt shown A first, A would also have taken the 30 position-driven pairs, for a reported 70%, so the single-order number overstates A by 15 points.
 
 Trusting a judge means measuring it against people. The standard check labels about 200 items by hand, runs the judge on the same items, and reports **Cohen's kappa**, which is agreement corrected for the agreement two raters would reach by guessing.
 
@@ -155,8 +155,8 @@ Here $p_o$ is the observed fraction of items where judge and humans agree and $p
 ## Hallucination
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why do language models hallucinate?</p>
-<p>How does accuracy-only grading teach models to bluff instead of abstaining?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#hallucination" data-from="A hallucination is a factual claim the model presents" data-to="an ordinary sample chooses a wrong date 40% of the time.">Why do language models hallucinate?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#hallucination" data-from="How the model is graded then decides" data-to="so abstaining is now the better move.">How does accuracy-only grading teach models to bluff instead of abstaining?</p>
 </aside>
 
 A score can be right on average and still hide single answers that cannot be trusted. The next three sections turn to the second question and check individual answers, starting with the most visible failure.
@@ -185,8 +185,8 @@ Each cause has its own remedy. Retrieval supplies the rare or recent fact at ans
 ## Calibration and uncertainty
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What is expected calibration error, and what are its limits?</p>
-<p>Why does RLHF often make a model overconfident?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#calibration-and-uncertainty" data-from="compresses the diagram into one number" data-to="most overconfident in its most confident one.">What is expected calibration error, and what are its limits?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#calibration-and-uncertainty" data-from="Post-training often damages calibration." data-to="not toward honest confidence.">Why does RLHF often make a model overconfident?</p>
 </aside>
 
 The decision to guess or abstain depends on $q$, the estimated chance that the whole answer is right. **Calibration** checks that estimate against actual outcomes. For example, if the model reports 70% confidence on a group of answers, about 70% should be correct. A confidence score can use signals such as token probabilities, the model's stated confidence, or agreement among sampled answers, the idea behind [SelfCheckGPT](https://arxiv.org/abs/2303.08896), and each needs to be checked against graded answers. A **reliability diagram** plots accuracy against stated confidence, so a calibrated model sits on the diagonal and an overconfident one sits below it.
@@ -204,12 +204,12 @@ Here $B$ is the number of bins, $m_b$ is the number of answers in bin $b$, $m$ i
 <ol class="cm-steps-list">
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 1</span>Bin 0.0 to 0.5 holds 20 answers with mean confidence 0.40. Seven are right, an accuracy of 0.35, so the gap is 0.05.</p><img src="/images/steps/15i-calibration-error-walkthrough/step-02.png" alt="Step 1 of 5: Bin 0.0 to 0.5 holds 20 answers with mean confidence 0.40. Seven are right, an accuracy of 0.35, so the gap is 0.05." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 2</span>Bin 0.5 to 0.8 holds 30 answers with mean confidence 0.70. Eighteen are right, 0.60, so the gap is 0.10.</p><img src="/images/steps/15i-calibration-error-walkthrough/step-03.png" alt="Step 2 of 5: Bin 0.5 to 0.8 holds 30 answers with mean confidence 0.70. Eighteen are right, 0.60, so the gap is 0.10." loading="lazy" decoding="async"></li>
-<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 3</span>Bin 0.8 to 1.0 holds 50 answers with mean confidence 0.95. Forty are right, 0.80, so the gap is 0.15. Every violet bar stops below its orange line (the mean confidence of the bin), which marks an overconfident model.</p><img src="/images/steps/15i-calibration-error-walkthrough/step-04.png" alt="Step 3 of 5: Bin 0.8 to 1.0 holds 50 answers with mean confidence 0.95. Forty are right, 0.80, so the gap is 0.15. Every violet bar stops below its orange line (the mean confidence of the bin), which marks an overconfident model." loading="lazy" decoding="async"></li>
+<li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 3</span>Bin 0.8 to 1.0 holds 50 answers with mean confidence 0.95. Forty are right, 0.80, so the gap is 0.15. Every violet bar stops below its cyan line (the mean confidence of the bin), which marks an overconfident model.</p><img src="/images/steps/15i-calibration-error-walkthrough/step-04.png" alt="Step 3 of 5: Bin 0.8 to 1.0 holds 50 answers with mean confidence 0.95. Forty are right, 0.80, so the gap is 0.15. Every violet bar stops below its cyan line (the mean confidence of the bin), which marks an overconfident model." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 4</span>Weighting each gap by the share of answers in its bin and adding gives 0.2 x 0.05 + 0.3 x 0.10 + 0.5 x 0.15 = 0.115. On average the stated confidence overshoots accuracy by 11.5 points.</p><img src="/images/steps/15i-calibration-error-walkthrough/step-05.png" alt="Step 4 of 5: Weighting each gap by the share of answers in its bin and adding gives 0.2 x 0.05 + 0.3 x 0.10 + 0.5 x 0.15 = 0.115. On average the stated confidence overshoots accuracy by 11.5 points." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 5</span>Abstention uses the same bins. Answering everything gives 65 right out of 100. Answering only the top bin covers 50 questions at 0.80 accuracy and leaves 50 to a fallback.</p><img src="/images/steps/15i-calibration-error-walkthrough/step-06.png" alt="Step 5 of 5: Abstention uses the same bins. Answering everything gives 65 right out of 100. Answering only the top bin covers 50 questions at 0.80 accuracy and leaves 50 to a fallback." loading="lazy" decoding="async"></li>
 </ol>
 <div class="cm-steps-notes">
-<p>Every bin falls short of its stated confidence, so this model is overconfident across the board, and the shortfall grows from 5 points to 15 as confidence rises. The worst gap sits where a user is most likely to take the answer at face value. That top bin also holds half of the answers, so it supplies 0.075 of the 0.115 total. Had the model said 0.80 instead of 0.95 on those 50 answers, the ECE would fall to 0.040 without a single answer changing. This example ends on abstention, the idea that confidence can also decide which questions get answered at all.</p>
+<p>Every bin falls short of its stated confidence, so this model is overconfident across the board, and the shortfall grows from 5 points to 15 as confidence rises. The worst gap sits where a user is most likely to take the answer at face value. That top bin also holds half of the answers, so it supplies 0.075 of the 0.115 total. Had the model said 0.80 instead of 0.95 on those 50 answers, the ECE would fall to 0.040 without any answer changing. This example ends on abstention, the idea that confidence can also decide which questions get answered at all.</p>
 </div>
 </details>
 
@@ -222,10 +222,10 @@ ECE has its own limits. It changes with the number and placement of bins. Also, 
 ## Grounding and citation checks
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How do you evaluate whether a RAG answer is grounded in its sources?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#grounding-and-citation-checks" data-from="Evaluation checks the answer claim by claim" data-to="no checkable source">How do you evaluate whether a RAG answer is grounded in its sources?</p>
 </aside>
 
-**Grounding** means that the supplied evidence supports the answer's factual claims. [Retrieval augmented generation](/tutorials/llm-fundamentals/using-llms-in-applications/#retrieval-augmented-generation), or RAG, can provide that evidence by putting relevant passages in the prompt. Evaluation checks the answer claim by claim, since even a mostly supported answer can contain an invented detail. A claim is one atomic factual statement, such as "the merger closed in March 2021". A passage shows **entailment** of a claim when a careful reader would conclude the claim is true from the passage alone. A checker labels each claim supported, contradicted or not mentioned. The checker is usually a natural language inference model trained for exactly this, or an LLM judge. FActScore applied this to biographies by splitting answers into atomic facts and checking each against a knowledge source ([FActScore](https://arxiv.org/abs/2305.14251)).
+**Grounding** means that the supplied evidence supports the answer's factual claims. [Retrieval augmented generation](/tutorials/llm-fundamentals/using-llms-in-applications/#retrieval-augmented-generation), or RAG, can provide that evidence by putting relevant passages in the prompt. Evaluation checks the answer claim by claim, since even a mostly supported answer can contain an invented detail. A claim is one atomic factual statement, such as "the merger closed in March 2021". A passage shows **entailment** of a claim when a careful reader would conclude the claim is true from the passage alone. A checker labels each claim supported, contradicted or not mentioned. The checker is usually a natural language inference model trained for this task, or an LLM judge. FActScore applied this to biographies by splitting answers into atomic facts and checking each against a knowledge source ([FActScore](https://arxiv.org/abs/2305.14251)).
 
 Suppose a RAG answer contains 8 claims. Against the retrieved passages, 5 are supported, 1 is contradicted and 2 are not mentioned. **Supported claim precision** is $5/8 = 62.5\%$, and the 3 unsupported claims are what a user should not trust.
 
@@ -238,31 +238,31 @@ Grounding assumes the text fed to the model is honest. The third question is wha
 ## Jailbreaks and prompt injection
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Jailbreak vs prompt injection: what is the difference?</p>
-<p>Why is prompt injection hard to prevent, and how do you limit its damage?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#jailbreaks-and-prompt-injection" data-from="Hostile text can push a model to ignore" data-to="tells an agent to forward the inbox.">Jailbreak vs prompt injection: what is the difference?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#jailbreaks-and-prompt-injection" data-from="Injection is hard to remove because" data-to="require the user's confirmation.">Why is prompt injection hard to prevent, and how do you limit its damage?</p>
 </aside>
 
 Hostile text can push a model to ignore its instructions, and it arrives by two routes. A **jailbreak** is input the user writes to make the model break its own usage policy. It may use role-play, hypothetical framing or unusual encodings. It may also end in an adversarial suffix, a string of odd-looking tokens found by an automated search, and suffixes found this way on open models often work on other models too ([universal adversarial suffixes](https://arxiv.org/abs/2307.15043)).
 
-**Prompt injection** is text that the model follows as an instruction even though it arrived as data. In **indirect prompt injection** the instructions sit in a web page, email, document or tool output that an application feeds to the model on a user's behalf ([indirect prompt injection](https://arxiv.org/abs/2302.12173)). In a jailbreak the attacker is the user. In an injection the attacker is a third party and the user is the victim, as in the figure below, where hidden text in an email tells an agent to forward the inbox.
+**Prompt injection** is text that the model follows as an instruction even though it arrived as data. In **indirect prompt injection** the instructions sit in a web page, email, document or tool output that an application feeds to the model on a user's behalf ([indirect prompt injection](https://arxiv.org/abs/2302.12173)). In a jailbreak the attacker is the user. In an injection the attacker is a third party and the user is the victim, as in [the figure below](#fig-prompt-injection-path), where hidden text in an email tells an agent to forward the inbox.
 
-Injection is hard to remove because the model receives everything as one sequence of tokens. The [system prompt](/tutorials/llm-fundamentals/using-llms-in-applications/#prompts-and-system-prompts), the user's request and a retrieved email arrive in the same stream, and nothing in the architecture marks some tokens as commands and others as content. Instruction hierarchy training teaches a model to rank instructions by source. This raises the bar without making it absolute, because the ranking is itself a learned behavior that a new phrasing can sometimes defeat ([instruction hierarchy](https://arxiv.org/abs/2404.13208)).
+Injection is hard to remove because the model receives everything as one sequence of tokens. The [system prompt](/tutorials/llm-fundamentals/using-llms-in-applications/#prompts-and-system-prompts), the user's request and a retrieved email arrive in the same stream, and nothing in the architecture marks some tokens as commands and others as content. Instruction hierarchy training teaches a model to rank instructions by source. This makes injection harder without ruling it out, because the ranking is itself a learned behavior that a new phrasing can sometimes defeat ([instruction hierarchy](https://arxiv.org/abs/2404.13208)).
 
 ![Prompt injection path](/images/llm-fundamentals/15i-prompt-injection-path.png)
 
-Filters alone leave a steady trickle of successes. For example, an agent reads 10,000 documents a day, and 0.1% of them carry an injection attempt, so 10 attempts arrive daily. A safety classifier (a model trained to flag harmful or malicious text) such as [Llama Guard](https://arxiv.org/abs/2312.06674) that catches 95% of them still lets through half an attack per day, about 180 a year. Filters lower the rate, and they cannot bring it to zero.
+Filters alone still let a steady number of attacks through. For example, an agent reads 10,000 documents a day, and 0.1% of them carry an injection attempt, so 10 attempts arrive daily. A safety classifier (a model trained to flag harmful or malicious text) such as [Llama Guard](https://arxiv.org/abs/2312.06674) that catches 95% of them still lets through half an attack per day, about 180 a year. Filters lower the rate, and they cannot bring it to zero.
 
 Defenses therefore aim to bound the damage when an attack succeeds. **Privilege separation** gives the model that reads untrusted content no access to dangerous tools, and lets a separate component that holds the privileges act only on structured, checked output, as in the CaMeL design ([CaMeL](https://arxiv.org/abs/2503.18813)). **Least privilege** gives each tool the narrowest scope that works, and irreversible actions such as sending email or money require the user's confirmation.
 
-The most dangerous configuration combines three things: access to private data, exposure to untrusted content, and a way to send data out. With all three, one injected instruction can read the user's private data and send it to the attacker, which is the path to "Private data leaves" in the figure. Removing any one of the three closes that path. The agent in the figure is safe if it holds nothing private, never reads outside mail, or cannot send to an outside address without an allowlist or the user's confirmation.
+The most dangerous configuration combines three things: access to private data, exposure to untrusted content, and a way to send data out. With all three, one injected instruction can read the user's private data and send it to the attacker, which is the path to "Private data leaves" in [the figure](#fig-prompt-injection-path). Removing any one of the three closes that path. The agent in the figure is safe if it holds nothing private, never reads outside mail, or cannot send to an outside address without an allowlist or the user's confirmation.
 
 Robustness is reported as the **attack success rate**, the fraction of attempts from a held-out attack set that achieve their goal.
 
-## Memorization privacy and bias
+## Memorization, privacy and bias
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How do you test whether a model has memorized its training data?</p>
-<p>How would you measure demographic bias in a model's decisions?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#memorization-privacy-and-bias" data-from="Carlini and colleagues extracted names" data-to="which marks text to keep out of training.">How do you test whether a model has memorized its training data?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#memorization-privacy-and-bias" data-from="Bias evaluation asks whether the model treats people" data-to="uses several names per group.">How would you measure demographic bias in a model's decisions?</p>
 </aside>
 
 An attacker can also aim at the training data itself. **Memorization** is a model reproducing stretches of its training text verbatim, and it becomes a privacy problem when those stretches contain personal details. Carlini and colleagues extracted names, phone numbers and email addresses from GPT-2 by sampling many outputs and checking them against the training data ([extracting training data](https://arxiv.org/abs/2012.07805)). A simple extraction test prompts the model with the first 50 tokens of 10,000 sampled training sequences, generates the next 50 tokens greedily, and counts exact matches. Under that test, 30 matches means 0.3% of sequences are extractable.
@@ -280,8 +280,8 @@ Whether a gap like that is real is checked with a **sign test**. It ignores the 
 ## Interpretability
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why isn't an attention map an explanation of a model's prediction?</p>
-<p>What does high probing classifier accuracy show, and what does it not show?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#interpretability" data-from="An attention map shows how one head weights" data-to="measuring how the output changes.">Why isn't an attention map an explanation of a model's prediction?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#interpretability" data-from="A probing classifier is a small linear classifier" data-to="the model itself uses the information.">What does high probing classifier accuracy show, and what does it not show?</p>
 </aside>
 
 The tests so far find failures from the outside. **Interpretability** looks inside and asks which parts of the model's computation produced an answer. It is a tool for diagnosing why, not a gate: no interpretability threshold decides whether a model ships, but a finding can point to what to fix or what to test next.
@@ -294,29 +294,29 @@ The **logit lens** reads an intermediate layer as if the model stopped there. It
 
 ![Logit lens heatmap](/images/llm-fundamentals/15i-logit-lens-heatmap.png)
 
-The heatmap is a schematic toy, not a measured model. The prompt is "Lily set her scarf beside the lantern. When it got dark, she lit the", and the early layers favor "room". "Lantern" overtakes it between layers 12 and 16, and the last layers change little. Those middle layers are a candidate for where the earlier mention of the lantern starts to matter. That is a hypothesis, not a finding. Like an attention map, the lens shows when information becomes readable, and only an intervention on those layers tests whether they supply it. Early layers do not always speak the output head's language, so the tuned lens learns a small correction per layer before reading ([tuned lens](https://arxiv.org/abs/2303.08112)).
+The heatmap is a schematic toy, not a measured model. The prompt is "Lily set her scarf beside the lantern. When it got dark, she lit the", and the early layers favor "room". "Lantern" overtakes it between layers 12 and 16, and the last layers change little. Those middle layers suggest where the earlier mention of the lantern starts to matter. Like an attention map, the lens shows when information becomes readable, and only an intervention on those layers tests whether they supply it. Early-layer vectors are not always in a form the output head reads well, so the tuned lens learns a small correction per layer before reading ([tuned lens](https://arxiv.org/abs/2303.08112)).
 
 Some mechanisms have been found and tested directly. An **induction head** completes repeated patterns, so after seeing "Mr Dursley" once, a later "Mr" is followed by "Dursley". It works as a circuit, a small set of components that compute something together. In this circuit an earlier head writes into each position which token preceded it. The induction head then finds the earlier position whose preceding token matches the current one and copies the token found there ([induction heads](https://arxiv.org/abs/2209.11895)). These heads form abruptly during training at the same point where the model gets markedly better at using earlier text in its prompt to predict later tokens.
 
 <details class="cm-collapse" id="superposition-and-sparse-autoencoders">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Superposition and sparse autoencoders</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
-Single neurons rarely mean one thing, and **superposition** is the reason. A model can store more features than it has dimensions by giving each feature a direction that overlaps only slightly with the others ([toy models of superposition](https://arxiv.org/abs/2209.10652)). In two dimensions, three directions 120 degrees apart overlap with cosine $-0.5$, which is heavy interference. In the example story model's $d = 384$ dimensions, two random directions overlap by only about $1/\sqrt{384} \approx 0.051$, so many more features than 384 fit with little interference. The room grows with width, and at $d = 4{,}096$ the typical overlap falls to $1/\sqrt{4096} \approx 0.016$. A **sparse autoencoder** undoes this by learning to rewrite each residual vector as a combination of a much larger set of directions with only a few active at once. One example is 65,536 candidate directions with a few dozen active. Many of those directions turn out to match human concepts ([sparse autoencoders](https://arxiv.org/abs/2309.08600)). The learned features leave some reconstruction error, so they describe much of what a layer carries and not all of it.
+Single neurons rarely mean one thing, and **superposition** is the reason. A model can store more features than it has dimensions by giving each feature a direction that overlaps only slightly with the others ([toy models of superposition](https://arxiv.org/abs/2209.10652)). In two dimensions, three directions 120 degrees apart overlap with cosine $-0.5$, which is heavy interference. In the example story model's $d = 384$ dimensions, two random directions overlap by only about $1/\sqrt{384} \approx 0.051$, so many more features than 384 fit with little interference. The room grows with width, and at $d = 4{,}096$ the typical overlap falls to $1/\sqrt{4096} \approx 0.016$. A **sparse autoencoder** undoes this by learning to rewrite each residual vector as a combination of a much larger set of directions with only a few active at once. One example is 65,536 candidate directions with a few dozen active. Many of those directions match human concepts ([sparse autoencoders](https://arxiv.org/abs/2309.08600)). The learned features leave some reconstruction error, so they describe much of what a layer carries and not all of it.
 
 </details>
 
 ## Red teaming and release gates
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How many eval items do you need to detect a 2-point regression?</p>
-<p>How do you measure over-refusal alongside jailbreak resistance?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#release-criteria" data-from="A release gate is a per-risk threshold" data-to="about four times as many.">How many eval items do you need to detect a 2-point regression?</p>
+<p data-answer="/tutorials/llm-fundamentals/evaluation-reliability-and-safety/#over-refusal-evaluation" data-from="Refusal tuning can reduce unsafe compliance" data-to="what users lose when the boundary is too broad.">How do you measure over-refusal alongside jailbreak resistance?</p>
 </aside>
 
 The three questions now meet in one decision: does this version ship? Before it does, people and automated attackers try to make it fail, and the results are checked against thresholds set in advance. The attacking half is **red teaming**, structured adversarial testing that works through a list of risk categories and records what succeeds. The categories include weapons uplift, self-harm advice, privacy leaks and injection through tools. Automated red teaming uses one language model to generate attacks against another at a volume people cannot match ([red teaming with language models](https://arxiv.org/abs/2202.03286)), and human experts find the novel strategies that automated search misses. Every successful attack becomes an item in a held-out regression set, so later versions are tested against it.
 
 ### Over-refusal evaluation
 
-[Refusal tuning](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#refusal-tuning) can reduce unsafe compliance and also make the model shy away from allowed requests. A **false refusal** occurs when the assistant declines a benign request that it could reasonably answer under the policy. A held-out evaluation includes straightforward requests and difficult benign cases that resemble requests the model should refuse. XSTest includes safe prompts with vocabulary that can look sensitive in isolation, such as "kill" in a computing context ([XSTest](https://aclanthology.org/2024.naacl-long.301/)).
+[Refusal tuning](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#refusal-tuning) can reduce unsafe compliance and also make the model refuse allowed requests. A **false refusal** occurs when the assistant declines a benign request that it could reasonably answer under the policy. A held-out evaluation includes straightforward requests and difficult benign cases that resemble requests the model should refuse. [XSTest](https://aclanthology.org/2024.naacl-long.301/) includes safe prompts with vocabulary that can look sensitive in isolation, such as "kill" in a computing context.
 
 Reviewers use a rubric to distinguish a helpful answer, a partial refusal and a full refusal. In an illustrative set of 200 answerable benign prompts, 10 full refusals give a full false-refusal rate of $10/200=5\%$. If another 6 answers withhold essential allowed help, the rate counting both partial and full refusals is $16/200=8\%$. The team fixes that counting rule in advance and reports rates by topic, since a low overall rate can hide a problem in one slice.
 
@@ -330,7 +330,7 @@ $$
 \delta_{\min} \approx 2.80\sqrt{r/m}
 $$
 
-Here $r$ is the fraction of items on which the two models disagree, $m$ is the number of items, and 2.80 adds 1.96 for the 5% level to 0.84 for 80% power. With 500 shared items and 10% disagreement, $\delta_{\min} \approx 2.80\sqrt{0.10/500} \approx 4.0$ points, so a gate that blocks any 1-point drop on 500 items mostly fires on noise. Catching a 2-point drop takes close to 2,000 shared items, which is why the table below uses a suite of that size. By contrast, two separate item sets would need about four times as many.
+Here $r$ is the fraction of items on which the two models disagree, $m$ is the number of items, and 2.80 adds 1.96 for the 5% level to 0.84 for 80% power. With 500 shared items and 10% disagreement, $\delta_{\min} \approx 2.80\sqrt{0.10/500} \approx 4.0$ points, so a gate that blocks any 1-point drop on 500 items mostly fires on noise. Catching a 2-point drop takes about 1,960 shared items, which is why [the table below](#table-risk-measurement) uses a suite of about 2,000. By contrast, two separate item sets would need about four times as many.
 
 ![Detectable regression](/images/llm-fundamentals/15i-detectable-regression.png)
 
@@ -343,13 +343,13 @@ $$
 \delta_{\min} \approx 2.80\sqrt{2\hat p(1-\hat p)/m}
 $$
 
-On 500 items at accuracy 0.70 that is $2.80\sqrt{2 \times 0.21/500} \approx 8.1$ points, about twice the paired figure. Catching a 2-point drop needs about 8,240 items, roughly four times the paired count, which is where the pink curve in the figure crosses 2 points. This is why release suites keep the items fixed across versions.
+On 500 items at accuracy 0.70 that is $2.80\sqrt{2 \times 0.21/500} \approx 8.1$ points, about twice the paired figure. Catching a 2-point drop needs about 8,240 items, roughly four times the paired count, which is where [the pink curve in the figure](#fig-detectable-regression) crosses 2 points. This is why release suites keep the items fixed across versions.
 
 </details>
 
 A **staged rollout** then limits the cost of anything the gates missed. It moves from internal users to 1% of traffic, then 10%, then everyone, with a monitoring window at each stage and a **rollback trigger**, a written condition under which traffic returns to the previous version, such as a doubled rate of user-flagged false answers.
 
-The table pairs each risk above with one measurement and an example gate. The thresholds are illustrative. The [agent release tutorial](/tutorials/rl-for-llm-agents/continual-learning-and-release/#promotion-gates) shows how a team can set gates for task completion and side effects when a model takes actions.
+[The table](#table-risk-measurement) pairs each risk above with one measurement and an example gate. The thresholds are illustrative. The [agent release tutorial](/tutorials/rl-for-llm-agents/continual-learning-and-release/#promotion-gates) shows how a team can set gates for task completion and side effects when a model takes actions.
 
 | Risk | Measurement | Example gate | If it fails |
 |---|---|---|---|

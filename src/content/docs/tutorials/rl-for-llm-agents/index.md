@@ -1,13 +1,13 @@
 ---
 title: "Training Tool-Using Agent With RL"
-description: "A customer asks to exchange a shirt for a medium. The agent finds the order, checks the store policy, and asks the inventory tool for stock. The tool times out."
+description: "This tutorial trains a tool-using language model agent with reinforcement learning. The agent handles shirt exchanges in a simulated store."
 sidebar:
   order: 0
   label: "Overview"
 lastUpdated: 2026-11-18
 ---
 
-A customer asks to exchange a shirt for a medium. The agent finds the order, checks the store policy, and asks the inventory tool for stock. The tool times out. One attempt tells the customer that the shirt is out of stock. Another checks again and completes the exchange. The replies can sound equally plausible, and the order history tells them apart.
+This tutorial trains a tool-using language model agent with reinforcement learning. The agent handles shirt exchanges in a simulated store, and a verifier scores each attempt by checking the resulting order and inventory records, not just the reply.
 
 ## Why RL Post-Training?
 

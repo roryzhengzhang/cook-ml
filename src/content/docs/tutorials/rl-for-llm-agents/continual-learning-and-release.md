@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-Under the second store policy, a final-sale shirt cannot be exchanged. If it arrived defective, the project policy sends it to an escalation path for possible credit review. The first store policy never asked the agent to make that distinction. A model that learned to complete a straightforward size exchange might keep trying to do so after the rule changes.
+When the store's rules change, the agent needs another round of training, and that round can break what it already does well. A release therefore has two parts. The new workflow needs to work under the current policy, and old behaviors that still apply, such as recovering from a temporary stock timeout, need to survive the update. The previous checkpoint with updated instructions is the simplest control. The scores used here illustrate the decision procedure.
 
-The release decision has two parts. The new workflow needs to work under the current policy. The old behaviors that still apply, such as recovering from a temporary stock timeout, need to survive another round of training. The previous checkpoint with updated instructions is the simplest control.
+The change in this chapter is a second store policy. A final-sale shirt cannot be exchanged, and if it arrived defective, the policy sends it to an escalation path for possible credit review. A model trained only on straightforward size exchanges might keep trying to exchange it.
 
 ![Policy v2 decisions](/images/rl-for-llm-agents/17i-policy-v2-decisions.png)
-
-An observed failure becomes useful once it can be reproduced from a clean state. The chapter follows that process from the trace into a fixture and then compares changing the prompt, fine-tuning on the new task and training on a mix of new and old tasks. The final sections turn the comparison into a release decision with pinned artifacts and rollback. The scores used here are examples of the decision procedure.
 
 ## Policy change
 

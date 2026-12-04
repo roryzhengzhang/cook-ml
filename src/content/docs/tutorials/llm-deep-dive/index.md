@@ -1,38 +1,47 @@
 ---
 title: "LLM Deep Dive"
-description: "The example story model from LLM Fundamentals has 11 million parameters, and its whole training state takes 176 MB. At larger scales the same calculations lead to different choices."
+description: "How LLMs behave from a 27B dense model to a 1.6-trillion-parameter mixture of experts: efficient attention, long context, parallelism, FP8 and FP4 numerics, mixture of experts, LoRA, domain adaptation and serving, with every cost worked out."
+head:
+  - tag: title
+    content: "LLM Deep Dive: Attention, Parallelism, MoE and Serving at Scale | Cook ML"
 sidebar:
   order: 0
   label: "Overview"
-lastUpdated: 2026-11-16
+lastUpdated: 2026-12-03
 ---
 
-The [example story model](/tutorials/llm-fundamentals/#story-model) from LLM Fundamentals has 11 million parameters, and its whole training state takes 176 MB. At larger scales the same calculations lead to different choices. Llama 2 7B fits on a single 80 GB GPU for inference, while its AdamW training state alone takes 108 GB before activations. Llama 2 70B needs about 1.1 TB of training state, so training spans many GPUs. Serving a model that size to a few hundred concurrent users also takes careful scheduling. LLM Fundamentals explains what each part of a large language model does. LLM Deep Dive shows how those parts behave under real limits, such as contexts of a hundred thousand tokens, thousands of accelerators, a budget that pays for 13 billion active parameters out of 47 billion, a domain the base model has barely seen, and a latency target on every request.
+Training the 11-million-parameter [example story model](/tutorials/llm-fundamentals/#story-model) from LLM Fundamentals needs 176 MB of weights and optimizer state. The same recipe for a current 27-billion-parameter open model needs 430 GB, more than one of the newest 288 GB GPUs holds, and for a frontier mixture of experts with 1.6 trillion parameters it needs 25 TB. At that scale the parts explained in LLM Fundamentals start to behave differently. Prompts run to hundreds of thousands of tokens, one run spans thousands of accelerators, a mixture of experts runs 49 billion of its 1.6 trillion parameters per token, the target domain may be one the base model has barely seen, and every request has a latency target.
 
-Each chapter takes one topic and goes a level down, into the mechanism inside, its cost worked out to actual numbers, the ways it fails and the design decision it supports. Each mechanism is also placed among the choices current open models make, such as latent attention in DeepSeek-V3, hybrid linear attention in Qwen3-Next and interleaved local and global layers in Gemma 3.
+This tutorial follows those parts under these limits. Reinforcement learning is covered separately in [Training Tool-Using Agent With RL](/tutorials/rl-for-llm-agents/).
 
-LLM Fundamentals follows its 11-million-parameter example story model, which trains on one GPU in minutes. Three larger models show where memory, communication and latency change the design. The 7B model shows the limits of one GPU, the 70B model shows what changes when weights span several GPUs, and Mixtral 8x7B shows how the total and active parameter counts differ in a mixture of experts. Hardware numbers assume H100 GPUs, eight to a node. Plots are either exact calculations under stated assumptions or explicitly marked teaching schematics, not measured benchmark results.
+Each chapter takes one topic a level down, into its mechanism, its cost worked out to actual numbers, the ways it fails and the design decision it supports. Each mechanism is also placed among the choices current open models make, such as Gated DeltaNet layers mixed with full attention in Qwen3.8, compressed sparse attention in DeepSeek-V4, and interleaved local and global layers in Gemma 4.
+
+Three current open-weight models make the costs concrete. The dense 27B shows the limits of one GPU, the small mixture of experts shows how total and active parameter counts come apart, and DeepSeek-V4-Pro shows what changes when a model spans many GPUs. Hardware numbers assume NVIDIA's GB300 NVL72 rack, the generation that current frontier models are trained and served on. Each of its 72 B300 GPUs has 288 GB of HBM3e at 8 TB/s and runs 2.5 quadrillion dense bf16 operations per second, 5 in FP8 and 15 in 4-bit NVFP4. All 72 GPUs share one NVLink domain at 900 GB/s each way per GPU, racks are joined at 100 GB/s per GPU, and every pair of GPUs shares a Grace CPU over a 900 GB/s NVLink-C2C link instead of PCIe. These figures come from [NVIDIA's rack specification](https://www.nvidia.com/en-us/data-center/gb300-nvl72/) divided by 72. Compute-bound estimates assume 40% of that peak unless a number is labelled "at peak". Plots are either exact calculations under stated assumptions or explicitly marked teaching schematics, not measured benchmark results.
 
 <aside class="cm-model-card" id="scale-reference-models">
 <p class="cm-model-title">Scale reference models</p>
 
-Like the [example story model](/tutorials/llm-fundamentals/#story-model), these three decoders use pre-norm blocks with RMSNorm, rotary positions and SwiGLU. Their attention layouts, vocabulary sizes and feed-forward layers differ. Their shapes copy Meta's openly released [Llama 2](https://www.llama.com/llama2/) 7B and 70B and Mistral's [Mixtral 8x7B](https://mistral.ai/news/mixtral-of-experts), whose designs are published, so every number can be checked. Whenever a chapter says "the reference 7B", "the 70B" or "the MoE model", it means one of these.
+These three decoders were all released with open weights in 2026, and their configurations and checkpoint shapes are published, so every number can be checked. Like the [example story model](/tutorials/llm-fundamentals/#story-model), they use pre-norm blocks with RMSNorm, rotary positions and SwiGLU. Beyond that they show where the field has moved. Most layers no longer run full softmax attention, and most large models are now mixtures of many small experts. The dense model is Alibaba's [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B). The small mixture of experts is [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B). The frontier model is DeepSeek's [DeepSeek-V4-Pro](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813). Whenever a chapter says "the 27B", "the 35B-A3B" or "DeepSeek-V4-Pro", it means one of these. Counts cover the language decoder only, without vision encoders or multi-token prediction heads.
 
-| Part | 7B | 70B | MoE |
+| Part | 27B (dense) | 35B-A3B (MoE) | DeepSeek-V4-Pro (MoE) |
 | --- | --- | --- | --- |
-| Blocks | 32 | 80 | 32 |
-| Width | 4,096 | 8,192 | 4,096 |
-| Query heads | 32 of width 128 | 64 of width 128 | 32 of width 128 |
-| Key-value heads | 32 (full multi-head) | 8 (grouped) | 8 (grouped) |
-| Feed-forward width | 11,008, SwiGLU | 28,672, SwiGLU | 8 experts of 14,336, top-2 |
-| Vocabulary | 32,000, untied tables | 32,000, untied tables | 32,000, untied tables |
-| Context | 4,096 tokens | 4,096 tokens | 32,768 tokens |
-| Parameters | 6.74 billion | 69.0 billion | 46.7 billion, 12.9 billion active |
-| Weights in bf16 | 13.48 GB | 137.95 GB | 93.41 GB |
-| KV cache per token | 512 KiB | 320 KiB | 128 KiB |
-| AdamW training state | 108 GB | 1.10 TB | 747 GB |
+| Blocks | 64 | 40 | 61 |
+| Width | 5,120 | 2,048 | 7,168 |
+| Token mixing | 48 Gated DeltaNet layers, 16 full attention | 30 Gated DeltaNet layers, 10 full attention | Every layer: 128-token window plus compressed history (30 sparse layers pool 4 tokens, 31 layers pool 128) |
+| Attention heads | 24 query heads, 4 key-value heads, width 256 | 16 query heads, 2 key-value heads, width 256 | 128 query heads of width 512 sharing one 512-wide key-value vector |
+| Feed-forward | SwiGLU, width 17,408 | 256 experts of width 512, top-8, plus 1 shared | 384 experts of width 3,072, top-6, plus 1 shared |
+| Vocabulary | 248,320, untied tables | 248,320, untied tables | 129,280, untied tables |
+| Context | 262,144 tokens | 262,144 tokens | 1,048,576 tokens |
+| Parameters | 26.90 billion | 34.66 billion, 3.45 billion active | 1,573 billion, 49.8 billion active |
+| Weights in bf16 | 53.79 GB | 69.32 GB | 3.15 TB (893 GB as released in FP4 and FP8) |
+| KV cache per token | 64 KiB, plus a fixed 147 MiB state per sequence | 20 KiB, plus a fixed 61 MiB state per sequence | 9.6 KiB, plus a fixed 7.6 MiB window per sequence |
+| AdamW training state | 430 GB | 555 GB | 25.2 TB |
 
 </aside>
+
+![Memory for weights and training state](/images/llm-deep-dive/16-memory-ladder.png)
+
+The 27B's bf16 weights fill only a fifth of one 288 GB GPU, which leaves room for a large cache, yet its 430 GB of training state already needs two. The 35B-A3B stores slightly more weights but computes with only 3.45 billion of them per token, about an eighth of the 27B's work. DeepSeek-V4-Pro's released checkpoint needs four GPUs just to be served, and its training state at 16 bytes per parameter would fill 88 GPUs, more than a whole rack, before a single activation is stored. The parallelism and numerics chapters are about closing that gap, and the attention chapters explain why its key-value cache is smaller per token than the 27B's despite being 58 times larger.
 
 ## Reading order and prerequisites
 
@@ -46,7 +55,7 @@ The attention chapters build on [queries, keys and values](/tutorials/llm-fundam
 |---|---|
 | [Efficient Attention](/tutorials/llm-deep-dive/efficient-attention-mechanisms/) | Where attention's time and memory go, and how grouped and latent key-value heads, local and trained sparse attention, FlashAttention, and hybrid linear-attention and state space layers reduce them. |
 | [Long Context](/tutorials/llm-deep-dive/long-context-and-document-models/) | How RoPE scaling and staged long-context training extend a model past its training length, and whether it actually uses evidence spread across a long document. |
-| [Parallelism](/tutorials/llm-deep-dive/distributed-training-and-parallelism/) | How data, tensor, pipeline, context and expert parallelism and sharded optimizer state split one training run across thousands of GPUs, as in the Llama 3 and DeepSeek-V3 layouts. |
+| [Parallelism](/tutorials/llm-deep-dive/distributed-training-and-parallelism/) | How data, tensor, pipeline, context and expert parallelism and sharded optimizer state split one training run across thousands of GPUs, as in the Llama 3 and DeepSeek layouts. |
 | [Numerics and Stability](/tutorials/llm-deep-dive/numerics-and-training-stability/) | How bf16, FP8 and microscaled 4-bit arithmetic, recomputation, QK-norm and other stabilizers, newer optimizers such as Muon, and checkpointing keep a long training run fast and on track. |
 | [Mixture of Experts](/tutorials/llm-deep-dive/mixture-of-experts-at-scale/) | How a router sends each token to a few of many fine-grained experts, how the load is balanced with or without an auxiliary loss, and what expert parallelism costs. |
 | [Efficient Adaptation](/tutorials/llm-deep-dive/parameter-efficient-adaptation/) | How adapters, LoRA and its variants, prefix tuning and quantized adaptation share one frozen base across many tasks. |

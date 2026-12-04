@@ -7,75 +7,51 @@
 <p align="center">
   <a href="https://cook-ml.com/tutorials/">Read the tutorials</a> ·
   <a href="https://cook-ml.com/notebooks/llm-fundamentals/source/#readme">Browse the code project</a> ·
-  <a href="./public/notebooks/llm-fundamentals.ipynb">Get the notebook file</a>
+  <a href="https://cook-ml.com/about/">About</a>
 </p>
 
-Cook ML is a place to learn and revisit the fundamentals of machine learning, understand why methods work, and connect recent research to what teams build in practice. The tutorials develop ideas step by step, with worked examples you can check by hand and code you can run.
+Cook ML teaches machine learning the way a good recipe teaches cooking. Every ingredient is measured out, every step comes in order, and nothing is left to guesswork. The tutorials start from the fundamentals of large language models and work up to the techniques behind today's frontier systems.
+
+## Why Cook ML
+
+- **Understand why, not just what.** Each method starts from the problem it solves. The explanation builds the intuition first, then the math, so you see why the method works and what it costs.
+- **Worked examples you can check by hand.** Ideas are worked through on real numbers, small enough to follow with pencil and paper.
+- **One real project from start to finish.** LLM Fundamentals trains and evaluates an 11M-parameter storytelling model from scratch in PyTorch. Chapters link straight to the notebook cells that implement each idea.
+- **Figures and step-by-step animations.** Attention, tokenization, parallelism and other mechanisms are drawn and animated one step at a time.
+- **Check yourself as you read.** Short question cards let you test your understanding before moving on.
+- **Fundamentals tied to frontier models.** The deeper chapters connect each idea to how current open models such as Qwen and DeepSeek are built, trained and served.
+- **Deep dives when you want them.** Advanced side topics sit in collapsed sections, so the main path stays readable.
 
 ## Tutorials
 
-| Tutorial | What it covers |
-| --- | --- |
-| [LLM Fundamentals](https://cook-ml.com/tutorials/llm-fundamentals/) | **Start here.** Nine chapters on language models, from text and tokens through training, inference, and evaluation. The [code project](https://cook-ml.com/notebooks/llm-fundamentals/source/#readme) shows how to train and evaluate a storytelling model from scratch in PyTorch. |
-| [LLM Deep Dive](https://cook-ml.com/tutorials/llm-deep-dive/) | **Go deeper.** Eight chapters on efficient attention, long context, distributed training, adaptation, and serving at scale. |
+### [LLM Fundamentals](https://cook-ml.com/tutorials/llm-fundamentals/)
 
-## Get started locally
+**Start here.** Build a clear mental model of how large language models work, from text to a working assistant.
 
-```bash
-git clone https://github.com/roryzhengzhang/cook-ml.git
-cd cook-ml
-```
+Tokenization · Language Modeling · Attention · Transformer Block · Pretraining · Post-Training · Inference · Evaluation and Safety · LLM Applications
 
-### Run the notebook
+The [code project](https://cook-ml.com/notebooks/llm-fundamentals/source/#readme) trains a small storytelling model on TinyStories, fine-tunes it to follow instructions, and evaluates it. You can also [download the notebook](./public/notebooks/llm-fundamentals.ipynb).
 
-Use Python 3.12. The default profile runs the training and evaluation pipeline on CPU with a small offline dataset.
+### [LLM Deep Dive](https://cook-ml.com/tutorials/llm-deep-dive/)
 
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install torch jupyterlab
-COOK_ML_OUTPUT="$PWD/runs/llm-fundamentals" jupyter lab public/notebooks/llm-fundamentals.ipynb
-```
+**Go deeper.** Understand how frontier models are built, trained and served at scale.
 
-In JupyterLab, select **Run → Run All Cells**. To train on TinyStories and TinyStories-Instruct, install the streaming dependencies and launch the `story` profile on one Apple Silicon or NVIDIA GPU. NVIDIA users need a [CUDA-enabled PyTorch build](https://pytorch.org/get-started/locally/). See the [hardware guide](https://cook-ml.com/tutorials/llm-fundamentals/#hardware-requirement) for memory and runtime.
+Efficient Attention · Long Context · Mixture of Experts · Numerics and Stability · Parallelism · Efficient Adaptation · Domain Adaptation · Serving Systems
 
-```bash
-python -m pip install "datasets==3.6.0" "huggingface_hub<1"
-COOK_ML_PROFILE=story COOK_ML_OUTPUT="$PWD/runs/llm-fundamentals" \
-  jupyter lab public/notebooks/llm-fundamentals.ipynb
-```
+### [Training Tool-Using Agent With RL](https://cook-ml.com/tutorials/rl-for-llm-agents/)
 
-### Run the website
+**Train an agent.** Build a simulated store and use reinforcement learning to teach a language model agent to complete shirt exchanges, recover from tool failures and learn new policies. A verifier scores each attempt by checking the resulting orders and inventory, not just the reply.
 
-Use Node.js 24. The checkout includes the published content and assets.
+Agent and Environment · Tasks and Verification · Model Baselines · Policy Gradients · GRPO · Multi-Turn Rollouts · Training Systems · Evaluation and Ablations · Continual Learning
 
-```bash
-npm ci
-npm run dev
-```
+### Coming next
 
-Open [localhost:4321](http://localhost:4321). To check a change and preview the production build with search, run the following.
+- **Agentic System Fundamentals.** Turn a language model into a reliable agent that takes actions to complete real tasks.
+- **Design Large-Scale Enterprise Agentic Systems.** Design agentic systems that run reliably and securely at high throughput.
 
-```bash
-npm run build
-python3 scripts/check_links.py
-npm run preview
-```
+## Feedback
 
-## Contributing
-
-The published chapters are in [`src/content/docs/tutorials/`](src/content/docs/tutorials/), the executable project is in [`public/notebooks/`](public/notebooks/), and the build and content tools are in [`scripts/`](scripts/).
-
-[Open an issue](https://github.com/roryzhengzhang/cook-ml/issues) with a link to the chapter or notebook cell and a short description of what was unclear or how to reproduce the problem.
-
-<details>
-<summary>Maintainer workflow</summary>
-
-- **Tutorials.** Edit the corresponding Obsidian notes, then regenerate the published chapters and figures with `npm run import:llm` or `npm run import:deep`. Export updated animation steps with `python3 scripts/export_animation_steps.py` before importing.
-- **Notebook examples.** Edit the notebook cell and preserve its stable ID. The site's chapter examples are placed using the cell's `metadata.cookml`.
-- **Publishing.** Run `npm run link-previews` after adding external links. Cloudflare Pages builds `main` with `npm run build` and publishes `dist/`.
-
-</details>
+Spotted a mistake or an unclear explanation? [Open an issue](https://github.com/roryzhengzhang/cook-ml/issues) with a link to the chapter or notebook cell.
 
 ## License
 

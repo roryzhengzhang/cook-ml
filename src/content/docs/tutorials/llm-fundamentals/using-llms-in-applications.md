@@ -18,7 +18,7 @@ The choice therefore turns on how often the thing being taught changes. For exam
 ## Prompts and system prompts
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How do system and user messages differ, and is the system prompt's priority guaranteed?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#prompts-and-system-prompts" data-from="Chat models split the prompt into roles" data-to="learned behavior rather than a guarantee">How do system and user messages differ, and is the system prompt's priority guaranteed?</p>
 </aside>
 
 The **prompt** is the text the model receives before it starts generating. The application can use it to specify the task, supply evidence or show what a successful response looks like. A specific request narrows the range of plausible responses.
@@ -30,8 +30,8 @@ A useful prompt usually carries four parts in a fixed order. They are the instru
 ## In context learning
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What do few shot demonstrations actually teach a model whose weights stay frozen?</p>
-<p>Why is few shot accuracy sensitive to demonstration order and label balance?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#in-context-learning" data-from="In a ticket router with three labels">What do few shot demonstrations actually teach a model whose weights stay frozen?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#in-context-learning" data-from="Few shot behavior is fragile in ways">Why is few shot accuracy sensitive to demonstration order and label balance?</p>
 </aside>
 
 **In context learning** lets a model pick up a task from examples in its prompt while its weights stay fixed. Each example, called a demonstration, pairs an input with the desired output. Putting a handful of them in the prompt is **few shot prompting**. The GPT-3 paper ([Brown et al. 2020](https://arxiv.org/abs/2005.14165)) showed this ability growing with model size.
@@ -52,8 +52,8 @@ Few shot behavior is fragile in ways weight changes are not. Reordering the same
 ## Chain of thought and self consistency
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why does chain of thought improve accuracy on multistep problems?</p>
-<p>When does self consistency voting help, and when does it make things worse?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#chain-of-thought-and-self-consistency" data-from="Chain of thought prompting asks the model to write">Why does chain of thought improve accuracy on multistep problems?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#chain-of-thought-and-self-consistency" data-from="Self consistency samples several independent chains" data-to="sends most chains to the same wrong answer">When does self consistency voting help, and when does it make things worse?</p>
 </aside>
 
 Chain of thought prompting asks the model to write intermediate reasoning steps before its final answer ([Wei et al. 2022](https://arxiv.org/abs/2201.11903)). [Post-Training](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#reasoning-models-and-test-time-compute) showed reinforcement learning growing such chains inside reasoning models. Here the prompt asks for them. Asked "a shop sells pens at 3 for 2 dollars, how much are 12 pens", the model first writes "12 pens is 4 groups of 3, and 4 times 2 is 8" instead of producing a number straight away, and it gets the answer right more often. Each generated token is one more forward pass, a full run of the input through every layer. A written chain therefore gives the model extra computation and lets later steps read the results of earlier ones, which a single answer token cannot do. The gain is large on arithmetic and multistep logic, and close to nothing on simple lookups. The original paper saw it mainly in models of roughly 100 billion parameters and more.
@@ -75,8 +75,8 @@ Real chains are not independent, since they share the same model and prompt, so 
 ## Retrieval augmented generation
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What are the main ways a RAG system can fail?</p>
-<p>Why use RAG rather than fine-tuning for facts that change often?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#retrieval-augmented-generation" data-from="It also sets a ceiling on the answer" data-to="as easily as a user could type them">What are the main ways a RAG system can fail?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#retrieval-augmented-generation" data-from="The split is what keeps RAG current" data-to="with no change to the model">Why use RAG rather than fine-tuning for facts that change often?</p>
 </aside>
 
 Examples define the task. However, current or private facts often have to come from a source the application can look up at answer time. **Retrieval augmented generation**, or [RAG](/tutorials/llm-deep-dive/long-context-and-document-models/#retrieval-versus-long-context), looks up relevant passages first and then asks the model to answer from them ([Lewis et al. 2020](https://arxiv.org/abs/2005.11401)). The model's **knowledge cutoff** is the date after which its training data stops. Retrieved passages can supply newer facts when the search finds the right source.
@@ -92,8 +92,8 @@ Each retrieved passage also takes room in the context window. For instance, five
 ## Embedding models and vector search
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How is a dense retriever trained contrastively, and what are in-batch negatives?</p>
-<p>Why use approximate nearest neighbor search, and what does it trade away?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#embedding-models-and-vector-search" data-from="The embedding model learns from examples what counts as related" data-to="Training adjusts the model so the right pair scores highest">How is a dense retriever trained contrastively, and what are in-batch negatives?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#embedding-models-and-vector-search" data-from="Comparing a query against every stored vector is exact but slow" data-to="thousands of vectors instead of millions">Why use approximate nearest neighbor search, and what does it trade away?</p>
 </aside>
 
 Retrieval has to match passages to questions that may use different words for the same idea. An **embedding model** turns each question or passage into a fixed-length vector that makes this comparison possible. The model is trained so that passages with related meaning get vectors pointing in similar directions ([Sentence-BERT](https://arxiv.org/abs/1908.10084) and [DPR](https://arxiv.org/abs/2004.04906) are early examples). A retriever can then find passages related to a question by comparing vectors, without reading every document. Real embeddings have hundreds or thousands of numbers, such as 768.
@@ -150,8 +150,8 @@ Because ANN can miss and the embedding can misjudge, retrieval quality is measur
 ## Hybrid retrieval and reranking
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why combine BM25 with dense retrieval, and how do you fuse the rankings?</p>
-<p>Why use a bi-encoder for retrieval but a cross-encoder for reranking?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#hybrid-retrieval-and-reranking" data-from="A support question about" data-to="above the shipping passage">Why combine BM25 with dense retrieval, and how do you fuse the rankings?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#hybrid-retrieval-and-reranking" data-from="The dense retriever above is a bi-encoder" data-to="miss any evidence that fell outside those 30">Why use a bi-encoder for retrieval but a cross-encoder for reranking?</p>
 </aside>
 
 A support question about "a cracked mug from order 4471" has two clues. A dense retriever, the embedding search above, can match "cracked" to "damaged", while a lexical retriever can match the exact order number. **Hybrid retrieval** gathers candidates from both. A common lexical scorer is **BM25** ([Elastic's BM25 walkthrough](https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables)). It gives rare query terms more weight, so a match on `4471` can matter more than a match on "order". Each repeat of a term adds less than the one before, and the score adjusts for chunk length so long chunks gain less from simply having more words. An inverted index maps each term to the chunks containing it, so the search only scores chunks that share a term with the query. Lexical search wins on exact strings such as codes, names and error messages. Dense search wins when the question and the passage use different words for the same idea.
@@ -163,8 +163,8 @@ The dense retriever above is a **bi-encoder**. It embeds the query and each chun
 ## Long context use
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Long context stuffing vs RAG: what are the trade-offs in quality and cost?</p>
-<p>What is the lost in the middle effect?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#long-context-use" data-from="Context stuffing means pasting whole documents">Long context stuffing vs RAG: what are the trade-offs in quality and cost?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#long-context-use" data-from="Pasting a long document into the prompt does not mean" data-to="than with no documents at all">What is the lost in the middle effect?</p>
 </aside>
 
 Pasting a long document into the prompt does not mean the model uses all of it equally well. The [lost in the middle](/tutorials/llm-deep-dive/long-context-and-document-models/#attention-sinks-and-lost-in-the-middle) finding shows that models can use information best when it sits at the start or end of a long prompt and worst when it sits in the middle ([Liu et al. 2023](https://arxiv.org/abs/2307.03172)). In their 20 document question answering setting, GPT-3.5-Turbo answered less accurately with the answer document in the middle than with no documents at all.
@@ -197,7 +197,7 @@ Most applications combine all three under a token budget. A 4,096-token window m
 ## Tool calling
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does tool calling work, and why validate the model's arguments before running them?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#tool-calling" data-from="Tool calling connects the model to functions" data-to="the model usually corrects itself on the next turn">How does tool calling work, and why validate the model's arguments before running them?</p>
 </aside>
 
 **Tool calling** connects the model to functions the application can run, such as looking up an order or calculating a total. The model writes a structured request. The application executes the function and returns the result as text the model can use in its next turn. [Toolformer](https://arxiv.org/abs/2302.04761) studied how models learn to make these calls.
@@ -213,8 +213,8 @@ Tool definitions are prompt text, so they cost tokens on every call. For example
 ## The agent loop
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>If each step succeeds 95 percent of the time, how reliable is a 10-step task?</p>
-<p>Why does an agent need step budgets and explicit stop conditions?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#the-agent-loop" data-from="Long loops fail for an arithmetic reason" data-to="about one failure per 95 steps">If each step succeeds 95 percent of the time, how reliable is a 10-step task?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#the-agent-loop" data-from="Every agent therefore needs a step budget" data-to="the same action repeating twice with the same arguments">Why does an agent need step budgets and explicit stop conditions?</p>
 </aside>
 
 The result of one tool call can determine which action makes sense next. Looking up an order, for instance, can tell the application which refund policy applies. An **agent** uses a model to choose actions for a task and an application to execute them. The application can stop when the goal is met or a limit is reached. The **agent loop** is its cycle of observing the latest result, thinking about what to do next, acting with a tool call, and repeating ([ReAct](https://arxiv.org/abs/2210.03629) interleaves written reasoning with actions in this way).
@@ -230,8 +230,8 @@ The [agent-loop tutorial](/tutorials/rl-for-llm-agents/agent-and-environment/#th
 ## Low rank adaptation
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does LoRA work, and why does it save memory but not compute?</p>
-<p>Should you merge a LoRA adapter into the base weights or serve it separately?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#low-rank-adaptation" data-from="The saving is memory rather than compute" data-to="25 percent speedup on GPT-3 175B">How does LoRA work, and why does it save memory but not compute?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#low-rank-adaptation" data-from="After training there are two ways to serve an adapter" data-to="13.48 GB base">Should you merge a LoRA adapter into the base weights or serve it separately?</p>
 </aside>
 
 Prompts, retrieval and tools supply instructions and facts at answer time. If the assistant still uses the wrong format for refund replies with the right instructions and facts in front of it, fine-tuning can teach the format from examples. Full fine-tuning updates every weight and keeps [16 bytes of training state per parameter](/tutorials/llm-fundamentals/pretraining-at-scale/#optimizer-memory), which for a 7-billion-parameter model is 108 GB, more than one 80 GB GPU holds. **Low rank adaptation**, or [LoRA](/tutorials/llm-deep-dive/parameter-efficient-adaptation/#lora-scale-and-initialization), freezes the pretrained weights and learns only a small correction beside each chosen matrix ([Hu et al. 2021](https://arxiv.org/abs/2106.09685)).
@@ -283,7 +283,7 @@ The adapter methods are what bring 7B fine-tuning onto a single GPU. QLoRA pays 
 <details class="cm-collapse" id="lora-on-the-example-story-model">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">LoRA and QLoRA on the example story model</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
-The left half of the figure uses the [example story model](/tutorials/llm-fundamentals/#story-model). One of its $384 \times 384$ query projections has 147,456 entries, while a rank 16 adapter has $2 \times 384 \times 16 = 12{,}288$, which is 8.3 percent. The key and value projections are $384 \times 128$. There $A$ still reads the 384 inputs but $B$ writes only 128 outputs, so each of their adapters holds $16 \times (384 + 128) = 8{,}192$ numbers. One block's four attention adapters hold $2 \times 12{,}288 + 2 \times 8{,}192 = 40{,}960$ numbers, so adapting all 6 blocks trains 245,760 parameters, 2.2 percent of the model. Saved in bf16 that adapter is a 0.49 MB file beside a 22.0 MB base.
+[The left half of the figure](#fig-fine-tuning-memory) uses the [example story model](/tutorials/llm-fundamentals/#story-model). One of its $384 \times 384$ query projections has 147,456 entries, while a rank 16 adapter has $2 \times 384 \times 16 = 12{,}288$, which is 8.3 percent. The key and value projections are $384 \times 128$. There $A$ still reads the 384 inputs but $B$ writes only 128 outputs, so each of their adapters holds $16 \times (384 + 128) = 8{,}192$ numbers. One block's four attention adapters hold $2 \times 12{,}288 + 2 \times 8{,}192 = 40{,}960$ numbers, so adapting all 6 blocks trains 245,760 parameters, 2.2 percent of the model. Saved in bf16 that adapter is a 0.49 MB file beside a 22.0 MB base.
 
 Full fine-tuning keeps $11{,}015{,}040 \times 16$ bytes $= 176$ MB of training state. LoRA on a bf16 base keeps 22.0 MB of frozen weights plus 16 bytes for each adapter parameter, 3.9 MB. QLoRA stores the base at half a byte per weight, 5.5 MB, and 8-bit block scales add about 0.17 MB. Even with activations, every method fits on any GPU at this size, so the choice there is about convenience rather than memory.
 
@@ -292,14 +292,14 @@ Full fine-tuning keeps $11{,}015{,}040 \times 16$ bytes $= 176$ MB of training s
 ## Method selection
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How do you decide between prompting, RAG and fine-tuning to fix a failure?</p>
+<p data-answer="/tutorials/llm-fundamentals/using-llms-in-applications/#method-selection" data-from="A review of 50 failures can show whether" data-to="how often the thing it fixes changes">How do you decide between prompting, RAG and fine-tuning to fix a failure?</p>
 </aside>
 
-A review of 50 failures can show whether the model lacked facts, misunderstood the task or failed to follow a known rule. The cause determines the simplest change worth testing on a held-out set. The fine-tuning fixes in the table below are [supervised fine tuning](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#supervised-fine-tuning) (SFT), usually through a LoRA adapter, and the reinforcement learning methods from [Post-Training](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/).
+A review of 50 failures can show whether the model lacked facts, misunderstood the task or failed to follow a known rule. The cause determines the simplest change worth testing on a held-out set. The fine-tuning fixes in [the table below](#table-failure-you-observe-what-is-missing) are [supervised fine tuning](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#supervised-fine-tuning) (SFT), usually through a LoRA adapter, and the reinforcement learning methods from [Post-Training](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/).
 
 ![Adaptation ladder](/images/llm-fundamentals/15h-adaptation-ladder.png)
 
-The figure shows the two sides of that choice. Text methods add tokens to every request, while weight methods train parameters once and add no tokens.
+[The figure](#fig-adaptation-ladder) shows the two sides of that choice. Text methods add tokens to every request, while weight methods train parameters once and add no tokens.
 
 | Failure you observe | What is missing | First fix | Next fix | Update cadence |
 |---|---|---|---|---|

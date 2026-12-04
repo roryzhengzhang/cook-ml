@@ -1,7 +1,7 @@
 {
   "name": "16e all to all dispatch",
   "title": "Dispatch and combine across four GPUs",
-  "subtitle": "GPU g holds expert g and tokens 2g-1 and 2g; top-1 routing from the balancing example; each token vector is 8 KiB at width 4,096 in bf16",
+  "subtitle": "GPU g holds expert g and tokens 2g-1 and 2g; top-1 routing from the balancing example; each token vector is 4 KiB at the 35B-A3B's width 2,048 in bf16",
   "steps": [
     {
       "caption": "Step 1. Each GPU holds one expert and two tokens. The router runs locally and picks top-1 experts: tokens 1, 2, 4 and 6 want expert 1, tokens 3 and 7 want expert 2, token 5 wants expert 3, token 8 expert 4.",
@@ -12,7 +12,7 @@
       "image": "/images/steps/16e-all-to-all-dispatch/step-02.png"
     },
     {
-      "caption": "Step 3. The dispatch all-to-all moves token 4 from GPU 2 and token 6 from GPU 3 to GPU 1, and token 7 from GPU 4 to GPU 2: 3 vectors of 8 KiB, 24 KiB in all. The other five tokens stay home.",
+      "caption": "Step 3. The dispatch all-to-all moves token 4 from GPU 2 and token 6 from GPU 3 to GPU 1, and token 7 from GPU 4 to GPU 2: 3 vectors of 4 KiB, 12 KiB in all. The other five tokens stay home.",
       "image": "/images/steps/16e-all-to-all-dispatch/step-03.png"
     },
     {
@@ -20,7 +20,7 @@
       "image": "/images/steps/16e-all-to-all-dispatch/step-04.png"
     },
     {
-      "caption": "Step 5. The combine all-to-all sends the three outputs back along the reverse paths, another 24 KiB. Each home GPU multiplies an output by its gate weight and adds it to that token's residual stream.",
+      "caption": "Step 5. The combine all-to-all sends the three outputs back along the reverse paths, another 12 KiB. Each home GPU multiplies an output by its gate weight and adds it to that token's residual stream.",
       "image": "/images/steps/16e-all-to-all-dispatch/step-05.png"
     }
   ]

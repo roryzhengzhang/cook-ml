@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-The inventory service returns a timeout on order O-17. The agent has enough information to know the exchange is allowed and too little to know whether it can be filled. It can call the service again. The second request returns stock 1, and a valid submission moves the order from size S to M. The grader has to remember the order state at the beginning and check it again at the end.
+In a **multi-turn rollout**, the agent keeps making decisions after its first tool call, and the store keeps its state across those calls. A replay of such an attempt tells an engineer which call succeeded and which one failed. The trainer needs a different record. It needs the exact tokens the model sampled and the observations each sampled action had available.
 
-A replay of this exchange tells an engineer which call succeeded and which one failed. The trainer requires another kind of record. It needs the exact tokens the model sampled and the observations each sampled action had available.
+In the running example, the inventory service returns a timeout on order O-17. The agent knows the exchange is allowed but not whether it can be filled, so it calls the service again. The second request returns stock 1, and a valid submission moves the order from size S to M. The grader records the order state at the beginning and checks it again at the end.
 
 ![Stock retry](/images/rl-for-llm-agents/17f-stock-retry.png)
-
-A multi-turn rollout ties three things together. The agent keeps making decisions after the first tool call. The store keeps its state across those calls. The trainer eventually has to recover the exact model actions from a transcript that includes both choices and observations. The chapter traces those pieces through one exchange and its failed counterpart, then uses their differences to explain which feedback can guide the next update.
 
 ## The agent harness
 

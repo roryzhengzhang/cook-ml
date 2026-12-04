@@ -19,6 +19,21 @@
   --sl-color-accent-high: #b8d9cc;
   --sl-color-text-accent: var(--sl-color-accent);
   --cm-surface-tint: #1b2523;
+  /* Deep dive cards: a warm amber note, distinct from the green accent. */
+  --cm-dive: #e2b56c;
+  --cm-dive-tint: #2a241a;
+  --cm-dive-border: #4a3d26;
+  /* Codepads: an editor-style bar that stays dark in both themes. */
+  /* Matches the code theme's purple-charcoal surface (#211c2e). */
+  --cm-pad-bar: #17131f;
+  --cm-pad-bar-hover: #1f1a2b;
+  --cm-pad-strip: #1b1726;
+  --cm-pad-rule: #342b44;
+  --cm-pad-bar-text: #ece8f4;
+  --cm-pad-bar-muted: #a59cb8;
+  --cm-pad-summary: #d4cee0;
+  --cm-pad-prompt: #8fd6a8;
+  --cm-pad-edge: #3a3049;
   --sl-color-white: #f2f3f5;
   --sl-color-gray-1: #d9dbe0;
   --sl-color-gray-2: #b5b9c2;
@@ -36,6 +51,10 @@
   --sl-color-accent: #326657;
   --sl-color-accent-high: #234d40;
   --cm-surface-tint: #f1f5f2;
+  --cm-dive: #9a5f12;
+  --cm-dive-tint: #fbf4e6;
+  --cm-dive-border: #ecd9b4;
+  --cm-pad-edge: #17131f;
   --sl-color-white: #1d2026;
   --sl-color-gray-1: #2f333b;
   --sl-color-gray-2: #4a4f59;
@@ -612,6 +631,12 @@ details.cm-collapse > summary:focus-visible {
 
 /* Jumping to a section inside a card leaves room for the fixed header. */
 .sl-markdown-content details.cm-collapse .cm-collapse-title[id] {
+  scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+}
+
+/* Links such as [the figure](#fig-...) land on an image or table below the fixed header. */
+.sl-markdown-content img[id],
+.sl-markdown-content table[id] {
   scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
 }
 
@@ -1772,4 +1797,192 @@ main:has(.cm-nb) {
 
 @media (max-width: 480px) {
   .sl-markdown-content .cm-pc-tabs { gap: 1.1rem; }
+}
+
+/* ---------- Deep dive vs. code: two distinct card styles ---------- */
+/* Deep dives read like a margin note: warm amber, an accent bar on the left. */
+
+.sl-markdown-content details.cm-collapse {
+  border-color: var(--cm-dive-border);
+  border-inline-start: 4px solid var(--cm-dive);
+  border-radius: 0.5rem 0.9rem 0.9rem 0.5rem;
+  background: var(--sl-color-black);
+}
+
+.sl-markdown-content details.cm-collapse:hover,
+.sl-markdown-content details.cm-collapse[open] {
+  border-color: color-mix(in srgb, var(--cm-dive) 45%, var(--cm-dive-border));
+  border-inline-start-color: var(--cm-dive);
+}
+
+.sl-markdown-content details.cm-collapse > summary {
+  background: var(--cm-dive-tint);
+}
+
+.sl-markdown-content details.cm-collapse[open] > summary {
+  border-bottom-color: var(--cm-dive-border);
+}
+
+.cm-collapse-icon {
+  border-radius: 999px;
+  color: var(--cm-dive);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cm-dive) 35%, transparent);
+}
+
+.cm-collapse-kicker {
+  color: var(--cm-dive);
+}
+
+.sl-markdown-content details.cm-collapse > summary:hover .cm-collapse-hint {
+  color: var(--cm-dive);
+}
+
+details.cm-collapse > summary:focus-visible {
+  outline-color: var(--cm-dive);
+}
+
+/* Codepads look like an editor: a dark bar in both themes and monospace labels. */
+
+.sl-markdown-content details.cm-codepad {
+  border-color: var(--cm-pad-edge);
+  border-radius: 0.6rem;
+  background: var(--sl-color-black);
+  overflow: hidden;
+}
+
+.sl-markdown-content .cm-codepad > summary {
+  border-radius: 0;
+  background: var(--cm-pad-bar);
+  transition: background 0.15s ease;
+}
+
+.sl-markdown-content .cm-codepad > summary:hover {
+  background: var(--cm-pad-bar-hover);
+}
+
+.cm-codepad-icon {
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--cm-pad-prompt) 12%, transparent);
+  color: var(--cm-pad-prompt);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cm-pad-prompt) 30%, transparent);
+}
+
+.cm-codepad-kicker {
+  font-family: var(--sl-font-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--cm-pad-prompt);
+}
+
+.cm-codepad-kicker::before {
+  content: '$ ';
+  opacity: 0.6;
+}
+
+.cm-codepad-title {
+  color: var(--cm-pad-bar-text);
+}
+
+.cm-codepad > summary .cm-collapse-hint {
+  color: var(--cm-pad-bar-muted);
+}
+
+details.cm-codepad > summary:hover .cm-collapse-hint {
+  background: color-mix(in srgb, var(--cm-pad-bar-text) 10%, transparent);
+  color: var(--cm-pad-bar-text);
+}
+
+.cm-codepad > summary:focus-visible {
+  outline-color: var(--cm-pad-prompt);
+  outline-offset: -2px;
+}
+
+/* Open codepad: one dark editor surface. The description sits on a muted strip,
+   the code runs edge to edge, and a slim toolbar holds the language and tools. */
+
+.sl-markdown-content details.cm-codepad[open] {
+  background: var(--ec-codeBg, #211c2e);
+}
+
+.sl-markdown-content details.cm-codepad[open] > summary {
+  border-bottom: 1px solid var(--cm-pad-rule);
+}
+
+.sl-markdown-content .cm-codepad-body {
+  padding: 0;
+}
+
+.sl-markdown-content .cm-codepad-summary {
+  padding: 0.7rem 1.35rem;
+  border-bottom: 1px solid var(--cm-pad-rule);
+  background: var(--cm-pad-strip);
+  color: var(--cm-pad-summary);
+  line-height: 1.55;
+}
+
+.sl-markdown-content .cm-codepad-frame {
+  margin: 0;
+}
+
+/* Toolbar strip behind the copy and expand buttons. */
+.sl-markdown-content .cm-codepad-frame::before {
+  content: 'python';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  block-size: calc(var(--cm-code-tool-size) + var(--cm-code-tool-inset) * 2);
+  padding-inline: 1.35rem;
+  border-bottom: 1px solid var(--cm-pad-rule);
+  font-family: var(--sl-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--cm-pad-bar-muted);
+  pointer-events: none;
+}
+
+.sl-markdown-content .cm-codepad-frame .expressive-code .frame {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sl-markdown-content .cm-codepad-frame .expressive-code .frame pre {
+  border: 0;
+  border-radius: 0;
+}
+
+.sl-markdown-content .cm-codepad-frame .expressive-code pre > code {
+  padding-block: calc(var(--cm-code-tool-size) + var(--cm-code-tool-inset) * 2 + 0.85rem) 1rem;
+  padding-inline: 1.35rem;
+}
+
+.sl-markdown-content .cm-codepad-frame .cm-code-tool,
+.sl-markdown-content .cm-codepad-frame .expressive-code .copy button {
+  z-index: 2;
+  border-color: transparent;
+  background: transparent;
+  color: var(--cm-pad-bar-muted);
+}
+
+.sl-markdown-content .cm-codepad-frame .cm-code-tool:hover,
+.sl-markdown-content .cm-codepad-frame .expressive-code .copy button:hover {
+  border-color: var(--cm-pad-rule);
+  background: var(--cm-pad-bar-hover);
+  color: var(--cm-pad-bar-text);
+}
+
+.sl-markdown-content .cm-codepad-frame .expressive-code .copy {
+  z-index: 2;
+}
+
+/* Expressive Code draws the copy button's frame with ::before; match the expand tool. */
+.sl-markdown-content .cm-codepad-frame .expressive-code .copy button::before {
+  border-color: transparent;
+}
+
+.sl-markdown-content .cm-codepad-frame .expressive-code .copy button:hover::before {
+  border-color: var(--cm-pad-rule);
+  opacity: 1;
 }

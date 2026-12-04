@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-The four attempts in an exchange batch can finish at different times. Three are ready for training after eight seconds. The fourth is still waiting for the inventory service to return. The learner has a complete batch only when the fourth arrives. Speeding up that wait and speeding up the GPU update are different jobs.
+A reinforcement learning job uses the model to collect experience and then changes the model using that experience. The two phases put different demands on the GPU. They can alternate on one device or overlap on separate devices. Either layout needs to keep track of which weights produced the actions that the trainer reads. All timing and memory arithmetic in this chapter is illustrative.
 
-A reinforcement learning job uses the model to collect experience and then changes the model using that experience. The two phases put different demands on the GPU. They can alternate on one device or overlap on separate devices. Either layout needs to keep track of which weights produced the actions that the trainer reads.
+Collecting experience is often limited by waiting rather than by the GPU. Of four attempts in an exchange batch, three may be ready after eight seconds while the fourth still waits for the inventory service, and the learner has a complete batch only when it arrives. Speeding up that wait and speeding up the GPU update are different jobs.
 
 ![Colocated and separate gpu phases](/images/rl-for-llm-agents/17h-colocated-and-separate-gpu-phases.png)
-
-The chapter starts by timing what a single batch actually does. A memory budget explains why the first project run alternates training and rollout on one GPU. Splitting those phases across devices makes overlap possible and raises a new problem when the learner changes while old attempts are still coming in. The last sections translate those decisions into slime settings and a reproducible pilot. All timing and memory arithmetic here is illustrative.
 
 ## Phase timings
 

@@ -15,7 +15,7 @@
       "image": "/images/steps/15i-calibration-error-walkthrough/step-03.png"
     },
     {
-      "caption": "Bin 0.8 to 1.0 holds 50 answers with mean confidence 0.95. Forty are right, 0.80, so the gap is 0.15. Every violet bar stops below its orange line (the mean confidence of the bin), which marks an overconfident model.",
+      "caption": "Bin 0.8 to 1.0 holds 50 answers with mean confidence 0.95. Forty are right, 0.80, so the gap is 0.15. Every violet bar stops below its cyan line (the mean confidence of the bin), which marks an overconfident model.",
       "image": "/images/steps/15i-calibration-error-walkthrough/step-04.png"
     },
     {

@@ -180,10 +180,14 @@ function codepad(cell, project) {
 
 const headingText = (node) => node?.value ?? (node?.children ?? []).map(headingText).join('');
 
+// A codepad's section names a ## section or a ### subsection of the chapter.
 function chapterSection(node) {
-  if (node.type === 'heading' && node.depth === 2) return headingText(node);
+  if (node.type === 'heading' && (node.depth === 2 || node.depth === 3)) {
+    return { depth: node.depth, name: headingText(node) };
+  }
   if (node.type !== 'html') return null;
-  return node.value.match(/<h2 class="cm-collapse-title" id="[^"]+">([^<]+)<\/h2>/)?.[1]?.replaceAll('&amp;', '&');
+  const name = node.value.match(/<h2 class="cm-collapse-title" id="[^"]+">([^<]+)<\/h2>/)?.[1]?.replaceAll('&amp;', '&');
+  return name ? { depth: 2, name } : null;
 }
 
 function replaceText(node, before, after) {
@@ -221,27 +225,31 @@ export default function remarkStoryNotebook() {
     const selected = loadCells(loadNotebook(project)).filter((cell) => cell.chapter === fromChapter);
     const inserted = new Set();
     const rewritten = [];
-    let section;
-    function appendCodepads() {
-      for (const cell of selected.filter((entry) => entry.section === section)) {
-        rewritten.push(...codepad(cell, project));
-        inserted.add(cell.id);
+    // Open sections, outermost first. Each one's codepads go at its end,
+    // so a subsection's codepads come before its parent section's.
+    const open = [];
+    function closeSections(depth) {
+      while (open.length && open.at(-1).depth >= depth) {
+        const { name } = open.pop();
+        for (const cell of selected.filter((entry) => entry.section === name && !inserted.has(entry.id))) {
+          rewritten.push(...codepad(cell, project));
+          inserted.add(cell.id);
+        }
       }
     }
     for (const node of tree.children) {
       const nextSection = chapterSection(node);
       if (nextSection) {
-        appendCodepads();
-        section = nextSection;
+        closeSections(nextSection.depth);
+        open.push(nextSection);
       }
       // Keep the chapter's related links after its last implementation.
       if (node.type === 'paragraph' && headingText(node).startsWith('Related:')) {
-        appendCodepads();
-        section = undefined;
+        closeSections(0);
       }
       rewritten.push(node);
     }
-    appendCodepads();
+    closeSections(0);
     for (const { id, section } of selected) {
       if (!inserted.has(id)) throw new Error(`Codepad ${id}: section "${section}" is missing from ${fromChapter}`);
     }

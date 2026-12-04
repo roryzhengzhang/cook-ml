@@ -6,6 +6,8 @@
 //     thumbnail, and its opening paragraph;
 //   - the model card: its title and spec table;
 //   - a whole tutorial page: its title, description and first figure;
+//   - a "Check yourself" answer link (public/check-yourself.js): the answer passage itself,
+//     from its data-from text to its data-to text;
 //   - an external page: the title, authors, date and abstract (arXiv) or the title, description
 //     and image (other sites), read from /link-previews.json, which
 //     scripts/fetch-link-previews.mjs builds ahead of time.
@@ -116,6 +118,85 @@
     return null;
   }
 
+  // ---- Answer passages ------------------------------------------------------------
+  // Match text the way check-yourself.js does: curly quotes and dashes fold to straight
+  // ones, whitespace collapses, case is ignored, and KaTeX's hidden MathML is skipped.
+  const fold = (ch) => ({ '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-', '\u00a0': ' ' })[ch] ?? ch;
+  const normalize = (s) => [...s.trim()].map(fold).join('').replace(/\s+/g, ' ').toLowerCase();
+  const BLOCKS = 'p, li, td, th, blockquote, dd';
+  const MAX_BLOCKS = 3;
+
+  // The text blocks of a page in reading order, flattened into one string. Each character
+  // remembers its block, text node and offset, so a match can be cut out as a DOM range.
+  function flattenBlocks(content) {
+    const blocks = [...content.querySelectorAll(BLOCKS)].filter(
+      (b) => !b.closest('aside.cm-iq, .cm-link-preview') && !b.querySelector(BLOCKS),
+    );
+    const chars = [];
+    const map = [];
+    blocks.forEach((block, index) => {
+      const walker = block.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
+        acceptNode: (node) =>
+          node.parentElement.closest('.katex-mathml') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+      });
+      let lastSpace = true;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (let i = 0; i < node.data.length; i++) {
+          const ch = fold(node.data[i]);
+          if (/\s/.test(ch)) {
+            if (lastSpace) continue;
+            chars.push(' ');
+            lastSpace = true;
+          } else {
+            chars.push(ch.toLowerCase());
+            lastSpace = false;
+          }
+          map.push({ index, node, offset: i });
+        }
+      }
+      chars.push(' ');
+      map.push({ index, node: null });
+    });
+    return { blocks, text: chars.join(''), map };
+  }
+
+  // The passage from `from` to `to` (or to the end of its block), as card paragraphs.
+  function answerPassage(doc, from, to) {
+    const content = doc.querySelector('.sl-markdown-content');
+    if (!content || !from) return null;
+    const { blocks, text, map } = flattenBlocks(content);
+    const start = text.indexOf(normalize(from));
+    if (start < 0) return null;
+    let end = null;
+    if (to) {
+      const b = normalize(to);
+      const at = text.indexOf(b, start);
+      if (at < 0) return null;
+      end = map[at + b.length - 1];
+    }
+    const first = map[start].index;
+    const last = end ? end.index : first;
+    const paragraphs = [];
+    for (let index = first; index <= last; index++) {
+      // Table cells still count toward the match, but a card shows only running text.
+      if (blocks[index].matches('td, th')) continue;
+      if (paragraphs.length === MAX_BLOCKS) {
+        paragraphs.at(-1).append(' …');
+        break;
+      }
+      const range = doc.createRange();
+      range.selectNodeContents(blocks[index]);
+      if (index === first) range.setStart(map[start].node, map[start].offset);
+      if (end && index === end.index) range.setEnd(end.node, end.offset + 1);
+      const p = el('p', 'cm-lp-text');
+      p.append(range.cloneContents());
+      p.querySelectorAll('a').forEach((a) => a.replaceWith(...a.childNodes));
+      p.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      paragraphs.push(p);
+    }
+    return paragraphs.length ? paragraphs : null;
+  }
+
   function header(kicker, title) {
     const head = el('div', 'cm-lp-head');
     if (kicker) head.append(el('div', 'cm-lp-kicker', kicker));
@@ -123,12 +204,21 @@
     return head;
   }
 
-  async function internalCard(url) {
+  async function internalCard(url, answer) {
     const doc = await getDoc(url.pathname);
     const page = pageTitle(doc);
-    const id = decodeURIComponent(url.hash.slice(1));
+    // Drop a text fragment (#id:~:text=...), which answer links carry.
+    const id = decodeURIComponent(url.hash.slice(1).split(':~:')[0]);
     const target = id && id !== '_top' ? doc.getElementById(id) : null;
     const body = el('div', 'cm-lp-body');
+
+    const passage = answer && answerPassage(doc, answer.from ?? '', answer.to ?? '');
+    if (passage) {
+      body.classList.add('cm-lp-answer');
+      const section = target && /^H[2-6]$/.test(target.tagName) ? target.textContent.trim() : '';
+      body.append(header(section ? page : '', section || page), ...passage);
+      return body;
+    }
 
     const modelCard = target?.closest('.cm-model-card');
     if (modelCard) {
@@ -212,7 +302,8 @@
     if (!/^https?:$/.test(url.protocol)) return;
     let body;
     try {
-      body = url.origin === location.origin ? await internalCard(url) : await externalCard(url);
+      const answer = a.closest('p[data-answer]')?.dataset;
+      body = url.origin === location.origin ? await internalCard(url, answer) : await externalCard(url);
     } catch {
       return;
     }

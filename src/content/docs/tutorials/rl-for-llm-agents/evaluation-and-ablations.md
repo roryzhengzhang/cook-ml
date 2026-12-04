@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-The agent produces the sentence “Your exchange is complete.” The order still shows size S. In another attempt it changes the order to M twice, even though the store had one shirt left. Both replies sound like successes. A store evaluator can check the order, the inventory and the transaction log, and reach a different conclusion in each case.
+Evaluation asks whether a saved checkpoint gets the intended result on fresh tasks under the same limits as the checkpoint it might replace. A training curve cannot answer that, because it measures the tasks the model practiced under the scoring rule it optimized. The answer takes a fixture that can be loaded again, a clear definition of success and enough repeated runs to see whether the result is dependable. The counts in this chapter are worked examples.
 
-A training curve measures what happened on the tasks the model practiced under the scoring rule it optimized. Here the question is whether a saved checkpoint gets the intended result on fresh tasks under the same limits as the checkpoint it might replace. That takes a fixture that can be loaded again, a clear definition of success and enough repeated runs to see whether the result is dependable. The counts in this chapter are worked examples.
+A reply alone is not evidence of success. In one attempt the agent says “Your exchange is complete” while the order still shows size S. In another it changes the order to M twice, even though the store had one shirt left. Checking the order, the inventory and the transaction log catches both.
 
 ![One request three outcomes](/images/rl-for-llm-agents/17g-one-request-three-outcomes.png)
-
-The state check explains why a polished answer can conceal an incomplete exchange. The evaluation then separates tasks that guide development from tasks that support a final claim. Multiple attempts on each task expose intermittent failures. Multiple training runs expose a different source of uncertainty. With those measurements in place, the final sections compare training methods and work out how to test a specific explanation for a gain.
 
 ## Outcome and side effects
 

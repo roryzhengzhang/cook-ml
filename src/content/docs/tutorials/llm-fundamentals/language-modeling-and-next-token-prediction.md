@@ -1,10 +1,10 @@
 ---
 title: "Language Modeling"
-description: "How a model predicts the next token, and how cross entropy, perplexity and bits per byte measure the prediction."
+description: "How a language model predicts the next token, and how cross entropy, KL divergence, perplexity and bits per byte measure the prediction."
 sidebar:
   order: 1
   label: "Language Modeling"
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 ---
 
 A **language model** assigns probabilities to possible continuations one piece at a time, a process called **next-token prediction**. For example, after “the cat”, both “sat” and “jumped” are plausible, and whichever the model adds changes what makes sense next: after “jumped”, “down” becomes a natural next word. During generation the model uses those probabilities to choose what to append. When we score existing text, such as a story in the training set, we read the probability the model assigned to the piece that actually appeared.
@@ -13,31 +13,31 @@ The pieces are called **tokens**, and they can be whole words, parts of words, s
 
 ![Next token chain](/images/llm-fundamentals/15a-next-token-chain.png)
 
-Each panel shows a few of the possible continuations at one position. To score “the cat sat”, we pick out the probability of “the” in the first panel, “cat” in the second, and “sat” in the third.
+[Each panel](#fig-next-token-chain) shows a few of the possible continuations at one position. To score “the cat sat”, we pick out the probability of “the” in the first panel, “cat” in the second, and “sat” in the third.
 
 ## Text as a token sequence
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why do LLMs predict tokens rather than words or characters?</p>
+<p data-answer="/tutorials/llm-fundamentals/tokenization-and-embeddings/#text-units" data-from="A character tokenizer only needs about a hundred symbols" data-to="those tokens still preserve its spelling.">Why do LLMs predict tokens rather than words or characters?</p>
 </aside>
 
 A **tokenizer** turns text into a sequence of integer IDs the model can process. It splits the text into pieces and looks up each piece in the vocabulary. Smaller pieces let it represent words that have no ID of their own. The [Tokenization](/tutorials/llm-fundamentals/tokenization-and-embeddings/) chapter explains how those pieces are chosen.
 
-Suppose a simple tokenizer represents “the cat sat” with the IDs `[12, 47, 83]`. The number 47 identifies “cat” wherever that token appears, while its place in this list tells us that “cat” is the second token in this sentence.
+Suppose a simple tokenizer represents “the cat sat” with the IDs `[12, 47, 83]`. The number 47 identifies “cat” wherever that token appears, while its place in this list tells us that “cat” is the second token in this sentence. The example story model’s real tokenizer also gives each of the two spaces a token of its own, as the [Tokenization](/tutorials/llm-fundamentals/tokenization-and-embeddings/) chapter shows. This chapter counts three tokens to keep the arithmetic short.
 
 To predict “sat”, the model has the first two IDs, `[12, 47]`. Those earlier tokens make up the **prefix** for that prediction. We write a sequence of $T$ tokens as $x_1, \ldots, x_T$, so at position $t$ the model predicts $x_t$ from the prefix $x_{<t}$.
 
-The prefix changes at every step. At the start, it is empty. When the model scores “cat”, it has already seen “the”, and when it scores “sat”, it has seen “the cat”. Each of those probabilities answers a slightly different question about the same sentence.
+The prefix changes at every step. At the start, it is empty. When the model scores “cat”, it has already seen “the”, and when it scores “sat”, it has seen “the cat”. So each probability in the sentence is conditioned on a different prefix.
 
 ## The chain rule of probability
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why do we work with log probabilities instead of probabilities?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#the-chain-rule-of-probability" data-from="A long sequence can contain hundreds of factors" data-to="replaces the product with a sum that we can store.">Why do we work with log probabilities instead of probabilities?</p>
 </aside>
 
 A model might think “sat” is a likely continuation of “the cat” while rarely starting a sentence with “the cat” in the first place. The probability of all three words has to account for the choices that got the model to that point.
 
-In the opening figure, “the” gets a 20% chance at the start of the text. Only 10% of the probability from that branch goes to “cat”, so the chance of starting with both words is $0.2 \times 0.1 = 0.02$. From “the cat”, the chance of continuing with “sat” is 30%, which leaves $0.02 \times 0.3 = 0.006$, or a 0.6% chance of starting with “the cat sat”.
+In the [opening figure](#fig-next-token-chain), “the” gets a 20% chance at the start of the text. Only 10% of the probability from that branch goes to “cat”, so the chance of starting with both words is $0.2 \times 0.1 = 0.02$. From “the cat”, the chance of continuing with “sat” is 30%, which leaves $0.02 \times 0.3 = 0.006$, or a 0.6% chance of starting with “the cat sat”.
 
 The 10% is a **conditional probability** because it assumes “the” has already appeared, and we write it as $P(\text{cat} \mid \text{the})$. The **chain rule** multiplies these probabilities in order, using everything that came before each token as its condition.
 
@@ -60,7 +60,7 @@ Exponentiating the sum recovers about 0.006. For scoring or training, we can wor
 ## N-gram models
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What limitation of n-gram models do neural language models fix?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#smoothing" data-from="Smoothing removes the zeros, but it cannot fix a deeper limit" data-to="cats and dogs behave alike in stories.">What limitation of n-gram models do neural language models fix?</p>
 </aside>
 
 The chain rule needs a next-token probability for every prefix. The oldest way to get one is to count. An **n-gram** is a run of $n$ consecutive tokens, and an n-gram model estimates what comes next from how often these runs occur in the training text. That collection of text is called the **corpus**.
@@ -88,7 +88,7 @@ Adding a full count to every token can swamp the real counts when the vocabulary
 ## Neural language models
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>How does the output layer turn a hidden state into next-token scores?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models" data-from="The output head compares that state with an output vector" data-to="a design called weight tying.">How does the output layer turn a hidden state into next-token scores?</p>
 </aside>
 
 A **neural language model** learns representations of tokens and the contexts they appear in. What the model learns about one token can help it make predictions from another that appears in similar contexts. That lets it make informed predictions about combinations it never saw during training. The Transformer models in later chapters can also read the whole prefix rather than only the last few tokens.
@@ -99,7 +99,7 @@ The [Transformer blocks](/tutorials/llm-fundamentals/the-transformer-block-and-m
 
 ![Neural language model stages](/images/llm-fundamentals/15a-neural-language-model-stages.png)
 
-To see how sharing information works, imagine a two-dimensional model whose hidden state is just the embedding of the last token. Give “cat” the vector $(1.0, 0.5)$, “dog” the vector $(0.9, 0.6)$, and “ran” the output vector $(2, 0)$. The score for “ran” after “cat” is $1.0 \times 2 = 2.0$, while after “dog” it is $0.9 \times 2 = 1.8$.
+For example, imagine a two-dimensional model whose hidden state is the embedding of the last token. Suppose “cat” has the vector $(1.0, 0.5)$, “dog” the vector $(0.9, 0.6)$, and “ran” the output vector $(2, 0)$. The score for “ran” after “cat” is $1.0 \times 2 = 2.0$, while after “dog” it is $0.9 \times 2 = 1.8$.
 
 ![Embedding scores](/images/llm-fundamentals/15a-embedding-scores.png)
 
@@ -110,8 +110,8 @@ To turn these scores into next-token probabilities, the model has to account for
 ## Logits and softmax
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why subtract the largest logit before the softmax?</p>
-<p>What does temperature do to the distribution?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#logits-and-softmax" data-from="Exponentiating very large logits can overflow" data-to="still gets a probability of about 0.731.">Why subtract the largest logit before the softmax?</p>
+<p data-answer="/tutorials/llm-fundamentals/inference-and-decoding/#temperature-sampling" data-from="Sampling draws the next token at random" data-to="so the tail gains.">What does temperature do to the distribution?</p>
 </aside>
 
 After “the cat”, the output head might score “sat” at 2.0, “ran” at 1.0, “is” at 0.5, and “the” at −1.0. These raw scores are called **logits**. They tell us that the model ranks “sat” highest, but we still need a distribution to tell us how much more likely it is than the other choices.
@@ -139,7 +139,7 @@ During generation, many systems divide every logit by a number called the temper
 ## Cross entropy loss
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Are cross entropy and negative log likelihood the same loss?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#cross-entropy-loss" data-from="With a one-hot target, only the term for" data-to="and the same formula applies.">Are cross entropy and negative log likelihood the same loss?</p>
 </aside>
 
 A **loss function** turns the model’s predictions into a number that training tries to lower. For next-token prediction, **negative log likelihood**, or NLL, takes the negative log of the probability assigned to the observed token. The less probability the model gives that token, the larger the penalty.
@@ -165,7 +165,7 @@ With a one-hot target, only the term for “sat” survives, so cross entropy gi
 ## Perplexity
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What does a perplexity of 10 mean, and can you compare it across tokenizers?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#perplexity" data-from="To see why that is a number of choices" data-to="among 24 tokens and among 3.">What does a perplexity of 10 mean, and can you compare it across tokenizers?</p>
 </aside>
 
 A loss of 1.705 nats per token is hard to picture. **Perplexity** converts the average loss $\mathcal{L}$ back into a number of choices.
@@ -205,7 +205,7 @@ $$
 
 Here $T\mathcal{L}$ is the total loss in nats over the tokens that encode the text. Dividing by $\ln 2$ converts the total to bits.
 
-In the figure, Model A spends 12.0 nats on six tokens and Model B spends 12.6 on nine. Model B’s extra tokens bring its perplexity down to 4.06 versus 7.39 for Model A. Both models are scoring the same 22 bytes, so Model A’s lower total gives it the better bits-per-byte score, 0.787 versus 0.826.
+In [the figure](#fig-bits-per-byte), Model A spends 12.0 nats on six tokens and Model B spends 12.6 on nine. Model B’s extra tokens bring its perplexity down to 4.06 versus 7.39 for Model A. Both models are scoring the same 22 bytes, so Model A’s lower total gives it the better bits-per-byte score, 0.787 versus 0.826.
 
 ![Bits per byte](/images/llm-fundamentals/15a-bits-per-byte.png)
 
@@ -214,8 +214,8 @@ In the figure, Model A spends 12.0 nats on six tokens and Model B spends 12.6 on
 ## Maximum likelihood and KL divergence
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>Why does minimizing cross entropy minimize KL divergence to the data?</p>
-<p>Forward or reverse KL: which covers modes and which seeks them?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#data-entropy-and-kl-divergence" data-from="The entropy depends only on the data, so training cannot change it" data-to="still teach the model the 50–50 odds.">Why does minimizing cross entropy minimize KL divergence to the data?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#mode-covering-and-mode-seeking" data-from="Maximum likelihood minimizes forward KL" data-to="This is mode seeking.">Forward or reverse KL: which covers modes and which seeks them?</p>
 </aside>
 
 Perplexity tells us how well a model fits text. The next question is what training on this loss actually makes the model learn. A model that gives “sat” a 60% chance after “the cat” does better on the training text “the cat sat” than one that gives it 30%. **Maximum likelihood** training picks the parameters that give the whole training corpus the highest probability.
@@ -250,7 +250,7 @@ The entropy depends only on the data, so training cannot change it. Minimizing c
 
 ### Mode covering and mode seeking
 
-KL divergence is not symmetric, and the direction matters when the model cannot match the data exactly. The figure draws the same idea for a continuous variable instead of tokens. In it, the data has two equally common peaks, or **modes**, one near −2 and one near +2, and the model can fit only one bell curve.
+KL divergence is not symmetric, and the direction matters when the model cannot match the data exactly. [The figure](#fig-mode-covering) draws the same idea for a continuous variable instead of tokens. In it, the data has two equally common peaks, or **modes**, one near −2 and one near +2, and the model can fit only one bell curve.
 
 Maximum likelihood minimizes **forward KL**, $D_{\text{KL}}(P_{\text{data}} \Vert P_\theta)$, which averages over examples from the data. Any example the model gives almost no probability costs a large loss, so the best single curve is wide enough to reach both groups, even though it also puts probability on the empty gap between them. This is mode covering. **Reverse KL**, $D_{\text{KL}}(P_\theta \Vert P_{\text{data}})$, averages over the model’s own outputs instead. It penalizes the model for producing values the data rarely contains, so the best curve sits narrowly on one group and ignores the other. This is mode seeking.
 
@@ -261,7 +261,7 @@ Forward KL suits pretraining, which rewards the model for predicting every examp
 ## Teacher forcing and exposure bias
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p>What is exposure bias?</p>
+<p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#exposure-bias" data-from="Exposure bias is the gap between learning from prefixes" data-to="never return to the cat.">What is exposure bias?</p>
 </aside>
 
 Maximum likelihood says what to minimize. Teacher forcing is how a training step computes that loss for a whole sequence.
@@ -276,11 +276,11 @@ Teacher forcing is useful when we have example text to learn from. In pretrainin
 
 ### Exposure bias
 
-In the figure, the model starts with “the” and samples “dog”. It now has “the dog” as the prefix for its next prediction. In autoregressive generation, the model repeats that step for each new token it writes. In this run, the first choice leads to “the dog ran to the park”.
+In [the figure](#fig-teacher-forcing-and-generation), the model starts with “the” and samples “dog”. It now has “the dog” as the prefix for its next prediction. In autoregressive generation, the model repeats that step for each new token it writes. In this run, the first choice leads to “the dog ran to the park”.
 
-**Exposure bias** is the gap between learning from prefixes in the training text and generating from prefixes the model wrote itself. During generation, an early mistake can become part of the context for everything that follows. For example, if the model writes down the wrong subtotal, it can do all the remaining arithmetic correctly for that subtotal and still reach the wrong answer.
+**Exposure bias** is the gap between learning from prefixes in the training text and generating from prefixes the model wrote itself. During generation, an early mistake can become part of the context for everything that follows. For example, the training text in [the figure](#fig-teacher-forcing-and-generation) is about a cat, but the model samples “dog” after “the”. Every later token is chosen to fit “the dog”, so the model can write a sensible “the dog ran to the park” and still never return to the cat.
 
-Teacher-forced loss therefore measures prediction from correct prefixes only. To see whether a model recovers from its own mistakes, we have to let it write the whole answer. Some [reinforcement learning methods](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#rlhf) train in exactly this setup: the model writes an answer, and a score on the finished answer guides the update.
+Teacher-forced loss therefore measures prediction from correct prefixes only. To see whether a model recovers from its own mistakes, we have to let it write the whole text. Some [reinforcement learning methods](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#rlhf) train in exactly this setup. The model writes an answer, and a score on the finished answer guides the update.
 
 ## Key takeaways
 

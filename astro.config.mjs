@@ -5,6 +5,7 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import remarkStoryNotebook, { notebookProjects, rlNotebook } from './scripts/remark-story-notebook.mjs';
 import remarkAttentionPlayground, { attentionFiles } from './scripts/remark-attention-playground.mjs';
+import remarkFigureIds from './scripts/remark-figure-ids.mjs';
 import rehypeKatex from 'rehype-katex';
 import rehypeMathNowrap from './scripts/rehype-math-nowrap.mjs';
 import { notebookSidebar, seriesSidebar } from './scripts/series-sidebar.mjs';
@@ -17,7 +18,7 @@ export default defineConfig({
   markdown: {
     // Tutorials use $...$ and $$...$$ math, rendered with KaTeX at build time.
     processor: unified({
-      remarkPlugins: [remarkMath, remarkStoryNotebook, remarkAttentionPlayground],
+      remarkPlugins: [remarkMath, remarkStoryNotebook, remarkAttentionPlayground, remarkFigureIds],
       rehypePlugins: [[rehypeKatex, { strict: false }], rehypeMathNowrap],
     }),
   },

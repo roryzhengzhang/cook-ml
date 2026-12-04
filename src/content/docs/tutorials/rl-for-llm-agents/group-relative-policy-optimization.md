@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-Four attempts at the same exchange earn $1$, $0$, $1$, and $0$. The simulator knows which attempts worked. To train the model, the four scores need to say how strongly to reinforce each attempt, which tokens to update, and how much to trust data sampled before the latest update.
+Group Relative Policy Optimization (GRPO) scores each attempt against other attempts at the same task. Four attempts at the same exchange earn $1$, $0$, $1$, and $0$. To train the model, those scores need to say how strongly to reinforce each attempt, which tokens to update, and how much to trust data sampled before the latest update.
 
-All four attempts begin on an eligible order with one medium shirt in stock. They see the same injected timeout if they reach the stock check. Comparing these attempts avoids confusing a fortunate starting inventory with a good retry decision.
+All four attempts begin on an eligible order with one medium shirt in stock, and they see the same injected timeout if they reach the stock check. Comparing them therefore separates a good retry decision from a lucky starting inventory.
 
 ![Group rewards](/images/rl-for-llm-agents/17e-group-rewards.png)
-
-Group Relative Policy Optimization uses attempts at the same task to set a baseline. The exchange example makes that calculation small enough to do by hand. It then follows the score to an individual sampled token, checks how clipping deals with a policy that has moved, and gives the frozen reference policy its own role. The chapter closes by turning the arithmetic into tests for the same loss used by the GPU trainer.
 
 ## Groups and task difficulty
 

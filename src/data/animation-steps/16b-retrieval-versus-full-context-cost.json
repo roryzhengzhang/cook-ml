@@ -1,26 +1,26 @@
 {
   "name": "16b retrieval versus full context cost",
   "title": "Cost of one question with the full filing or six retrieved chunks",
-  "subtitle": "Reference 7B in bf16 on one H100; prefill at 40% of 989 TFLOP/s, decode limited by 3.35 TB/s; 200-token answer",
+  "subtitle": "The 27B in bf16 on one B300; prefill at 40% of 2.5 PFLOP/s, decode limited by 8 TB/s; 200-token answer",
   "steps": [
     {
-      "caption": "One question about net debt. The full filing puts 96,000 tokens in the prompt, while retrieval puts in six chunks of 1,000 tokens, 6,000 in all. Both write a 200-token answer on one H100.",
+      "caption": "One question about net debt. The full filing puts 96,000 tokens in the prompt, while retrieval puts in six chunks of 1,000 tokens, 6,000 in all. Both write a 200-token answer on one B300.",
       "image": "/images/steps/16b-retrieval-versus-full-context-cost/step-01.png"
     },
     {
-      "caption": "Prefill of the full filing costs 3.71 x 10^15 FLOPs, 1.29 x 10^15 for the weights and 2.42 x 10^15 for attention, which is 9.38 seconds. The six chunks cost 9.0 x 10^13 FLOPs, 0.23 seconds.",
+      "caption": "Prefill of the full filing costs 6.98 x 10^15 FLOPs, 5.16 x 10^15 for the weights and 1.81 x 10^15 for attention in the 16 full-attention layers, which is 6.98 seconds. The six chunks cost 3.3 x 10^14 FLOPs, 0.33 seconds.",
       "image": "/images/steps/16b-retrieval-versus-full-context-cost/step-02.png"
     },
     {
-      "caption": "The cache holds 0.5 MiB per token: 50.3 GB for the filing beside 13.5 GB of weights, so one request fills the GPU. The six chunks need 3.1 GB, room for 21 such requests.",
+      "caption": "The cache holds 64 KiB per token. The filing needs 6.3 GB plus 0.15 GB of fixed DeltaNet state beside 53.8 GB of weights, so 36 such requests fit in 288 GB. The six chunks need 0.55 GB, room for 428.",
       "image": "/images/steps/16b-retrieval-versus-full-context-cost/step-03.png"
     },
     {
-      "caption": "Each decode step reads the weights and the whole cache: 63.8 GB, or 19.0 ms, for the filing against 16.6 GB, or 5.0 ms, for the chunks. The 200-token answer takes 3.81 against 0.99 seconds.",
+      "caption": "Each decode step reads the weights, the cache and the state. That is 60.2 GB, or 7.5 ms, for the filing against 54.3 GB, or 6.8 ms, for the chunks. The 200-token answer takes 1.51 against 1.36 seconds.",
       "image": "/images/steps/16b-retrieval-versus-full-context-cost/step-04.png"
     },
     {
-      "caption": "In total the question costs 13.2 GPU-seconds with the full filing and 1.2 with retrieval, about 11 times more, and the long request also keeps the whole GPU to itself.",
+      "caption": "In total the question costs 8.5 GPU-seconds with the full filing and 1.7 with retrieval, about 5 times more. Most of the gap is prefill, since decode reads the same 53.8 GB of weights either way.",
       "image": "/images/steps/16b-retrieval-versus-full-context-cost/step-05.png"
     },
     {

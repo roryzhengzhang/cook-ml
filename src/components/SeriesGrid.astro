@@ -1,6 +1,6 @@
 ---
 // Tutorial series, including planned additions.
-type Card = { title: string; blurb: string; meta: string; href?: string; cta?: string };
+type Card = { title: string; blurb: string; meta: string; href?: string };
 
 const tutorialSeries: Card[] = [
   {
@@ -8,21 +8,18 @@ const tutorialSeries: Card[] = [
     href: '/tutorials/llm-fundamentals/',
     blurb: 'Build a clear mental model of how large language models work.',
     meta: '9 chapters',
-    cta: 'Start reading →',
   },
   {
     title: 'LLM Deep Dive',
     href: '/tutorials/llm-deep-dive/',
     blurb: 'Go beyond the basics to understand how frontier models are built, trained, and served at scale.',
     meta: '8 chapters',
-    cta: 'Start reading →',
   },
   {
     title: 'Training Tool-Using Agent With RL',
     href: '/tutorials/rl-for-llm-agents/',
     blurb: 'Build a store simulator and train an agent to complete exchanges, recover from tool failures, and learn new policies.',
     meta: '9 chapters',
-    cta: 'Start reading →',
   },
   {
     title: 'Agentic System Fundamentals',
@@ -36,81 +33,146 @@ const tutorialSeries: Card[] = [
   },
 ];
 
-const series = tutorialSeries;
+const live = tutorialSeries.filter((s) => s.href);
+const planned = tutorialSeries.filter((s) => !s.href);
 ---
 
-<div class="cm-grid not-content">
-  {
-    series.map((s) =>
-      s.href ? (
+<div class="cm-series not-content">
+  <div class="cm-grid">
+    {
+      live.map((s, i) => (
         <a class="card" href={s.href}>
-          <span class="meta">{s.meta}</span>
+          <span class="top">
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="meta">{s.meta}</span>
+          </span>
           <span class="title">{s.title}</span>
           <span class="blurb">{s.blurb}</span>
-          <span class="cta">{s.cta}</span>
+          <span class="cta">
+            Start reading
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+          </span>
         </a>
-      ) : (
-        <div class="card planned">
-          <span class="meta">{s.meta}</span>
-          <span class="title">{s.title}</span>
-          <span class="blurb">{s.blurb}</span>
-        </div>
-      ),
+      ))
+    }
+  </div>
+
+  {
+    planned.length > 0 && (
+      <div class="planned">
+        <p class="planned-label">Coming next</p>
+        <ul>
+          {planned.map((s) => (
+            <li>
+              <span class="planned-title">{s.title}</span>
+              <span class="planned-blurb">{s.blurb}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     )
   }
 </div>
 
 <style>
+  .cm-series :is(p, ul) { margin: 0; }
   .cm-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     gap: 1rem;
-    margin-top: 1.25rem;
+    margin-top: 1.5rem;
   }
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    padding: 1.25rem;
+    gap: 0.55rem;
+    padding: 1.4rem 1.35rem 1.25rem;
     border: 1px solid var(--sl-color-hairline);
-    border-radius: 0.75rem;
-    background: var(--sl-color-black);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sl-color-accent-low) 28%, var(--sl-color-black)), var(--sl-color-black) 60%);
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
   }
   a.card:hover {
-    border-color: var(--sl-color-text-accent);
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.06);
+    border-color: color-mix(in srgb, var(--sl-color-text-accent) 60%, var(--sl-color-hairline));
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--sl-color-text-accent) 35%, transparent);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+  }
+  .num {
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+    color: var(--sl-color-text-accent);
   }
   .meta {
     font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--cm-brand);
-  }
-  .planned .meta {
     color: var(--sl-color-gray-3);
   }
   .title {
     font-size: 1.1rem;
     font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
     color: var(--sl-color-white);
   }
   .blurb {
     font-size: 0.9rem;
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--sl-color-gray-3);
   }
   .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     margin-top: auto;
-    padding-top: 0.5rem;
-    font-size: 0.9rem;
+    padding-top: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--sl-color-text-accent);
   }
+  .cta svg { transition: transform 0.2s; }
+  a.card:hover .cta svg { transform: translateX(3px); }
+
   .planned {
-    border-style: dashed;
+    margin-top: 2.25rem;
+  }
+  .planned-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .planned ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.6rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .planned li {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 2fr;
+    gap: 0.4rem 1.5rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .planned-title { font-weight: 600; color: var(--sl-color-gray-2); }
+  .planned-blurb { color: var(--sl-color-gray-3); }
+
+  @media (max-width: 45rem) {
+    .planned li { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .cta svg { transition: none; }
+    a.card:hover { transform: none; }
   }
 </style>

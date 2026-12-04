@@ -1,15 +1,18 @@
 ---
 title: "LLM Fundamentals"
-description: "When a language model sees \"One day\", how does it decide what to write next? It turns those words into tokens and assigns a probability to each possible next token."
+description: "How a language model decides what to write next, built from scratch: a BPE tokenizer, an 11M-parameter Transformer with RoPE, pretraining on TinyStories, fine-tuning, decoding and evaluation."
+head:
+  - tag: title
+    content: "LLM Fundamentals: Build a Language Model from Scratch | Cook ML"
 sidebar:
   order: 0
   label: "Overview"
-lastUpdated: 2026-11-13
+lastUpdated: 2026-12-03
 ---
 
-When a language model sees "One day", how does it decide what to write next? It turns those words into tokens and assigns a probability to each possible next token. We train a small model to see how those probabilities change and evaluate how well it follows a story prompt.
+When a language model sees "One day", how does it decide what to write next? It turns those words into tokens and assigns a probability to each possible next token. This tutorial covers the essential knowledge behind that decision: how a language model is built, trained, used and evaluated.
 
-This tutorial is built around a working language model we implement from scratch. We build a tokenizer and an 11-million-parameter Transformer, train it on [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories), and compare its responses before and after fine-tuning. That same implementation connects the chapters, from how text becomes tokens to how a model generates answers and how those answers are evaluated. Newcomers can follow the chapters in order, while engineers and researchers can revisit individual topics and explore the deep dives.
+To make each idea concrete, we build a small language model along the way: a tokenizer and an 11-million-parameter Transformer trained on [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories). Each chapter uses it to show a concept in action, such as how next-token probabilities change during training or how the model's stories differ before and after fine-tuning. By the end, you will understand how a language model is built and how it works, and you will have a working model as a by-product. Newcomers can follow the chapters in order, while engineers and researchers can revisit individual topics and explore the deep dives.
 
 <aside class="cm-model-card cm-notebook-card cm-proj" id="story-model">
 <div class="cm-notebook-kicker" id="story-model-project">Project</div>
@@ -52,7 +55,7 @@ For post-training, we use supervised fine-tuning (SFT) on [TinyStories-Instruct]
 
 ![Example story model architecture](/images/llm-fundamentals/15-story-model-architecture.png)
 
-The diagram follows the model from an input token to its next-token scores. Each block updates the same 384-dimensional vector. At the end, the output head turns that vector into 4,096 scores, one for each token in the vocabulary.
+[The diagram](#fig-story-model-architecture) follows the model from an input token to its next-token scores. Each block updates the same 384-dimensional vector. At the end, the output head turns that vector into 4,096 scores, one for each token in the vocabulary.
 
 </div>
 <div class="cm-pc-panel" data-pc-panel="hardware" id="story-model-hardware">
@@ -76,7 +79,7 @@ The `story` profile uses one GPU on Apple Silicon or NVIDIA. TinyStories and Tin
 <h3 id="hw-mac">Apple Silicon Mac</h3>
 <dl>
 <div class="cm-hw-spec" data-kind="chip"><dt>Minimum requirement</dt><dd>Any M-series chip (M1 or later). The run uses the GPU through PyTorch's MPS backend.</dd></div>
-<div class="cm-hw-spec" data-kind="memory"><dt>Memory</dt><dd><strong>8 GB</strong> unified memory is a starting estimate. At the end of the longer M4 Max run, PyTorch reported 1.2 GiB of GPU driver memory. Python, the dataset stream and macOS also use unified memory.</dd></div>
+<div class="cm-hw-spec" data-kind="memory"><dt>Memory</dt><dd><strong>8 GB</strong> unified memory is a starting estimate. At the end of the full story-profile run on an M4 Max, PyTorch reported 1.2 GiB of GPU driver memory. Python, the dataset stream and macOS also use unified memory.</dd></div>
 <div class="cm-hw-spec" data-kind="system"><dt>System</dt><dd>macOS 15 or later for MPS with <a href="https://pytorch.org/blog/pytorch-2-15-release-blog/#deprecations-and-backwards-incompatible-changes">PyTorch 2.15</a>.</dd></div>
 <div class="cm-hw-spec" data-kind="precision"><dt>Precision</dt><dd>float32. MPS runs the same code without bf16 autocast.</dd></div>
 <div class="cm-hw-spec" data-kind="time"><dt>Measured training time</dt><dd>About 21 minutes for pretraining and 9 minutes for fine-tuning on an M4 Max. Streaming, tokenizer training and evaluation take additional time.</dd></div>
@@ -96,7 +99,7 @@ The `story` profile uses one GPU on Apple Silicon or NVIDIA. TinyStories and Tin
 <div class="cm-hw-shared">
 <p class="cm-hw-shared-label">Both platforms</p>
 
-Both platforms also need Python 3.12, a network connection to stream the datasets, and free disk for PyTorch and two checkpoints of 132 MB each. That is about 2 GB on a Mac. On Linux or Windows the CUDA build of PyTorch alone takes several gigabytes. Both datasets are streamed, so they need little local disk space. Without a GPU, the default `cpu` profile still runs every stage on a small generated corpus. It needs no network and finishes in about 11 seconds on one CPU thread.
+Both platforms also need Python 3.12, a network connection to stream the datasets, and free disk for PyTorch and two checkpoints of 132 MB each (the float32 weights plus both AdamW moments). That is about 2 GB on a Mac. On Linux or Windows the CUDA build of PyTorch alone takes several gigabytes. Both datasets are streamed, so they need little local disk space. Without a GPU, the default `cpu` profile still runs every stage on a small generated corpus. It needs no network and finishes in about 11 seconds on one CPU thread.
 
 </div>
 

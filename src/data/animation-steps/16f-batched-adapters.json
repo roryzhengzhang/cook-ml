@@ -24,7 +24,7 @@
       "image": "/images/steps/16f-batched-adapters/step-05.png"
     },
     {
-      "caption": "At real scale a decode step for 32 requests reads the 13.48 GB base once, and 8 distinct rank 16 adapters add 0.64 GB, 4.7% more bytes.",
+      "caption": "At real scale a decode step for 32 requests reads the 53.79 GB base once, and 8 distinct rank 16 adapters add 1.74 GB, 3.2% more bytes.",
       "image": "/images/steps/16f-batched-adapters/step-06.png"
     }
   ]

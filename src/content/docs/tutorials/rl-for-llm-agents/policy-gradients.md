@@ -7,13 +7,11 @@ sidebar:
 lastUpdated: 2026-11-18
 ---
 
-The policy starts by choosing the correct exchange only 40% of the time. Its next attempt succeeds. One training update raises that chance to about 47%. Nothing about order O-17 has changed. The update changed how likely the agent is to make the same decision when it sees those facts again.
+A policy gradient update makes the decisions that earned reward more likely. The trainer sees the result of one sampled choice at a time, and the update has to make use of that small piece of evidence even when several decisions and a tool error came before the outcome.
 
-The trainer sees the result of one sampled choice at a time. A good update must make use of that small piece of evidence even when several decisions and a tool error came before the outcome.
+The chapter reduces the store to one decision so each update can be checked with a calculator. The policy starts by choosing the correct exchange 40% of the time. Its next attempt succeeds, and one training update raises that chance to about 47%. Nothing about order O-17 has changed. The update changed how likely the agent is to make the same decision when it sees those facts again.
 
 ![Exchange objective](/images/rl-for-llm-agents/17d-exchange-objective.png)
-
-This chapter reduces the store to one decision so the improvement can be checked with a calculator. Expected reward sets the objective. REINFORCE estimates the direction of improvement from the decisions the policy actually makes. The full store adds a wait between a good decision and its payoff, so the same update needs a return and a way to measure how surprising it was. The chapter ends with Proximal Policy Optimization, where an update can revise its own training data's probabilities enough to make the original samples a poor guide.
 
 ## Policy objective
 

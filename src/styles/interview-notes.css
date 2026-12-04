@@ -7,9 +7,10 @@
  *   <p>Second question?</p>
  *   </aside>
  *
- * public/check-yourself.js makes each question a button: a click copies it, with the
- * section and chapter added so the reader can paste it into an AI assistant, and a
- * "Copied" pop-up shows for a moment.
+ * public/check-yourself.js turns each question into a card. A question with
+ * data-answer (and data-from / data-to) links to the passage that answers it, which
+ * flashes on arrival (mark.cm-answer below). A question without one copies itself,
+ * with the section and chapter added, so the reader can paste it into an AI assistant.
  *
  * Each question is its own small card, and the stack sits to the side of its section:
  *   - very wide screens: in the right margin, outside the text column, like comments;
@@ -87,13 +88,36 @@
 
 .sl-markdown-content aside.cm-iq .cm-iq-toast[hidden] { display: none; }
 
+/* A question that links to its answer. */
+.sl-markdown-content aside.cm-iq a.cm-iq-btn {
+  text-decoration: none;
+}
+
+/* The passage a question led to: it appears highlighted, then gradually fades.
+   check-yourself.js removes the marks once the fade ends. */
+.sl-markdown-content mark.cm-answer,
+.sl-markdown-content .cm-answer-math {
+  border-radius: 0.2em;
+  background: color-mix(in srgb, var(--sl-color-text-accent) 35%, transparent);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: cm-answer-fade 3s ease-in 1s forwards;
+}
+
+@keyframes cm-answer-fade {
+  to { background: transparent; }
+}
+
 @keyframes cm-iq-toast {
   from { opacity: 0; transform: translateY(3px); }
   to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sl-markdown-content aside.cm-iq .cm-iq-toast { animation: none; }
+  .sl-markdown-content aside.cm-iq .cm-iq-toast,
+  .sl-markdown-content mark.cm-answer,
+  .sl-markdown-content .cm-answer-math { animation: none; }
 }
 
 /* Medium screens: float the stack to the right inside the text column. Wide blocks
