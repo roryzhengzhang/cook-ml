@@ -32,7 +32,7 @@ The order of observations defines what information was available for a decision.
 The following playback locates the point where the agent has to choose between treating the error as a fact and trying the read again.
 
 <details class="cm-steps not-content" data-walkthrough="one-inventory-recovery">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Inventory recovery</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">A failed read can be retried while the order and inventory stay intact.</span></summary>
+<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Inventory recovery</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How an agent recovers from a failed tool call without corrupting the order.</span></summary>
 <ol class="cm-steps-list">
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The order lookup reports size S and the policy lookup confirms eligibility for an exchange.</div><img src="/images/steps/17f-inventory-recovery/step-01.png" alt="Step 1 of 4, Inventory recovery" loading="lazy" decoding="async"></li>
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The first stock lookup returns a timeout. The order is still size S and the attempt has learned nothing about the quantity of medium shirts.</div><img src="/images/steps/17f-inventory-recovery/step-02.png" alt="Step 2 of 4, Inventory recovery" loading="lazy" decoding="async"></li>
@@ -72,7 +72,7 @@ A trace also keeps the identities of attempts, turns, and tool calls. The first 
 This fragment assigns small token counts for arithmetic. A real chat template can use many more tokens to render each call and observation.
 
 <details class="cm-steps not-content" data-walkthrough="a-masked-exchange-prefix">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Token-level loss mask</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">A tool result is visible in context and has mask value zero.</span></summary>
+<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Token-level loss mask</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How a loss mask keeps tool results in context without training on them.</span></summary>
 <ol class="cm-steps-list">
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>An assistant emits a two-token call to check stock. Both positions have mask value 1 and a behavior log probability.</div><img src="/images/steps/17f-masked-exchange-prefix/step-01.png" alt="Step 1 of 3, Token-level loss mask" loading="lazy" decoding="async"></li>
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The tool adds three tokens for the timeout. All three positions have mask value 0.</div><img src="/images/steps/17f-masked-exchange-prefix/step-02.png" alt="Step 2 of 3, Token-level loss mask" loading="lazy" decoding="async"></li>

@@ -89,7 +89,7 @@ A training mask marks the parts of a trace the agent should learn to produce. If
 The toy sequence assigns conditional probabilities to five target positions. Two contain text supplied by the user and the store, and three belong to assistant turns.
 
 <details class="cm-steps not-content" data-walkthrough="masked-loss-on-a-tool-trace">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Masked supervised loss</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">An illustrative assistant training mask with five target positions.</span></summary>
+<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Masked supervised loss</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How a loss mask trains only on the assistant’s tokens.</span></summary>
 <ol class="cm-steps-list">
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The user and the tool positions have probabilities 0.10 and 0.05 in the example. The three assistant positions have probabilities 0.50, 0.25, and 0.80.</div><img src="/images/steps/17c-masked-loss/step-01.png" alt="Step 1 of 3, Masked supervised loss" loading="lazy" decoding="async"></li>
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The intended mask counts the three assistant positions. The product of their probabilities is 0.10, so the total negative log likelihood is about 2.303 and the mean is about 0.768.</div><img src="/images/steps/17c-masked-loss/step-02.png" alt="Step 2 of 3, Masked supervised loss" loading="lazy" decoding="async"></li>

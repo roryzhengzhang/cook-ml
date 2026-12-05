@@ -94,7 +94,7 @@ A gain on final-sale cases can hide a regression on ordinary exchanges in the ov
 The worked decision uses 20 new cases, 20 retention cases and a zero-violation requirement on the tested fixtures. The minimum is 16 completed new cases and 18 completed retention cases.
 
 <details class="cm-steps not-content" data-walkthrough="promotion-gates-for-policy-v2">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Release gates for a new policy</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">The candidate needs 16 new-case successes and 18 retention successes.</span></summary>
+<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Release gates for a new policy</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How release gates decide whether a new policy is ready to ship.</span></summary>
 <ol class="cm-steps-list">
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The prompt-only control clears retention with 19 of 20, but completes 11 new cases and fails the new-case gate.</div><img src="/images/steps/17i-promotion-gates-for-policy-v2/step-01.png" alt="Step 1 of 3, Release gates for a new policy" loading="lazy" decoding="async"></li>
 <li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The fresh-only model clears the new-case gate with 18 of 20, but keeps only 15 earlier cases and fails retention.</div><img src="/images/steps/17i-promotion-gates-for-policy-v2/step-02.png" alt="Step 2 of 3, Release gates for a new policy" loading="lazy" decoding="async"></li>

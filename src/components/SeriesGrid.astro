@@ -1,6 +1,6 @@
 ---
-// Tutorial series, including planned additions.
-type Card = { title: string; blurb: string; meta: string; href?: string };
+// Tutorial series shown on the homepage and the Tutorials page.
+type Card = { title: string; blurb: string; meta: string; href: string };
 
 const tutorialSeries: Card[] = [
   {
@@ -21,26 +21,14 @@ const tutorialSeries: Card[] = [
     blurb: 'Build a store simulator and train an agent to complete exchanges, recover from tool failures, and learn new policies.',
     meta: '9 chapters',
   },
-  {
-    title: 'Agentic System Fundamentals',
-    blurb: 'Learn how to turn a language model into a reliable agent that takes actions to complete real tasks.',
-    meta: 'Planned',
-  },
-  {
-    title: 'Design Large-Scale Enterprise Agentic Systems',
-    blurb: 'Learn how to design agentic systems that run reliably and securely while serving high throughput.',
-    meta: 'Planned',
-  },
 ];
 
-const live = tutorialSeries.filter((s) => s.href);
-const planned = tutorialSeries.filter((s) => !s.href);
 ---
 
 <div class="cm-series not-content">
   <div class="cm-grid">
     {
-      live.map((s, i) => (
+      tutorialSeries.map((s, i) => (
         <a class="card" href={s.href}>
           <span class="top">
             <span class="num">{String(i + 1).padStart(2, '0')}</span>
@@ -56,26 +44,9 @@ const planned = tutorialSeries.filter((s) => !s.href);
       ))
     }
   </div>
-
-  {
-    planned.length > 0 && (
-      <div class="planned">
-        <p class="planned-label">Coming next</p>
-        <ul>
-          {planned.map((s) => (
-            <li>
-              <span class="planned-title">{s.title}</span>
-              <span class="planned-blurb">{s.blurb}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
 </div>
 
 <style>
-  .cm-series :is(p, ul) { margin: 0; }
   .cm-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
@@ -89,16 +60,30 @@ const planned = tutorialSeries.filter((s) => !s.href);
     gap: 0.55rem;
     padding: 1.4rem 1.35rem 1.25rem;
     border: 1px solid var(--sl-color-hairline);
-    border-radius: 1rem;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--sl-color-accent-low) 28%, var(--sl-color-black)), var(--sl-color-black) 60%);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--sl-color-black);
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    transition: border-color 0.2s;
+  }
+  /* A thin accent line draws in along the top edge on hover. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--sl-color-text-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
   }
   a.card:hover {
-    border-color: color-mix(in srgb, var(--sl-color-text-accent) 60%, var(--sl-color-hairline));
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--sl-color-text-accent) 35%, transparent);
+    border-color: var(--sl-color-gray-5);
+  }
+  a.card:hover::before,
+  a.card:focus-visible::before {
+    transform: scaleX(1);
   }
   .top {
     display: flex;
@@ -140,39 +125,8 @@ const planned = tutorialSeries.filter((s) => !s.href);
   .cta svg { transition: transform 0.2s; }
   a.card:hover .cta svg { transform: translateX(3px); }
 
-  .planned {
-    margin-top: 2.25rem;
-  }
-  .planned-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sl-color-gray-3);
-  }
-  .planned ul {
-    list-style: none;
-    padding: 0;
-    margin-top: 0.6rem;
-    border-top: 1px solid var(--sl-color-hairline);
-  }
-  .planned li {
-    display: grid;
-    grid-template-columns: minmax(12rem, 1fr) 2fr;
-    gap: 0.4rem 1.5rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--sl-color-hairline);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-  .planned-title { font-weight: 600; color: var(--sl-color-gray-2); }
-  .planned-blurb { color: var(--sl-color-gray-3); }
 
-  @media (max-width: 45rem) {
-    .planned li { grid-template-columns: 1fr; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .card, .cta svg { transition: none; }
-    a.card:hover { transform: none; }
+    .card, .card::before, .cta svg { transition: none; }
   }
 </style>

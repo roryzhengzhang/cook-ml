@@ -1,5 +1,4 @@
-.cm-codepad-frame,
-.cm-attention-code {
+.cm-codepad-frame {
   --cm-code-tool-size: 2.125rem;
   --cm-code-tool-inset: 0.45rem;
   --cm-code-tool-gap: 0.25rem;
@@ -31,8 +30,7 @@
   inset-inline-end: var(--cm-code-tool-inset);
 }
 
-.cm-code-tool,
-.cm-attention .cm-editor-tools button.cm-code-tool {
+.cm-code-tool {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -67,8 +65,7 @@
   --cm-code-icon: url('/icons/copy.svg');
 }
 
-.cm-code-tool:hover,
-.cm-attention .cm-editor-tools button.cm-code-tool:hover {
+.cm-code-tool:hover {
   border-color: #9a8aaa;
   background: #352b45;
 }

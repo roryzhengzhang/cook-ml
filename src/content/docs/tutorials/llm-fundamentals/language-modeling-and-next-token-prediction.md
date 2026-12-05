@@ -35,7 +35,7 @@ The prefix changes at every step. At the start, it is empty. When the model scor
 <p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#the-chain-rule-of-probability" data-from="A long sequence can contain hundreds of factors" data-to="replaces the product with a sum that we can store.">Why do we work with log probabilities instead of probabilities?</p>
 </aside>
 
-A model might think “sat” is a likely continuation of “the cat” while rarely starting a sentence with “the cat” in the first place. The probability of all three words has to account for the choices that got the model to that point.
+A language model predicts one token at a time, yet training and evaluation need the probability of a whole text. Each token’s chance depends on the tokens before it, so the probability of the whole text has to account for every choice that led there. The chain rule builds it from the next-token predictions.
 
 In the [opening figure](#fig-next-token-chain), “the” gets a 20% chance at the start of the text. Only 10% of the probability from that branch goes to “cat”, so the chance of starting with both words is $0.2 \times 0.1 = 0.02$. From “the cat”, the chance of continuing with “sat” is 30%, which leaves $0.02 \times 0.3 = 0.006$, or a 0.6% chance of starting with “the cat sat”.
 
@@ -114,7 +114,7 @@ To turn these scores into next-token probabilities, the model has to account for
 <p data-answer="/tutorials/llm-fundamentals/inference-and-decoding/#temperature-sampling" data-from="Sampling draws the next token at random" data-to="so the tail gains.">What does temperature do to the distribution?</p>
 </aside>
 
-After “the cat”, the output head might score “sat” at 2.0, “ran” at 1.0, “is” at 0.5, and “the” at −1.0. These raw scores are called **logits**. They tell us that the model ranks “sat” highest, but we still need a distribution to tell us how much more likely it is than the other choices.
+The output head gives every vocabulary token a raw score called a **logit**. Logits rank the tokens, but they are not probabilities. They can be negative and need not add to 1, so they cannot say how much more likely one token is than another. For example, after “the cat”, the output head might score “sat” at 2.0, “ran” at 1.0, “is” at 0.5, and “the” at −1.0. “Sat” ranks highest, but the scores alone do not say by how much.
 
 **Softmax** first gives each token a positive weight by exponentiating its logit, then divides each weight by the total. The weight for “sat” is $e^2 \approx 7.39$, which is about 0.609 of the total weight of 12.12.
 
@@ -168,7 +168,7 @@ With a one-hot target, only the term for “sat” survives, so cross entropy gi
 <p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#perplexity" data-from="To see why that is a number of choices" data-to="among 24 tokens and among 3.">What does a perplexity of 10 mean, and can you compare it across tokenizers?</p>
 </aside>
 
-A loss of 1.705 nats per token is hard to picture. **Perplexity** converts the average loss $\mathcal{L}$ back into a number of choices.
+A loss measured in nats per token is hard to picture. **Perplexity** converts the average loss $\mathcal{L}$ back into a number of choices.
 
 $$
 \text{PP} = e^{\mathcal{L}}.
@@ -179,7 +179,7 @@ To see why that is a number of choices, take a model that guesses uniformly amon
 The same argument gives a natural starting point. A model that spreads probability evenly over the whole vocabulary has a perplexity equal to the vocabulary size, 4,096 for the example story model, and an untrained model starts close to that, because its random initial logits are nearly equal and softmax turns them into a nearly uniform distribution. On held-out TinyStories text, the bigram baseline reaches a perplexity of 23.8 and the trained story model reaches 2.86. That is roughly the difference between a fair pick among 24 tokens and among 3.
 
 <details class="cm-steps not-content" data-anim="15a-perplexity-walkthrough">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Perplexity</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">A model scores the sentence &quot;the cat sat&quot;, giving the token that really came next probability 0.2, then 0.1, then 0.3. The example turns those three probabilities into an average loss in nats and then into a perplexity.</span></summary>
+<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Perplexity</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How next-token probabilities turn into an average loss and then a perplexity.</span></summary>
 <ol class="cm-steps-list">
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 1</span>At the start of text the model gave &quot;the&quot; probability 0.2. The loss is minus the natural log, -ln 0.2 = 1.609 nats.</p><img src="/images/steps/15a-perplexity-walkthrough/step-02.png" alt="Step 1 of 5: At the start of text the model gave &quot;the&quot; probability 0.2. The loss is minus the natural log, -ln 0.2 = 1.609 nats." loading="lazy" decoding="async"></li>
 <li class="cm-step"><p class="cm-step-text"><span class="cm-step-num">Step 2</span>After &quot;the&quot; it gave &quot;cat&quot; only 0.1, so this position costs 2.303 nats, the largest surprise in the sentence.</p><img src="/images/steps/15a-perplexity-walkthrough/step-03.png" alt="Step 2 of 5: After &quot;the&quot; it gave &quot;cat&quot; only 0.1, so this position costs 2.303 nats, the largest surprise in the sentence." loading="lazy" decoding="async"></li>
@@ -276,7 +276,7 @@ Teacher forcing is useful when we have example text to learn from. In pretrainin
 
 ### Exposure bias
 
-In [the figure](#fig-teacher-forcing-and-generation), the model starts with “the” and samples “dog”. It now has “the dog” as the prefix for its next prediction. In autoregressive generation, the model repeats that step for each new token it writes. In this run, the first choice leads to “the dog ran to the park”.
+Teacher forcing always gives the model the true prefix, but generation gives it the model’s own earlier choices. In autoregressive generation, the model samples a token, appends it to the prefix and repeats. In [the figure](#fig-teacher-forcing-and-generation), the model starts with “the” and samples “dog”, so its next prediction uses “the dog” as the prefix. In this run, that first choice leads to “the dog ran to the park”.
 
 **Exposure bias** is the gap between learning from prefixes in the training text and generating from prefixes the model wrote itself. During generation, an early mistake can become part of the context for everything that follows. For example, the training text in [the figure](#fig-teacher-forcing-and-generation) is about a cat, but the model samples “dog” after “the”. Every later token is chosen to fit “the dog”, so the model can write a sensible “the dog ran to the park” and still never return to the cat.
 

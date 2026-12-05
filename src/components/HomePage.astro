@@ -4,12 +4,9 @@ import SeriesGrid from './SeriesGrid.astro';
 
 <div class="cm-landing not-content">
   <section class="intro" aria-labelledby="_top">
-    <div class="intro-glow" aria-hidden="true"></div>
     <h1 id="_top" data-page-title>Machine learning,<br /><span>cooked from scratch.</span></h1>
-    <p class="intro-description">Slow-stewed ML knowledge and recipes you can actually follow.</p>
     <div class="intro-actions">
       <a class="start-link" href="/tutorials/">Start learning <svg class="start-arrow" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
-      <a class="ghost-link" href="#explore">Browse the menu</a>
     </div>
   </section>
 
@@ -35,26 +32,19 @@ import SeriesGrid from './SeriesGrid.astro';
     isolation: isolate;
     padding-block: 4.5rem 4rem;
   }
-  /* Faint dot grid plus a soft accent glow behind the headline. */
+  /* Faint graph-paper grid on the open right side, fading out before the headline. */
   .intro::before {
     content: '';
     position: absolute;
-    inset: 0 -2rem;
-    z-index: -2;
-    background-image: radial-gradient(color-mix(in srgb, var(--sl-color-gray-4) 55%, transparent) 1px, transparent 1px);
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse 70% 80% at 25% 45%, #000 10%, transparent 75%);
-    opacity: 0.55;
-  }
-  .intro-glow {
-    position: absolute;
-    top: 8%;
-    left: -6%;
-    width: min(38rem, 80%);
-    aspect-ratio: 1.6;
+    inset: 0 0 0 auto;
+    width: min(46rem, 72%);
     z-index: -1;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--sl-color-accent) 22%, transparent), transparent);
-    filter: blur(28px);
+    background-image:
+      linear-gradient(to right, var(--sl-color-gray-5) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--sl-color-gray-5) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: center;
+    mask-image: radial-gradient(closest-side at 55% 50%, #000 15%, rgb(0 0 0 / 0.45) 55%, transparent 100%);
     pointer-events: none;
   }
   .intro h1#_top {
@@ -68,13 +58,6 @@ import SeriesGrid from './SeriesGrid.astro';
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-  .intro-description {
-    max-width: 30rem;
-    margin-top: 1.4rem !important;
-    color: var(--sl-color-gray-2);
-    font-size: 1.1rem;
-    line-height: 1.7;
   }
   .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 2.1rem; font-size: 0.9rem; }
   .start-link {
@@ -91,13 +74,6 @@ import SeriesGrid from './SeriesGrid.astro';
   .start-arrow { flex: none; transition: transform 0.2s; }
   .start-link:hover { background: var(--sl-color-text-accent); }
   .start-link:hover .start-arrow { transform: translateX(3px); }
-  .ghost-link {
-    color: var(--sl-color-gray-2);
-    font-weight: 500;
-    border-bottom: 1px solid transparent;
-    transition: color 0.2s, border-color 0.2s;
-  }
-  .ghost-link:hover { color: var(--sl-color-white); border-color: currentColor; }
 
   .explore { padding-block: 1.5rem 1rem; scroll-margin-top: 5rem; }
   .explore-head {
@@ -112,12 +88,12 @@ import SeriesGrid from './SeriesGrid.astro';
   .explore-meta { font-family: var(--sl-font-mono); font-size: 0.78rem; color: var(--sl-color-gray-3); }
 
   @media (prefers-reduced-motion: reduce) {
-    .start-link, .start-arrow, .ghost-link { transition: none; }
+    .start-link, .start-arrow { transition: none; }
   }
   @media (max-width: 45rem) {
     .cm-landing { padding-top: 0; }
     .intro { padding-block: 2.25rem 2.75rem; }
+    .intro::before { width: 100%; opacity: 0.6; }
     .intro h1#_top { font-size: clamp(2.3rem, 10vw, 3.2rem); }
-    .intro-description { font-size: 1rem; }
   }
 </style>

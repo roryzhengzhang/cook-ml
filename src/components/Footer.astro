@@ -19,10 +19,6 @@ const year = new Date().getFullYear();
 {Astro.url.pathname.startsWith('/tutorials/') && <NotebookPanel />}
 
 <script>
-  if (document.querySelector('#attention-playground.cm-attention')) {
-    void import('../labs/attention.js');
-  }
-
   // A link into a hidden project card tab (such as #hardware-requirement) opens that tab first.
   const openTabForHash = () => {
     const id = decodeURIComponent(location.hash.slice(1));

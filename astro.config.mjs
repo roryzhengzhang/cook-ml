@@ -4,7 +4,6 @@ import starlight from '@astrojs/starlight';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import remarkStoryNotebook, { notebookProjects, rlNotebook } from './scripts/remark-story-notebook.mjs';
-import remarkAttentionPlayground, { attentionFiles } from './scripts/remark-attention-playground.mjs';
 import remarkFigureIds from './scripts/remark-figure-ids.mjs';
 import rehypeKatex from 'rehype-katex';
 import rehypeMathNowrap from './scripts/rehype-math-nowrap.mjs';
@@ -18,7 +17,7 @@ export default defineConfig({
   markdown: {
     // Tutorials use $...$ and $$...$$ math, rendered with KaTeX at build time.
     processor: unified({
-      remarkPlugins: [remarkMath, remarkStoryNotebook, remarkAttentionPlayground, remarkFigureIds],
+      remarkPlugins: [remarkMath, remarkStoryNotebook, remarkFigureIds],
       rehypePlugins: [[rehypeKatex, { strict: false }], rehypeMathNowrap],
     }),
   },
@@ -33,7 +32,6 @@ export default defineConfig({
             addWatchFile(new URL(`./src/content/docs/${project.pageFile}`, import.meta.url));
           }
           addWatchFile(new URL('./scripts/remark-story-notebook.mjs', import.meta.url));
-          for (const file of attentionFiles) addWatchFile(file);
         },
       },
     },
