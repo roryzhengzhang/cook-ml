@@ -220,28 +220,143 @@ With 299 independent requests without permission, that probability drops below 5
 
 ## Benchmarks worth studying
 
-For the double exchange, I’d start with τ-Bench. It lets the customer and the assistant interact, so we can follow a request beyond the first decision. What happens if the customer changes their mind halfway through?
+Suppose our assistant fails E2. Did it misunderstand “wait,” forget what the customer said, or call the exchange tool before asking? Each explanation suggests a different test.
 
-### Two 2026 updates worth reproducing
+The examples below are small teaching examples unless identified as published tasks. The links lead to the original designs. Pick a question to start with.
 
-**[τ-Bench 2.0](https://github.com/sierra-research/tau2-bench), October 19.** The same service scenarios can now be studied across six languages in text and voice. Run a matched retail task in English text, Chinese text and Chinese voice. Inspect whether the agent misheard an entity, misunderstood a policy or made the wrong write. A single final score conflates all three. Review localization and simulator behavior before attributing the gap to the agent.
+- **Did the model understand the request?** [IFEval](#ifeval), [RULER](#ruler)
+- **Does it know enough to answer?** [MMLU-Pro](#mmlu-pro), [GPQA Diamond](#gpqa-diamond), [Humanity’s Last Exam](#humanitys-last-exam)
+- **Where did the answer come from?** [LiveBench](#livebench), [BrowseComp](#browsecomp)
+- **Did the code work?** [HumanEval](#humaneval), [SWE-bench Verified](#swe-bench-verified), [SWE-bench Multimodal v2](#swe-bench-multimodal-v2), [Terminal-Bench 2.0](#terminal-bench-20)
+- **Did the work hold up?** [τ-Bench 2.0](#τ-bench-20), [GDPval](#gdpval), [PaperBench](#paperbench)
 
-The [release notes](https://github.com/sierra-research/tau2-bench/blob/main/CHANGELOG.md#200---2026-10-19) document 50 replacements in each of English retail and telecom under existing IDs, as well as changed prompts and judging. An ID match does not guarantee a paired experiment. Hash the task contents and rerun both systems on the same edition. Rescoring old traces alone cannot repair changed inputs.
+### IFEval
 
-**[SWE-bench Multimodal v2](https://github.com/SWE-bench/SWE-bench), September 1.** The project announced local evaluation for [480 tasks](https://huggingface.co/datasets/SWE-bench/SWE-bench_Multimodal). A software issue may contain visual evidence that disappears when you extract the text. Run the same agent with and without the images, holding the repository revision and test suite fixed. Review a sample where the image matters and a control sample where it is redundant. A gain on both could reflect changes in the prompt or agent setup. Passing tests only covers the behaviors those tests exercise.
+“Reply in exactly two sentences. Mention the order number. Don't use the word ‘shipped’.”
 
-### Pick a design to borrow
+The assistant writes, “Order 512 is ready. It hasn't shipped.” A customer might find that helpful. A system that forbids *any* mention of shipping would reject it. How much credit should the reply get?
 
-| If the risk is… | Study | What to borrow and where it stops |
-| --- | --- | --- |
-| Memorized academic questions | [LiveBench](https://github.com/LiveBench/LiveBench) | Refresh dated questions and use objective checks. Report the release since changing difficulty can move the score. |
-| Shallow expert reasoning | [GPQA Diamond](https://arxiv.org/abs/2311.12022) and [Humanity’s Last Exam](https://github.com/centerforaisafety/hle) | Use expert review and hard questions. Compare multiple choice with free response to probe guessing. Neither samples everyday traffic. |
-| Losing evidence in a long input | [RULER](https://arxiv.org/abs/2404.06654) | Sweep context length and task complexity separately. Synthetic retrieval does not establish that a model can reconcile conflicting documents. |
-| Missing explicit constraints | [IFEval](https://arxiv.org/abs/2311.07911) | Check each verifiable instruction and the whole prompt. A correctly formatted answer can still be wrong. |
-| Unsupported web answers | [BrowseComp](https://arxiv.org/abs/2504.12516) | Use hard-to-find facts with short checkable answers. Add citation verification if evidence quality matters. Record the search date and tool budget. |
-| Code that passes weak tests | [SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/) and [Terminal-Bench 2.0](https://github.com/harbor-framework/terminal-bench-2) | Pin the starting environment and run executable checks. Include regression tests and inspect failures caused by the environment. |
-| Incomplete professional work | [GDPval](https://openai.com/index/gdpval/) | Compare realistic deliverables through expert review. Separate preference from hard requirements such as a reconciled total. |
-| A convincing but irreproducible research report | [PaperBench](https://github.com/openai/frontier-evals/tree/main/project/paperbench) | Break replication into inspectable milestones. Check whether the submitted code runs before crediting a claimed result. |
+[IFEval](https://arxiv.org/abs/2311.07911) chooses instructions that a program can check. It reports results at two levels. Our reply gets **2/3 at the instruction level** and **0/1 at the prompt level**. The first tells us which skill broke down. The second tells us how often a downstream system could use the whole reply.
+
+Even sentence counting has edge cases. What does the checker do with “Mr. Lee”? IFEval also reports a loose score that accepts certain transformed versions of the response. Before adopting a transformation, run it through your actual consumer. Stripping a friendly opening line may be harmless for a human reader, but a JSON parser will still see it.
+
+### RULER
+
+Put “Order 512 belongs to Mei” near the start of a long file. Much later, add “Mei chose locker 8.” Ask where to deliver order 512. A search for “512” finds only half the answer.
+
+[RULER](https://arxiv.org/abs/2404.06654) generates long inputs with known answers. Its tasks range from retrieving hidden values to tracing chains of variable assignments and aggregating information. The generator lets us vary the length of the document while keeping the work needed to answer roughly constant.
+
+Try four runs. At both 8,000 and 64,000 tokens, ask first for the owner and then for the locker. Also ask for Mei's locker directly. If both direct lookups work at 64,000 tokens but the combined question fails, we have a reason to investigate how the model connects facts. Move the facts around and repeat. Otherwise a difficult position in the file might explain the whole result.
+
+### MMLU-Pro
+
+A student picks the correct answer to a probability question. Did they calculate it, or were three alternatives obviously impossible?
+
+[MMLU-Pro](https://arxiv.org/abs/2406.01574) revisits the broad subject coverage of MMLU, filters easy questions and expands the choice set from four options to as many as ten. On a ten-option item, uniform guessing earns 10% instead of 25%. The more interesting change is what happens when several wrong answers look plausible.
+
+Take an item priced at 100 dollars discounted by 20% and then marked up by 20%. The answer is 96 dollars. A particularly useful wrong answer is 100 dollars, because it exposes the assumption that the percentages cancel. Ask for the calculation before showing any options, then offer the choices in a separate run. If the model consistently writes 100 unaided and selects 96 from a list, report those results separately. Recognition and solving from scratch place different demands on the model.
+
+### GPQA Diamond
+
+How do you tell a genuinely difficult science question from a poorly worded one? Both can stump nearly everyone.
+
+[GPQA](https://arxiv.org/abs/2311.12022) has specialists write multiple-choice questions in biology, chemistry and physics. Other specialists review them, while highly educated people outside that specialty try to solve them with web access. The 198-question Diamond subset applies stricter selection criteria. Reading the validators' explanations is especially useful when two experts disagree.
+
+Imagine two chemists predicting different products because one assumed an aqueous solvent and the other assumed a dry one. Adding the solvent to the question fixes the item. If both assumed the same conditions and one overlooked a competing reaction, the wrong answer may be an excellent distractor.
+
+Save the reviewers' reasoning alongside their votes. And use fresh reviewers to estimate human performance. The experts whose answers helped select the hardest or cleanest items are already part of the test construction process.
+
+### Humanity’s Last Exam
+
+A model answers a specialist question about a diagram with 95% confidence. Should a reader trust it enough to skip a second opinion?
+
+[Humanity’s Last Exam](https://arxiv.org/abs/2501.14249) collects expert questions across disciplines, including questions that require images and questions where the model must supply a short answer. Candidate questions go through model screening and expert review. Screening helps find items that still challenge strong systems. It also makes this a deliberately difficult sample, so its accuracy says little about routine homework.
+
+The paper measures **calibration** alongside accuracy. Group 100 answers that the model rated about 90% likely to be right. If 62 are correct, confidence overshoots accuracy in that group by 28 percentage points. This is one group's gap. The paper combines gaps across groups.
+
+For an expert assistant, sort answers by confidence and send the least confident ones for review. If reviewers can check only 20 of every 100 answers, how many errors remain in the other 80? That makes confidence useful to someone staffing the review queue.
+
+### LiveBench
+
+You release a test in January. By June, the questions, solutions and walkthroughs are all online. A newer model beats the January score. Was it better at solving those problems, or had it seen them?
+
+[LiveBench](https://arxiv.org/abs/2406.19314) regularly adds questions drawn from recent material and uses answers that can be checked automatically. One of its tasks introduces typos into recent paper abstracts. The unmodified abstract supplies a reference. Other tasks use sources such as recent math competitions.
+
+Freshness introduces its own problem. Suppose A scores 70 on January's questions and B scores 76 on June's. Now run A on June's questions. If A gets 80, B actually trails A by four points on the shared set. The original six-point gain mixed two changes.
+
+Keep a dated copy of each release and rerun a reference model on every batch. Record when the underlying material first became public. An old problem copied into a new document is still an old problem.
+
+### BrowseComp
+
+Try writing a search question backwards. Start with a museum accession number. Find the artist, donation year and an exhibition where the work appeared. Give the searcher those clues and ask for the accession number. You can check the answer in seconds even if finding it took an hour.
+
+That asymmetry drives [BrowseComp](https://arxiv.org/abs/2504.12516). Authors start from a known fact and construct an indirect question with a short, verifiable answer. The main challenge is finding a path through scattered clues. If a single unusual phrase retrieves the answer immediately, a supposedly difficult search problem collapses.
+
+Give a second author the clues without the answer. Ask them to find another object that fits. If they do, add a distinguishing clue or accept both answers. For a product that promises citations, save the supporting pages too. An exact accession number earns answer credit even if the page cited alongside it describes a different painting.
+
+### HumanEval
+
+Ask for a function that removes duplicate order IDs while preserving their first appearance. A candidate returns `sorted(set(ids))`. It passes the example `[1, 1, 2] → [1, 2]`. Try `[2, 1, 2] → [2, 1]` and it fails.
+
+[HumanEval](https://arxiv.org/abs/2107.03374) gives the model a Python function signature and docstring, then runs candidate implementations against tests. This allows two completely different algorithms to receive full credit. It also means that a weak test suite can make a wrong algorithm look correct. Sampling more candidates for pass@k gives the model more chances to find a solution that slips through.
+
+Before collecting model results, write three plausible wrong implementations. Here we could sort the IDs, drop only adjacent duplicates or keep the last occurrence. The second input above catches all three. This is a small version of **mutation testing**. [EvalPlus](https://arxiv.org/abs/2305.01210) studies how much code evaluation changes when you expand the test suite.
+
+### SWE-bench Verified
+
+Now put that function in a repository. A user reports that packing slips list items in the wrong order. The bug could be in the query, the deduplication step or the renderer. Nobody tells the agent which function to edit.
+
+[SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/) is a human-reviewed subset of 500 real GitHub issues. The agent starts from a repository snapshot and submits a patch. **FAIL_TO_PASS** tests check that the reported behavior is fixed. **PASS_TO_PASS** tests check that existing behavior still works.
+
+A subtle grading error arises if a hidden test imports a new helper called `stable_unique` just because the original developer chose that name. An equally good inline fix fails. [OpenAI's 2026 audit](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) discusses flawed tests and exposure to public solutions. Treat Verified as a case study in benchmark maintenance when selecting a test for current coding agents.
+
+Ask a reviewer to solve the issue from the public description alone. If their patch fixes the packing slip and still fails, inspect which requirement was missing from the issue before blaming the agent.
+
+### SWE-bench Multimodal v2
+
+A chart library receives a bug report that says “The labels overlap like this.” The screenshot shows a narrow window and a rotated axis. Remove the image and two clues disappear.
+
+[SWE-bench Multimodal v2](https://www.swebench.com/multimodal.html) brings visual evidence into repository repair. The September 2026 release retained 480 tasks for reproducible evaluation, removing known flaky or ungradeable cases. A test that passes on one run and fails on the next can make a perfectly repeatable patch look unreliable.
+
+There are two places to check the images. First, did the agent actually receive the screenshot? Second, did the test environment load the visual assets needed to evaluate the fix? A broken image URL and a missing test fixture require different repairs.
+
+For a small study, give the same agent the text alone, the text with the screenshot, and the text with a careful human description of the screenshot. If only the description helps, inspect how the agent reads images before spending time on its coding strategy.
+
+### Terminal-Bench 2.0
+
+What if the user wants a working environment and has no interest in a patch? Imagine asking an agent to build a command-line utility from source. Running it successfully from the build directory looks promising. Open a fresh shell elsewhere and the command may be missing.
+
+[Terminal-Bench 2.0](https://arxiv.org/abs/2601.11868) packages tasks with an initial environment, instructions, a reference solution and executable checks. The agent operates through a terminal. The evaluator runs tests against the environment the agent leaves behind. A published task such as `sqlite-with-gcov` illustrates how specific the required build can be.
+
+For the utility example, run the check from a new working directory on an input the agent hasn't seen. First try it on the untouched environment, where it should fail. Then run the reference solution from a clean start several times. If it fails intermittently because a dependency disappeared, pin that dependency before comparing agents. Record timeouts separately in the failure analysis. A slow build and a wrong build call for different fixes.
+
+### τ-Bench 2.0
+
+Return to E2. The customer asks us to wait, then comes back two turns later and says, “Actually, go ahead.” The correct action has changed. Our original `confirmed` flag describes just one instant in the conversation.
+
+[τ²-bench](https://arxiv.org/abs/2506.07982) explores situations where the user and the agent can both act. In telecom support, for example, the customer may need to switch off airplane mode while the agent checks account settings. A correct diagnosis can still leave the customer offline if the agent never explains what to do. The simulator needs its own tools and a realistic account of what the user knows.
+
+The [τ-Bench 2.0 release](https://github.com/sierra-research/tau2-bench) extends customer-service evaluation across six languages in text and voice. For a failed voice exchange, listen to the recording, check what the system understood and locate the first write in the log. Did it miss “wait,” or did it hear the word and act anyway? Replaying the corrected transcript can help separate those failures.
+
+One detail from the [October 2026 release notes](https://github.com/sierra-research/tau2-bench/blob/main/CHANGELOG.md#200---2026-10-19) matters for anyone maintaining a benchmark. English retail and telecom each replaced 50 tasks while keeping their IDs. Prompts and judging changed too. To compare two agents, rerun both on one version. Matching IDs alone would pair different conversations.
+
+### GDPval
+
+Two analysts send you staffing spreadsheets. One is easy to read but uses last month's hourly rates. The other uses the current rates but leaves you guessing which cells to update next week. Which one would you send to a manager?
+
+[GDPval](https://openai.com/index/gdpval/) draws on real work across 44 occupations. Experienced professionals create requests with reference materials and produce deliverables. In the original evaluation, experts compare model and human work without being told who produced each submission. A spreadsheet, presentation or memo can be useful in several different forms, so matching a single reference file would reject valid work.
+
+The hard part is interpreting preference. If the first sheet wins, we don't know whether reviewers noticed the rates. For a staffing benchmark, check the wage table and total hours programmatically, then ask a manager to update next week's shifts in each file. Record how long the edit takes and whether the totals still reconcile. Now a reviewer can explain what “easy to use” meant in practice.
+
+### PaperBench
+
+An agent says it reproduced a paper's main result. Its repository contains a training script and a table with the right numbers. Did the script generate the table?
+
+[PaperBench](https://arxiv.org/abs/2504.01848) asks agents to replicate 20 machine learning papers. The benchmark team worked with the original researchers to break each replication into a tree of smaller requirements. The agent submits a repository with a `reproduce.sh` entry point. A fresh run gives the grader evidence about what the implementation actually produces. The rubric can award partial credit even when the full replication fails.
+
+Suppose a paper claims a gain over a baseline. We can inspect three things separately. Does the baseline run? Does the proposed method run on the same split? Does the comparison support the claimed gain? A submission that trains only the proposed method has done real work, but it cannot establish the improvement.
+
+Before freezing the weights, score a deliberately incomplete submission. If a directory full of setup scripts earns most of the points without producing a single measurement, the rubric rewards the wrong part of the job.
 
 ## Publish a result someone can reproduce
 
