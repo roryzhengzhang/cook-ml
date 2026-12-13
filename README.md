@@ -36,7 +36,7 @@ The [code project](https://cook-ml.com/notebooks/llm-fundamentals/source/#readme
 
 **Go deeper.** Understand how frontier models are built, trained and served at scale.
 
-Efficient Attention · Long Context · Mixture of Experts · Numerics and Stability · Parallelism · Efficient Adaptation · Domain Adaptation · Serving Systems
+Efficient Attention · Long Context · Mixture of Experts · Numerics and Stability · Parallelism · Efficient Adaptation · Domain Adaptation · Serving Systems · [Building LLM Benchmarks](./src/content/docs/tutorials/llm-deep-dive/building-llm-benchmarks.md)
 
 ### [Training Tool-Using Agent With RL](https://cook-ml.com/tutorials/rl-for-llm-agents/)
 

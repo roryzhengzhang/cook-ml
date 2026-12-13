@@ -61,3 +61,4 @@ The attention chapters build on [queries, keys and values](/tutorials/llm-fundam
 | [Efficient Adaptation](/tutorials/llm-deep-dive/parameter-efficient-adaptation/) | How adapters, LoRA and its variants, prefix tuning and quantized adaptation share one frozen base across many tasks. |
 | [Domain Adaptation](/tutorials/llm-deep-dive/domain-adaptation-and-fine-tuning/) | How to diagnose what a model lacks in a new domain, and how continued pretraining, fine-tuning and evaluation over time fix it. |
 | [Serving Systems](/tutorials/llm-deep-dive/inference-systems-at-scale/) | How rooflines, chunked prefill, prefill-decode disaggregation, prefix and offloaded caches, low-bit inference and speculative decoding serve large models within latency targets. |
+| [Building LLM Benchmarks](/tutorials/llm-deep-dive/building-llm-benchmarks/) | How to design tasks, test a grader, compare paired runs and choose a benchmark for a real failure. |
