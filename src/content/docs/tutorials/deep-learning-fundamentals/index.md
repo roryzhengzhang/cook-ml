@@ -11,7 +11,7 @@ Deep learning is behind most of the recent progress in reading images, understan
 
 This tutorial covers the essentials in five parts. It begins with what makes deep networks trainable, then moves through the main architectures for images, sequences and graphs. After that come ways to learn with few labels, models that generate new data, and the question of when a network can be trusted. Most chapters include small experiments that run on a laptop, and they report what happened, including the times when a popular method didn't help.
 
-The material assumes what [Machine Learning Basics](/tutorials/machine-learning-basics/) covers, especially [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent), [overfitting](/tutorials/machine-learning-basics/generalization/) and its introduction to [neural networks](/tutorials/machine-learning-basics/neural-networks/). Some Python helps with the code, which uses PyTorch and is never needed to follow the ideas.
+The material assumes what [Machine Learning Fundamentals](/tutorials/machine-learning-basics/) covers, especially [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent), [overfitting](/tutorials/machine-learning-basics/generalization/) and its introduction to [neural networks](/tutorials/machine-learning-basics/neural-networks/). Some Python helps with the code, which uses PyTorch and is never needed to follow the ideas.
 
 ## Training deep networks
 

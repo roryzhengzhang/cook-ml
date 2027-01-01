@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 Training a deep network is a search through millions of dimensions using only local information. At each step we know which way is downhill from where we stand, measured on a small batch of examples, and nothing about what lies further off.
 
-That this works at all is a bit surprising. Whether it works well depends on a handful of choices, and the learning rate is usually the most important of them. [Machine Learning Basics](/tutorials/machine-learning-basics/neural-networks/#the-training-loop) introduced momentum and Adam. This chapter looks at the difficulties they were designed for, and at schedules and batch sizes, which decide how a long run ends.
+That this works at all is a bit surprising. Whether it works well depends on a handful of choices, and the learning rate is usually the most important of them. [Machine Learning Fundamentals](/tutorials/machine-learning-basics/neural-networks/#the-training-loop) introduced momentum and Adam. This chapter looks at the difficulties they were designed for, and at schedules and batch sizes, which decide how a long run ends.
 
 ## Loss landscapes
 

@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 5 (Evaluation Metrics).
+"""Figures for Machine Learning Fundamentals, chapter 5 (Evaluation Metrics).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_evaluation_metrics.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

@@ -12,9 +12,9 @@ const series: { slug: string; level: Level; title: string; blurb: string; topics
   {
     slug: 'machine-learning-basics',
     level: 'foundations',
-    title: 'Machine Learning Basics',
+    title: 'Machine Learning Fundamentals',
     blurb: 'Learn how models learn from data, how to tell if they work, and how the common methods differ.',
-    topics: 'ML supervised unsupervised classification statistics',
+    topics: 'ML basics supervised unsupervised classification statistics',
   },
   {
     slug: 'deep-learning-fundamentals',

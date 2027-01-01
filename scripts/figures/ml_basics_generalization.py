@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 3 (Generalization).
+"""Figures for Machine Learning Fundamentals, chapter 3 (Generalization).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_generalization.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

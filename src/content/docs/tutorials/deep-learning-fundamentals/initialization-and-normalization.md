@@ -15,7 +15,7 @@ For a long time this kept networks shallow. Three ideas changed that. Starting w
 
 The goal at the start of training is modest. A hidden value should be about as large in layer 30 as in layer 1.
 
-A unit adds up $n_{\text{in}}$ products. If the weights are random with mean zero and variance $v$, the variance of the sum is $n_{\text{in}} v$ times the typical squared input. Choosing $v = 1/n_{\text{in}}$ keeps the size steady through a linear layer. ReLU throws away about half of it, so there the right choice is $v = 2/n_{\text{in}}$, which is the [He initialization](/tutorials/machine-learning-basics/neural-networks/#stable-training) from Machine Learning Basics.
+A unit adds up $n_{\text{in}}$ products. If the weights are random with mean zero and variance $v$, the variance of the sum is $n_{\text{in}} v$ times the typical squared input. Choosing $v = 1/n_{\text{in}}$ keeps the size steady through a linear layer. ReLU throws away about half of it, so there the right choice is $v = 2/n_{\text{in}}$, which is the [He initialization](/tutorials/machine-learning-basics/neural-networks/#stable-training) from Machine Learning Fundamentals.
 
 ![Signal size through 30 layers](/images/deep-learning-fundamentals/20d-signal-size-by-layer.png)
 

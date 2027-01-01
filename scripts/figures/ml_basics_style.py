@@ -1,4 +1,4 @@
-"""Shared look for the Machine Learning Basics figures: palette, fonts and saving."""
+"""Shared look for the Machine Learning Fundamentals figures: palette, fonts and saving."""
 from pathlib import Path
 
 import matplotlib

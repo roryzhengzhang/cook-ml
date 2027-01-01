@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 1 (Learning From Data).
+"""Figures for Machine Learning Fundamentals, chapter 1 (Learning From Data).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_learning_from_data.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

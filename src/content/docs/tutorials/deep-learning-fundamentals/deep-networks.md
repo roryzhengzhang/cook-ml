@@ -11,7 +11,7 @@ A network with one hidden layer can already approximate almost any function you 
 
 The short answer is that depth lets a network reuse its own work. What one layer computes becomes raw material for all the layers after it, and some patterns take far fewer units to describe that way. The features also get more useful along the way, which turns out to matter well beyond the task the network was trained on.
 
-This chapter picks up where [Neural Networks](/tutorials/machine-learning-basics/neural-networks/) in Machine Learning Basics leaves off. It assumes the forward pass, [backpropagation](/tutorials/machine-learning-basics/neural-networks/#backpropagation) and the [training loop](/tutorials/machine-learning-basics/neural-networks/#the-training-loop) from there, and looks at what the extra layers buy.
+This chapter picks up where [Neural Networks](/tutorials/machine-learning-basics/neural-networks/) in Machine Learning Fundamentals leaves off. It assumes the forward pass, [backpropagation](/tutorials/machine-learning-basics/neural-networks/#backpropagation) and the [training loop](/tutorials/machine-learning-basics/neural-networks/#the-training-loop) from there, and looks at what the extra layers buy.
 
 ## Piecewise linear functions
 
@@ -70,7 +70,7 @@ The more practical case for depth is about features. A linear classifier can onl
 
 Each hidden layer is a new description of the input, usually called a **representation**. Training pushes the last one toward something a linear classifier can handle, because the output layer is exactly that. The earlier ones get pulled along, since they have to supply what the later ones need.
 
-We trained a network with three hidden layers of 64 units on 1,200 of the small handwritten digits used in Machine Learning Basics. For the remaining 597 digits, we measured how much of the spread between images comes from differences within the same class. In the raw pixels it's 58%. After the first hidden layer it's 34%, and after the third it's down to 22%.
+We trained a network with three hidden layers of 64 units on 1,200 of the small handwritten digits used in Machine Learning Fundamentals. For the remaining 597 digits, we measured how much of the spread between images comes from differences within the same class. In the raw pixels it's 58%. After the first hidden layer it's 34%, and after the third it's down to 22%.
 
 ![Digits in three representations](/images/deep-learning-fundamentals/20a-representations-by-layer.png)
 

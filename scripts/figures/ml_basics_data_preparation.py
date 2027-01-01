@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 7 (Data Preparation).
+"""Figures for Machine Learning Fundamentals, chapter 7 (Data Preparation).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_data_preparation.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

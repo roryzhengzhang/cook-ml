@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 11 (Neural Networks).
+"""Figures for Machine Learning Fundamentals, chapter 11 (Neural Networks).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_neural_networks.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

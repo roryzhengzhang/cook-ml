@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 A modest photo of 224 by 224 pixels in color has about 150,000 numbers in it. Connect each of them to a thousand hidden units and the first layer alone needs 150 million weights. Worse, the network would have to learn what an edge looks like separately for every place an edge could be.
 
-Images come with structure that makes most of those weights unnecessary. Nearby pixels belong together, and a pattern means the same thing wherever it shows up. Convolutional layers build both facts in. [Machine Learning Basics](/tutorials/machine-learning-basics/neural-networks/#convolutional-networks) introduced a single filter sliding over a digit. This chapter covers what you need to read and design real convolutional networks, including how shapes change from layer to layer and how much of the image each unit can see.
+Images come with structure that makes most of those weights unnecessary. Nearby pixels belong together, and a pattern means the same thing wherever it shows up. Convolutional layers build both facts in. [Machine Learning Fundamentals](/tutorials/machine-learning-basics/neural-networks/#convolutional-networks) introduced a single filter sliding over a digit. This chapter covers what you need to read and design real convolutional networks, including how shapes change from layer to layer and how much of the image each unit can see.
 
 ## Two assumptions
 

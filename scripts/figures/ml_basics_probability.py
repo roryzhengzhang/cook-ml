@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 1 (Probability and Statistics).
+"""Figures for Machine Learning Fundamentals, chapter 1 (Probability and Statistics).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_probability.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

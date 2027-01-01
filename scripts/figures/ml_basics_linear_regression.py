@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 2 (Linear Regression).
+"""Figures for Machine Learning Fundamentals, chapter 2 (Linear Regression).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_linear_regression.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

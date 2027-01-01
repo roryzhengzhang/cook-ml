@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 10 (Dimensionality Reduction).
+"""Figures for Machine Learning Fundamentals, chapter 10 (Dimensionality Reduction).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_dimensionality_reduction.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

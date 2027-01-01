@@ -26,7 +26,7 @@ The same thing happens with our small digits. We trained a network with about 30
 
 The architecture, the optimizer and the number of parameters were identical. So none of them alone can explain why the first network generalizes. What differs is the data. True labels were fitted four times as fast, which fits the view that gradient descent finds simple, shared patterns first and only then starts memorizing what's left.
 
-This is also why [early stopping](/tutorials/machine-learning-basics/generalization/#hyperparameter-search) works, and why very large networks can do fine without much explicit regularization. Machine Learning Basics touches on the related phenomenon of [double descent](/tutorials/machine-learning-basics/generalization/#ridge-regression).
+This is also why [early stopping](/tutorials/machine-learning-basics/generalization/#hyperparameter-search) works, and why very large networks can do fine without much explicit regularization. Machine Learning Fundamentals touches on the related phenomenon of [double descent](/tutorials/machine-learning-basics/generalization/#ridge-regression).
 
 ## Data augmentation
 

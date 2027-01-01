@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 4 (Logistic Regression).
+"""Figures for Machine Learning Fundamentals, chapter 4 (Logistic Regression).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_logistic_regression.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

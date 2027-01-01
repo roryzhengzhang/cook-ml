@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 6 (Evaluation in Practice).
+"""Figures for Machine Learning Fundamentals, chapter 6 (Evaluation in Practice).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_evaluation_in_practice.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

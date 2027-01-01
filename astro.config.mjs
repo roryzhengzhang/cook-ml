@@ -90,7 +90,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Tutorials', link: '/tutorials/' },
         {
-          label: 'Machine Learning Basics',
+          label: 'Machine Learning Fundamentals',
           items: seriesSidebar('machine-learning-basics'),
         },
         {

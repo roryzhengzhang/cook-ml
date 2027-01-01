@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 6 (Naive Bayes).
+"""Figures for Machine Learning Fundamentals, chapter 6 (Naive Bayes).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_naive_bayes.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

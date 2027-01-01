@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 9 (Clustering).
+"""Figures for Machine Learning Fundamentals, chapter 9 (Clustering).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_clustering.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.

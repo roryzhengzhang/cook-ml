@@ -1,5 +1,5 @@
 ---
-title: "Machine Learning Basics"
+title: "Machine Learning Fundamentals"
 description: "The core ideas of a first machine learning course, explained in plain language with examples small enough to work by hand."
 sidebar:
   order: 0

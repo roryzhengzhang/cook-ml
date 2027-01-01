@@ -1,4 +1,4 @@
-"""Figures for Machine Learning Basics, chapter 7 (Support Vector Machines).
+"""Figures for Machine Learning Fundamentals, chapter 7 (Support Vector Machines).
 
 Run from the repo root:  python3 scripts/figures/ml_basics_support_vector_machines.py
 Writes 18g-*.png to public/images/machine-learning-basics/ and prints every number the chapter quotes.
