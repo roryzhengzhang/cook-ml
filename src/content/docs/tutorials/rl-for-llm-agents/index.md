@@ -59,4 +59,4 @@ The [project notebook](/tutorials/rl-for-llm-agents/notebook/) follows O-17 from
 
 ## Related tutorials
 
-[LLM Fundamentals](/tutorials/llm-fundamentals/) explains token probabilities, decoding, and post-training. [LLM Deep Dive](/tutorials/llm-deep-dive/) develops the systems ideas behind checkpointing, efficient adaptation, and distributed training.
+[Reinforcement Learning Fundamentals](/tutorials/rl-fundamentals/) builds up the underlying ideas, from value functions to policy gradients and PPO. [LLM Fundamentals](/tutorials/llm-fundamentals/) explains token probabilities, decoding, and post-training. [LLM Deep Dive](/tutorials/llm-deep-dive/) develops the systems ideas behind checkpointing, efficient adaptation, and distributed training.

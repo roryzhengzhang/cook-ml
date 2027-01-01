@@ -86,12 +86,20 @@ export default defineConfig({
       sidebar: [
         { label: 'Tutorials', link: '/tutorials/' },
         {
+          label: 'Machine Learning Basics',
+          items: seriesSidebar('machine-learning-basics'),
+        },
+        {
           label: 'LLM Fundamentals',
           items: seriesSidebar('llm-fundamentals'),
         },
         {
           label: 'LLM Deep Dive',
           items: seriesSidebar('llm-deep-dive'),
+        },
+        {
+          label: 'Reinforcement Learning Fundamentals',
+          items: seriesSidebar('rl-fundamentals'),
         },
         {
           label: 'Training Tool-Using Agent With RL',
