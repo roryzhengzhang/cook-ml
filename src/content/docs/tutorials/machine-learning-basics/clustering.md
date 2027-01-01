@@ -85,9 +85,9 @@ K-means only ever makes small improvements to whatever it was given. It stops wh
 
 In the second result, one center is stuck between two bunches and covers both, while two others share a bunch that only needed one. It would be better to send one of that pair over to help. But to get there, a center would have to cross empty space, and $J$ would get worse along the way. Neither step ever looks at a completely different arrangement like that, so the result depends on where the centers started.
 
-On our customers, we started 1,000 runs from four randomly chosen customers each. About 21% of them got stuck in a bad result. The fix is almost embarrassingly simple. Run the method many times and keep the run with the smallest $J$. You can compare runs this way because they all use the same data and the same $k$.
+On our customers, we started 1,000 runs from four randomly chosen customers each. About 21% of them got stuck in a bad result. The fix is to run the method many times and keep the run with the smallest $J$. You can compare runs this way because they all use the same data and the same $k$.
 
-You can also start more carefully. **K-means++** spreads the starting centers out. The first is a random point. Each later one is also drawn at random, but a point's chance of being picked is proportional to its squared distance from the nearest center so far. Take the six numbers again and suppose the first center lands on 1. The squared distances are 0, 1, 4, 81, 100 and 121, which add up to 307. That gives a $302/307$ chance, about 98%, that the second center falls among 10, 11 and 12.
+You can also start more carefully. **K-means++** spreads the starting centers out. The first is a random point. Each later one is also drawn at random, but a point's chance of being picked is proportional to its squared distance from the nearest center so far. Take the six numbers again and suppose the first center lands on 1. The squared distances are 0, 1, 4, 81, 100 and 121, which add up to 307, and 302 of that belongs to 10, 11 and 12. That gives a $302/307$ chance, about 98%, that the second center is one of those three.
 
 Picking the farthest point every time sounds even better, but it would chase outliers. The randomness makes that less likely. On the customers, K-means++ cut the share of bad runs from 21% to about 6%. That isn't zero, so people still use several starts.
 
@@ -111,7 +111,7 @@ $$
 s = \frac{b - a}{\max(a, b)}
 $$
 
-A score near 1 means the point is snug in its group. Around 0 it sits on a border, and below 0 it would be closer to the neighbors. Take the number 3 from the six we clustered above. Its average distance to 1 and 2 is 1.5, and to 10, 11 and 12 it's 8, so it scores $6.5/8 \approx 0.81$.
+A score near 1 means the point is snug in its group. Around 0 it sits on a border, and below 0 it would be closer to the neighbors. Take the number 3 from the six we [clustered with K-means](#k-means). Its average distance to 1 and 2 is 1.5, and to 10, 11 and 12 it's 8, so it scores $6.5/8 \approx 0.81$.
 
 Averaged over all 120 customers, the silhouette peaks at four clusters with 0.70. Like K-means, it prefers compact, round groups, and it will mark down a long thin cluster that is perfectly real. It also can't score $k = 1$, since there is no other cluster to compare with, so it never gets to say that there's only one group.
 

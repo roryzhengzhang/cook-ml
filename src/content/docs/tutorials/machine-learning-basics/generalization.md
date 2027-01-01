@@ -60,7 +60,7 @@ Since the data is made up, we can collect 24 new readings, fit the same model ag
 
 ![The same models refitted on 25 samples](/images/machine-learning-basics/18c-refitted-curves.png)
 
-The lines barely move from one round to the next, and they all make the same mistake. An error that stays after you average over many training sets is called **bias**. Here it's there because a line can't follow the curve. A flexible model can have bias too if something holds it back, as we'll see with ridge.
+The lines barely move from one round to the next, and they all make the same mistake. An error that stays after you average over many training sets is called **bias**. Here it's there because a line can't follow the curve. A flexible model can have bias too if something holds it back, as we'll see with [ridge regression](#ridge-regression).
 
 Nothing is holding degree 12 back, and it has almost no bias. Average its curves and you land very near the truth. Any single curve, though, can be far off, and a single curve is all you get in practice. How much the predictions move around from one training set to another is the **variance** of the model. It's the same [variance](/tutorials/machine-learning-basics/probability-and-statistics/#variance-and-standard-deviation) as before, now measured on predictions.
 
@@ -68,7 +68,7 @@ A more flexible model usually has less bias and more variance. Underfitting is m
 
 With real data you can't draw fresh training sets at will, so these two are rarely measured directly. They still help you decide what to try next. Better features or a more flexible model can bring bias down. More data mostly helps with variance, and so does holding the model back.
 
-This table puts the two problems next to each other.
+Here is how to tell the two problems apart, and what to try for each.
 
 | | Underfitting | Overfitting |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ Here is the degree-12 model again on the same 24 readings, with three settings o
 
 A tiny penalty gets rid of the wild weights, and test error falls almost to the level of degree 4. At 10 the penalty is too strong and the model underfits. It still has all the powers it needs to follow the curve, but using them costs too much. The penalty has given it bias. What we want is a little of that bias in return for a big cut in variance.
 
-Scale the features before doing this. A weight's size depends on its feature's units. Switch a length from meters to millimeters and its weight gets a thousand times smaller, so the penalty would hardly touch it. The intercept $b$ is left out of the penalty, since it only sets the overall level.
+Scale the features before adding a penalty, because a weight's size depends on its feature's units. If you switch a length from meters to millimeters, its weight gets a thousand times smaller and the penalty hardly touches it. The intercept $b$ is left out of the penalty, since it only sets the overall level.
 
 Ridge has a formula much like [the normal equation](/tutorials/machine-learning-basics/linear-regression/#several-features). If we first subtract the mean from every column of $X$ and from the labels $y$, the best weights are
 
@@ -242,7 +242,7 @@ Something has to choose $\lambda$, and the training data can't, because it would
 
 The simplest search is to list a few values and try them all. For penalties, step by factors of ten, like 0.01, 0.1, 1 and 10, since going from 1 to 2 rarely matters while going from 0.01 to 1 might. With two hyperparameters you try every pair, which is called **grid search**.
 
-Grids get expensive fast. Five values each for four hyperparameters already make 625 combinations. They're also wasteful when only one setting really matters, since a three-by-three grid trains nine models but tests just three values of it. **Random search** draws each combination at random, so nine runs try nine different values. If you only want something in the best 5% of all combinations, 60 random tries will hit at least one about 95% of the time. If you searched the wrong range, though, even the best 5% may be poor.
+Grids get expensive fast. Five values each for four hyperparameters already make 625 combinations. They're also wasteful when only one setting really matters, since a three-by-three grid trains nine models but tests just three values of it. **Random search** draws each combination at random, so nine runs try nine different values. If you only want something in the best 5% of all combinations, 60 random tries will hit at least one about 95% of the time, because the chance that all 60 miss is $0.95^{60}$, or about 5%. If you searched the wrong range, though, even the best 5% may be poor.
 
 For models trained by [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent), the number of steps is a hyperparameter too, and it can be tuned during a single run. Starting from zero, the weights need many steps to grow large, so stopping early holds them back in much the same way as ridge. You check the validation error as you go and keep the weights from the best point, which is **early stopping**.
 

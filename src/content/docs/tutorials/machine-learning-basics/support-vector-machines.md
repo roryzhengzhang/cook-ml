@@ -39,7 +39,7 @@ $$
 \min_{w,\,b} \; \frac{1}{2} \lVert w \rVert^2 \quad \text{such that} \quad y^{(i)} \left( w \cdot x^{(i)} + b \right) \ge 1 \text{ for every } i
 $$
 
-Squaring the length and halving it doesn't change which $w$ wins. It just makes the slope easier to work with. The whole problem is shaped like a bowl, so there is a single best boundary and a solver won't get stuck on a worse one.
+Squaring the length and halving it doesn't change which $w$ is best. It just makes the slope easier to work with. The whole problem is shaped like a bowl, so there is a single best boundary and a solver won't get stuck on a worse one.
 
 For the peaches, the answer is $w = (0.3, 0.4)$ and $b = -3.5$. The length of $w$ is $\sqrt{0.09 + 0.16} = 0.5$, which puts the margin at $1 / 0.5 = 2$.
 
@@ -71,7 +71,7 @@ A slack of zero means the point is on the edge of the gap or clear of it. Betwee
 
 Now that points can sit inside the gap, the margin can't be the distance to the nearest one anymore. From here on it means the distance from the boundary to the edge of the gap, where the score is $+1$ or $-1$. That's still $1 / \lVert w \rVert$.
 
-The number $C$ sets the price of slack, and we can use it to check whether the odd peach is worth chasing. The narrow line has $w = (3, 4)$ and no slack, so it costs $\frac{1}{2} \times 25 = 12.5$ whatever $C$ is. If we keep the old wide line instead, the weights cost only $\frac{1}{2} \times 0.25 = 0.125$. The odd peach scores $-0.8$ there, so its slack is 1.8. At $C = 1$ the wide line costs $0.125 + 1.8 = 1.925$ and easily wins. At $C = 1000$ that same slack costs 1,800, and the narrow line is the cheaper one.
+The number $C$ sets the price of slack, and we can use it to check whether the odd peach is worth chasing. The narrow line has $w = (3, 4)$ and no slack, so it costs $\frac{1}{2} \times 25 = 12.5$ whatever $C$ is. If we keep the old wide line instead, the weights cost only $\frac{1}{2} \times 0.25 = 0.125$. The odd peach scores $-0.8$ there, so its slack is 1.8. At $C = 1$ the wide line costs $0.125 + 1.8 = 1.925$, far less than 12.5, so the SVM keeps it. At $C = 1000$ that same slack costs 1,800, and the narrow line is the cheaper one.
 
 ![The same peaches under three values of C](/images/machine-learning-basics/18g-soft-margins.png)
 
@@ -244,7 +244,7 @@ Because gamma and $C$ affect each other, they're usually searched together by cr
 <p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#training-cost" data-from="A kernel compares examples in pairs" data-to="100,000 examples need 80 GB.">Why does ten times more data make a kernel SVM far more than ten times as expensive?</p>
 </aside>
 
-Kernels save us from building features, and in exchange we pay for the number of examples.
+Kernels save us from building features, but their cost grows quickly with the number of examples.
 
 A kernel compares examples in pairs, so $n$ training examples have $n^2$ similarities. Stored as 8-byte numbers, the full table for 10,000 examples takes 0.8 GB, and 100,000 examples need 80 GB. Good solvers recompute parts of it as needed, but the work still grows at least roughly with the square of $n$.
 

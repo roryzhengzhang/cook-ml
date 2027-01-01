@@ -131,7 +131,7 @@ $$
 
 So the columns of $V$ are the eigenvectors of $S$, which makes them the principal directions. The variance along direction $j$ is $D_{jj}^2/(n-1)$, and the positions of all the examples are $X_c V = U D$.
 
-For the five people above, the singular values are $\sqrt{72} \approx 8.49$ and $\sqrt{8} \approx 2.83$. Squaring them and dividing by 4 gives back 18 and 2.
+For the five people in the example, the singular values are $\sqrt{72} \approx 8.49$ and $\sqrt{8} \approx 2.83$. Squaring them and dividing by 4 gives back 18 and 2.
 
 Skipping the covariance matrix avoids some rounding error, since squaring the data makes small values even smaller next to large ones. It also saves memory when there are far more columns than rows, because the covariance matrix has a row and a column for every feature. When rows far outnumber columns, though, that matrix is small and going through it is often faster. scikit-learn does so by default for the digits in the next section.
 
@@ -141,7 +141,7 @@ Skipping the covariance matrix avoids some rounding error, since squaring the da
 
 Before we can drop components, we need to know how much each one carries. PCA gives us the variance along every component, and dividing by the total turns those into shares. They're called the **explained variance ratios**.
 
-For the five people, the first component has $18 / (18 + 2) = 90\%$ of the variance. We could store one number per person and keep 90% of the spread.
+For the [five people](#principal-component-analysis) we measured, the first component has $18 / (18 + 2) = 90\%$ of the variance. We could store one number per person and keep 90% of the spread.
 
 Images make a better test because they have many more features. We'll use the 1,797 [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5. Each scan is 8 pixels by 8, so it has 64 features, and a pixel's value runs from 0 for blank to 16 for full ink.
 
@@ -174,7 +174,7 @@ $$
 \hat{x} = \bar{x} + s_1 v_1 + s_2 v_2 + \dots + s_k v_k
 $$
 
-where $s_j$ is the position along component $v_j$. The first of our five people had a position of −4.24. Moving that far along (0.707, 0.707) from (170, 170) lands on (167, 167). The real person was (166, 168), so we're off by 1 cm in each. The second person, (168, 166), is rebuilt as (167, 167) too. What told them apart was in the component we dropped.
+where $s_j$ is the position along component $v_j$. The first of our [five people](#principal-component-analysis) is 4 cm below the average height and 2 cm below the average arm span, which gives a position of $0.707 \times (-4) + 0.707 \times (-2) \approx -4.24$. Moving that far along (0.707, 0.707) from (170, 170) lands on (167, 167). The real person was (166, 168), so we're off by 1 cm in each. The second person, (168, 166), is rebuilt as (167, 167) too. What told them apart was in the component we dropped.
 
 The same thing works on the digits. Every image starts as the average of all the scans, and each component adds or removes ink in its own pattern.
 

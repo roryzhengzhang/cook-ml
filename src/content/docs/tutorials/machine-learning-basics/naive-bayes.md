@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Logistic regression learns where two classes separate, and that's all it learns. It never describes what either class looks like. You could ask it whether a message is spam, but it has no idea what a typical spam message contains.
+Logistic regression learns where two classes separate, and nothing more. You can ask it whether a message is spam, but it has no idea what a typical spam message contains.
 
 We could start from the other end. Describe each class separately, then ask which description fits a new case better. Training becomes very easy, because describing a class mostly means counting and averaging. Adding a new class later is easy too, since the descriptions of the old ones don't change.
 
@@ -21,7 +21,7 @@ Two things stand in the way. We need a rule for turning "this looks like somethi
 
 Data usually tells us how often each class produces some piece of evidence. What we want to know runs the other way. Given the evidence, how likely is each class? The two are easy to mix up, and they can be very far apart.
 
-Medical tests are the classic case. Take a disease that 1% of people have, and a test that comes back positive for 90% of the sick and for 5% of the healthy. These numbers are made up. Your test is positive. Many people would guess that they have about a 90% chance of being sick.
+Medical tests are the classic case. Take a disease that 1% of people have, and a test that comes back positive for 90% of the sick and for 5% of the healthy. These numbers are made up. If your test comes back positive, you might guess that you have about a 90% chance of being sick.
 
 Count it out for 10,000 people. About 100 are sick, and 90 of them test positive. Of the 9,900 healthy people, 5% test positive as well, and that's 495. So 585 people get a positive result and only 90 of them are sick, which is about 15%. In the language of [precision and recall](/tutorials/machine-learning-basics/evaluation-metrics/#precision-and-recall), the test has a recall of 90% and a precision of 15%.
 
@@ -39,7 +39,7 @@ The bottom is the overall chance of a positive test. It adds up both ways of get
 
 What we believed before the test, 1%, is called the **prior**. The 15% we end up with is the **posterior**. In between sits $P(+ \mid \text{sick})$, which says how well the class explains the evidence. It's the same idea as the [likelihood](/tutorials/machine-learning-basics/logistic-regression/#maximum-likelihood) we used for coin flips.
 
-The prior can matter as much as the test. If you see a doctor because you already have symptoms, and 30% of patients like you have the disease, the same positive result means an 89% chance.
+The prior can matter as much as the test. If you see a doctor because you already have symptoms, and 30% of patients like you have the disease, the same positive result means an 89% chance, since $0.9 \times 0.3 / (0.9 \times 0.3 + 0.05 \times 0.7) \approx 0.89$.
 
 ## Generative classifiers
 
@@ -83,7 +83,7 @@ A famous dataset has petal measurements for iris flowers. We took two species th
 
 A petal of 5 cm has a density of 0.273 under the versicolor curve and 0.437 under the virginica one. The species are equally common in this data, so the priors cancel and the probability of virginica is $0.437 / (0.273 + 0.437)$, about 62%. The answer flips at 4.91 cm, halfway between the two means.
 
-That 50-50 prior only reflects how the flowers were collected. In a field where versicolor is four times as common, the same petal has just a 29% chance of being virginica, and the cutoff moves up to 5.18 cm.
+That 50-50 prior only reflects how the flowers were collected. In a field where versicolor is four times as common, the two densities are weighted by 0.8 and 0.2. The same petal then has just a 29% chance of being virginica, and the cutoff moves up to 5.18 cm.
 
 With several features, we also have to say how they move together. Flowers with long petals tend to have wide ones. The **covariance matrix** holds the spread of every feature along with a number for each pair that says how strongly the two rise and fall together. In a plot of two features, it makes the bell's outline an ellipse that can stretch and tilt. Fitting one of these bells to each class is called **Gaussian discriminant analysis**.
 
@@ -105,7 +105,7 @@ $$
 
 The symbol $\prod$ means "multiply all of these", the way $\sum$ means "add". Now twenty yes-or-no features need 20 probabilities per class in place of a million. For 100 measurements, you store 100 means and 100 standard deviations. Each feature is handled alone, so training takes a single pass through the data.
 
-The words "within a class" matter. Over all your mail, "free" and "prize" clearly go together, because both are common in spam. That's allowed. The assumption says that once you know an email is spam, seeing "free" tells you nothing more about whether "prize" is in there too. That's still false, of course. Spammers write "free prize" as a phrase. This is the **naive** part.
+The words "within a class" matter. Over all your mail, "free" and "prize" clearly go together, because both are common in spam. That's allowed. The assumption says that once you know an email is spam, seeing "free" tells you nothing more about whether "prize" is in there too. That's still false, of course, since spammers write "free prize" as a phrase. It's the reason the method is called **naive**.
 
 Flowers break the assumption too. Within each species, longer sepals come with longer petals, with a correlation of 0.75 for versicolor and 0.86 for virginica. (On an iris, the sepals are the three large outer parts that look like petals, and a correlation of 1 would put every flower exactly on a line.)
 
@@ -160,7 +160,7 @@ Everything a small filter needs to know fits in one table. We made up ten traini
 
 A new email says "free lunch now".
 
-With add-one smoothing, the filter gives that email a 37% chance of being spam, so it goes to the inbox. Swap "lunch" for "prize" and the chance jumps to 84%. The same filter in NumPy adds logs, as a real one would.
+Each class has 6 words, and add-one smoothing adds one more for each of the five in the vocabulary, so we divide every count by 11. For "free", "lunch" and "now", spam has probabilities of 4/11, 1/11 and 2/11, and normal mail has 1/11, 3/11 and 3/11. Multiply each set together and then by its prior, and spam's share of the total is 37%, so the email goes to the inbox. Swap "lunch" for "prize" and the chance jumps to 84%. The same filter in NumPy adds logs, as a real one would.
 
 ```python
 import numpy as np
@@ -212,7 +212,7 @@ You may hear that lasso believes many weights are exactly zero. The Laplace prio
 
 Features that say the same thing should count once. Naive Bayes can't tell that they're related, so it treats each one as fresh evidence and grows surer than it has any right to be.
 
-It's like hearing a rumor from five friends who all got it from the same person. Suppose a word is four times as common in spam as in normal mail, and the priors are equal. Seeing it gives an 80% chance of spam. Now suppose the word always comes as part of a fixed phrase, and the other words in the phrase are just as lopsided.
+It's like hearing a rumor from five friends who all got it from the same person. Suppose a word is four times as common in spam as in normal mail, and the priors are equal. Seeing it gives an 80% chance of spam, because the odds are 4 to 1. Now suppose the word always comes as part of a fixed phrase, and the other words in the phrase are just as lopsided.
 
 | Words in the phrase | Probability the model gives | What the evidence supports |
 | --- | --- | --- |
@@ -242,7 +242,7 @@ Naive Bayes and logistic regression can end up with the same kind of linear scor
 
 Models that go straight for $P(y \mid x)$, as logistic regression does, are called **discriminative**. They assume less about the data, and in return they usually need more of it before they settle down. A generative model's assumptions make up for having few examples. That's a good deal while the assumptions are roughly right. Once there's plenty of data, a wrong assumption is just a source of error that won't go away.
 
-The two approaches compare like this.
+The table sums up the difference.
 
 | | Generative | Discriminative |
 | --- | --- | --- |

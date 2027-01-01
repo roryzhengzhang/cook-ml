@@ -27,7 +27,7 @@ $$
 
 Each feature $x_j$ gets its own **weight** $w_j$, which says how much the prediction changes when that feature goes up by one. The **intercept** $b$ is the prediction when every feature is zero. For the taxi, that's the \$3 you owe before the car moves. This kind of calculation is called a weighted sum, and you'll often see it shortened to $\hat{y} = w \cdot x + b$.
 
-The weights and the intercept are the model's **parameters**, the numbers that get set during training. With a taxi, somebody printed them on the door. Usually nobody knows them. It's as if you only had a pile of old receipts and had to work out the rates.
+The weights and the intercept are the model's **parameters**, the numbers that get set during training. A taxi has them printed on the door. Usually nobody knows them, and we're like a passenger with a pile of old receipts, trying to work out the rates.
 
 With one feature, the model is a straight line, and the weight is its slope.
 
@@ -211,7 +211,7 @@ You have to think of these columns yourself. Squares also get out of hand outsid
 
 ## Regression metrics
 
-Once a model is fitted, we want to tell someone how good it is. The number should be easy to read, and it should reflect the mistakes they care about.
+Once a model is fitted, someone will ask how good it is. The answer should be a number that's easy to read and reflects the mistakes they care about.
 
 The **mean absolute error**, or MAE, is the average size of a miss. The **root mean squared error**, or RMSE, is the square root of the mean squared error. Taking the root brings it back to the units of the label, but large misses still count for more.
 
@@ -222,7 +222,7 @@ Suppose two apps each predict five deliveries. The first is off by 4 minutes eve
 | Always off by 4 | 4.0 | 4.0 |
 | Off by 1, 1, 1, 1 and 16 | 4.0 | 7.2 |
 
-MAE can't tell these two apart, which is a problem if a 16-minute miss means cold food and a refund. RMSE can. On the other hand, a few freak cases can take over the RMSE and make a model look bad on ordinary days. Reporting both helps, since an RMSE far above the MAE means a few misses are much larger than the rest.
+MAE can't tell these two apart, which is a problem if a 16-minute miss means cold food and a refund. RMSE can, because squaring makes the 16 count for far more than the 1s. On the other hand, a few freak cases can make up most of the RMSE and make a model look bad on ordinary days. Reporting both helps, since an RMSE far above the MAE means a few misses are much larger than the rest.
 
 Neither number means much without knowing how hard the problem is. **R²** compares the model with [the mean baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines):
 
@@ -232,7 +232,7 @@ $$
 
 The bottom is the squared error you'd get by always predicting the mean. A perfect model scores 1. One that does no better than the mean scores 0, and on new data a bad model can go below 0.
 
-R² has no units, so people like to compare it across projects, and that often misleads. Say a rent model has an RMSE of \$120. Across a whole city, where rents have a standard deviation of \$500, that's an R² of 0.94. In one neighborhood where they vary by only \$150, the same \$120 gives 0.36.
+R² has no units, so people like to compare it across projects, and that often misleads. Say a rent model has an RMSE of \$120. Across a whole city, where rents have a standard deviation of \$500, that's an R² of $1 - 120^2/500^2$, or 0.94. In one neighborhood where they vary by only \$150, the same \$120 gives $1 - 120^2/150^2 = 0.36$.
 
 Training R² is even less trustworthy, because adding a column can never lower it. We made 30 rows with one useful feature and got a training R² of 0.55. Then we added 20 columns of random numbers, and it rose to 0.93. On 2,000 new rows, the first model scored 0.55 and the padded one −0.32. Whichever metric you pick, report it on [a test set](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
 

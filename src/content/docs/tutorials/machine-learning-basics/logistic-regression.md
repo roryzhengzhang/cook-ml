@@ -15,7 +15,7 @@ That matters as soon as somebody has to act on the answer. You'd treat a 51% cha
 
 ## Linear scores for classes
 
-We already have a model that turns features into a number, so it's fair to ask whether we can reuse it for yes or no questions. Write "yes" as 1 and "no" as 0, fit a line by [least squares](/tutorials/machine-learning-basics/linear-regression/#least-squares), and read the result as a probability.
+We already have a model that turns features into a number, so it's fair to ask whether we can reuse it for yes-or-no questions. Write "yes" as 1 and "no" as 0, fit a line by [least squares](/tutorials/machine-learning-basics/linear-regression/#least-squares), and read the result as a probability.
 
 To see how that goes, here are ten made-up students, with the hours each one studied for an exam and whether they passed.
 
@@ -55,7 +55,7 @@ $$
 z = 0.677x - 3.72
 $$
 
-where $x$ is the hours studied. How those two numbers were found comes later. Take a student who studied 9 hours. The score is $0.677 \times 9 - 3.72 \approx 2.37$, and the sigmoid turns that into a 91% chance of passing.
+where $x$ is the hours studied. The section on [maximum likelihood](#maximum-likelihood) shows where those two numbers come from. Take a student who studied 9 hours. The score is $0.677 \times 9 - 3.72 \approx 2.37$, and the sigmoid turns that into a 91% chance of passing.
 
 ![The sigmoid function](/images/machine-learning-basics/18d-sigmoid-and-exam-fit.png)
 
@@ -175,7 +175,7 @@ $$
 \frac{\partial L}{\partial w_j} = (p - y)\, x_j \qquad \frac{\partial L}{\partial b} = p - y.
 $$
 
-Linear regression with squared error has the same gradient, apart from a factor of 2 that depends on how you write the loss. What's missing this time is a formula that jumps straight to the best weights. The sigmoid gets in the way, so we go step by step with [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent) or a faster relative of it. At least the loss has a single valley, so we can't get stuck in a bad one.
+Linear regression with squared error has the same gradient, apart from a factor of 2 that depends on how you write the loss. What's missing this time is a formula that jumps straight to the best weights. In linear regression, setting the slopes to zero gave linear equations that a computer can solve directly. With the sigmoid inside, those equations are no longer linear, so we go step by step with [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent) or a faster relative of it. At least the loss has a single valley, so we can't get stuck in a bad one.
 
 Repeated many times on all ten students, these small steps give the numbers we've been using.
 

@@ -263,7 +263,7 @@ Purple is a positive response and green a negative one. The left-to-right filter
 
 We wrote these two filters ourselves. In a real network the filter weights start out random and are learned like any others. Each layer has many filters, and each filter reads all the feature maps of the layer before. The first layers tend to pick up edges and spots, and later ones combine them into larger shapes.
 
-Sharing saves a lot of weights. Going from 64 pixels to a 6 × 6 map takes 2,340 parameters in an ordinary layer and 10 with one filter.
+Sharing saves a lot of weights. Going from 64 pixels to a 6 × 6 map takes 2,340 parameters in an ordinary layer, because each of the 36 outputs needs 64 weights and an intercept. One filter needs 10, nine weights and an intercept, however large the image is.
 
 After a convolution, **pooling** shrinks the map. Max pooling splits it into small blocks, often 2 × 2, and keeps only the largest value in each. That says whether a pattern turned up in the block but not exactly where, so small shifts matter less.
 
@@ -275,7 +275,7 @@ We trained three small networks on the same 1,000 digits, then tested them on 39
 | One convolution, pooling, ordinary output layer | 1,610 | 98% | 59% |
 | Two convolutions, one maximum per final map | 2,510 | 98% | 80% |
 
-On an image only eight pixels wide, one pixel is a big move, and the ordinary network falls apart. The second network's output layer is still tied to positions. The third keeps just the strongest response anywhere in each final map, so it holds up best, and it still loses 18 points. Adding shifted copies of the images to the training data, called **data augmentation**, usually closes more of the gap.
+On an image only eight pixels wide, one pixel is a big move, and the ordinary network drops from 97% to 44%. The second network's output layer is still tied to positions. The third keeps just the strongest response anywhere in each final map, so it holds up best, and it still loses 18 points. Adding shifted copies of the images to the training data, called **data augmentation**, usually closes more of the gap.
 
 Convolution pays off when nearby inputs belong together and the same pattern can appear anywhere, as in images and sound. The columns of a customer table have no such order.
 

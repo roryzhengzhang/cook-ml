@@ -19,7 +19,7 @@ Yes-or-no questions get the most space here, since most of the vocabulary comes 
 <p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#metric-selection" data-from="Training needs a loss" data-to="don&#x27;t have to be the same.">Why might a model be trained on one number and judged by another?</p>
 </aside>
 
-There's no best metric in general, because a score only means something next to the decision it feeds. So it helps to ask first what someone will do with each prediction, and what it costs them when the prediction is wrong. The people who will use the model know this, and the data won't tell you.
+There's no best metric in general, because a score only means something next to the decision it feeds. So it helps to ask first what someone will do with each prediction, and what it costs them when the prediction is wrong. You'll have to ask the people who will use the model, because the data won't tell you.
 
 | What the prediction is for | Metrics that fit |
 | --- | --- |
@@ -32,9 +32,9 @@ There's no best metric in general, because a score only means something next to 
 
 Most of these names are probably new. Each one is explained in its own section below, so for now just notice how much the right-hand column changes with the job.
 
-Training needs a loss that changes smoothly as the weights move, so that gradient descent has a slope to follow. Metrics that count right and wrong answers, or look only at order, don't. Nudge a weight and accuracy usually stays exactly where it was. So we train on something smooth, such as cross entropy, and use the metric afterward to compare models. The number you minimize and the one you report don't have to be the same.
+Training needs a loss that changes smoothly as the weights move, so that gradient descent has a slope to follow. Metrics that count right and wrong answers, or look only at order, don't change that way. Nudge a weight and accuracy usually stays exactly where it was. So we train on something smooth, such as cross entropy, and use the metric afterward to compare models. The number you minimize and the one you report don't have to be the same.
 
-Pick one main metric before you start comparing. With five equal ones, almost every model wins at something. The others can act as limits. You might take the most accurate model that answers in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because 90% can be excellent or worse than doing nothing.
+Pick one main metric before you start comparing. With five equal ones, almost every model wins at something. The others can act as limits. For example, you might take the most accurate model among those that answer in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because 90% can be excellent or worse than doing nothing.
 
 ## Accuracy and rare events
 
@@ -87,7 +87,7 @@ $$
 F_1 = 2 \cdot \frac{\text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}
 $$
 
-This kind of average, called a harmonic mean, stays close to the smaller of the two numbers. A filter that calls every email spam has perfect recall, and if 10% of the mail is spam, its precision is 10%. The ordinary average of those is a respectable 55%. F1 comes out at about 18%, which is closer to how useful the filter is.
+This kind of average, called a harmonic mean, stays close to the smaller of the two numbers. A filter that calls every email spam has perfect recall, and if 10% of the mail is spam, its precision is 10%. The ordinary average of those is a respectable 55%. F1 is $2 \times 0.1 \times 1 / (0.1 + 1)$, about 18%, which is closer to how useful the filter is.
 
 F1 treats precision and recall as equally important, and your problem may not. If you know what the mistakes cost, use the costs.
 
@@ -203,7 +203,7 @@ Recall is measured among the sick, and the false positive rate among the healthy
 
 The right-hand plot is a **precision-recall curve**. It uses the same sliding threshold and shows the precision you get at each level of recall. Random scores give a precision close to the share of positives, so the baseline is no longer a fixed 0.5. It's 10% for the first group and 1% for the second.
 
-To get one number from this curve, people often use **average precision**. Walk down the list from the highest score, write down the precision each time you reach a real positive, and average what you wrote. In our list of seven emails, the spam sits at positions 1, 3 and 5. The precisions there are $1/1$, $2/3$ and $3/5$, which average to about 0.76.
+To get one number from this curve, people often use **average precision**. Walk down the list from the highest score, write down the precision each time you reach a real positive, and average what you wrote. In the [list of seven emails](#roc-curves) we used for AUC, the spam sits at positions 1, 3 and 5. The precisions there are $1/1$, $2/3$ and $3/5$, which average to about 0.76.
 
 Use this curve when positives are rare and someone has to act on each alarm. Just don't compare average precision across datasets with different shares of positives. Ours fell from 0.68 to 0.27 with the same model. And if you've balanced your test set by throwing away negatives, its precision will look much better than what you'll get in real use.
 
@@ -213,7 +213,7 @@ Use this curve when positives are rare and someone has to act on each alarm. Jus
 <p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#calibration" data-from="The two forecasters put the days in exactly the same order" data-to="you'd plan your week around the first">Can two models have the same AUC when only one of them gives believable probabilities?</p>
 </aside>
 
-A model can rank cases well and still give probabilities that mean very little. That's fine if all you need is the order. It's a problem once the numbers go into a decision, like the cost formula above, where 5% has to mean 5%.
+A model can rank cases well and still give probabilities that mean very little. That's fine if all you need is the order. It's a problem once the numbers go into a decision, like the [cost formula](#threshold-selection), where 5% has to mean 5%.
 
 Probabilities are **calibrated** when they match how often things happen. Collect all the days when a forecaster said 30%, and it should have rained on about 30% of them. One rainy day can't show that a 30% forecast was wrong. You need a lot of days.
 
@@ -229,7 +229,7 @@ Two scores do react to this. One is [cross entropy](/tutorials/machine-learning-
 
 Oddly, always saying 38% is calibrated. It's also useless for deciding when to carry an umbrella. Good forecasts need to be calibrated and also to differ from day to day.
 
-A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, and it can go out of date. If the disease becomes rarer, as in the last section, people who score 0.2 will be sick much less than 20% of the time.
+A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, and it can go out of date. If the disease becomes rarer, as it did in our [screening example](#precision-recall-curves), people who score 0.2 will be sick much less than 20% of the time.
 
 ## Percentage errors
 

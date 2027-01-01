@@ -43,7 +43,7 @@ Rectangles are a poor fit for some patterns. If the true boundary runs diagonall
 <p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#split-criteria" data-from="mistakes can miss real progress" data-to="scores the two questions 0.375 and 0.333.">Why don't trees simply choose the question that leaves the fewest mistakes?</p>
 </aside>
 
-A tree could ask thousands of different questions first, so we need a way to rank them. A good question sorts the examples into groups that are less mixed than before. What we need is a number for how mixed a group is, called its **impurity**.
+A tree could ask thousands of different questions first, so we need a way to rank them. A good question sorts the examples into groups that are less mixed than before. We measure how mixed a group is with a number called its **impurity**.
 
 The usual choice for classification is **Gini impurity**. If $p_c$ is the share of class $c$ in a group, then
 
@@ -61,7 +61,7 @@ Let's score one cutoff on ten made-up applicants. Five of them repaid and five d
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Defaulted | yes | yes | no | yes | yes | no | no | yes | no | no |
 
-We ask whether income is at most \$48,000. That puts five people in each group, with four defaults on one side and one on the other. The impurity falls from 0.50 to 0.32, and every other cutoff does worse.
+We ask whether income is at most \$48,000. That puts five people in each group, with four defaults on one side and one on the other. Both groups have a 4-to-1 split, so each has an impurity of $1 - 0.8^2 - 0.2^2 = 0.32$, down from 0.50 before the question, and every other cutoff does worse.
 
 To find the best question, the tree simply tries every cutoff for a feature and keeps the best one. A full tree repeats this for all the features, and then does the same inside each of the two groups.
 
@@ -73,7 +73,7 @@ $$
 
 A class with no examples in the group adds zero. Entropy is also 0 for a pure group, and an even split between two classes gives 1. In our example it falls from 1 to 0.72, and that drop of 0.28 is called the **information gain**. The two measures usually pick similar questions.
 
-You might wonder why we don't just count mistakes. The trouble is that mistakes can miss real progress. Say 40 people repaid and 40 defaulted. One question makes groups of 30/10 and 10/30. Another makes 20/40 and 20/0. Both leave 20 people misclassified. The second question is still better, because everyone in its group of 20 repaid and the tree has nothing left to sort out there. Gini sees the difference and scores the two questions 0.375 and 0.333.
+You might wonder why we don't just count mistakes. The trouble is that mistakes can miss real progress. Say 40 people repaid and 40 defaulted. One question makes groups of 30/10 and 10/30. Another makes 20/40 and 20/0. Both leave 20 people misclassified. The second question is still better, because everyone in its group of 20 repaid and the tree has nothing left to sort out there. Gini sees the difference and scores the two questions 0.375 and 0.333. In the first question, both groups have an impurity of 0.375. In the second, the mixed group of 60 has 0.444 and the pure group of 20 has 0, which averages to 0.333.
 
 Regression has no classes to mix, so a tree looks at how spread out the labels are. It picks the question that lowers their variance the most, which is called **variance reduction**. For example, rents of \$1,500, \$1,600, \$2,000 and \$2,200 have a variance of 81,875. Separate the two cheap ones from the two expensive ones and the weighted average drops to 6,250. Since each leaf predicts a mean, this is the same as minimizing [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions).
 
@@ -99,7 +99,7 @@ $$
 \text{impurity of the leaves} + \alpha \times \text{number of leaves}
 $$
 
-where the first term is averaged over the training examples. It works like the penalties in [ridge](/tutorials/machine-learning-basics/generalization/#ridge-regression) and lasso. A larger $\alpha$ makes each leaf more expensive, so more branches go. We picked $\alpha$ for the loan tree with [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation), and only 4 of the 55 leaves were left. That's the tree you saw at the start of the chapter. Its test error is 13.5%. The best possible rule for this data would still get 11.8% wrong.
+where the first term is averaged over the training examples. It works like the penalties in [ridge](/tutorials/machine-learning-basics/generalization/#ridge-regression) and lasso. A larger $\alpha$ makes each leaf more expensive, so more branches go. We picked $\alpha$ for the loan tree with [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation), and only 4 of the 55 leaves were left. That's [the tree we started with](#decision-trees). Its test error is 13.5%. The best possible rule for this data would still get 11.8% wrong.
 
 ## Bagging
 
@@ -138,11 +138,11 @@ We tried both methods on the 1,797 [handwritten digits](/tutorials/machine-learn
 
 A single tree grown on all the training rows gets about 15% of the test images wrong. That's a bit better than the 17.5% for trees grown on resampled rows, and far behind either ensemble.
 
-Taken one at a time, the forest's trees are clearly worse. They disagree more about which images to get wrong, though, and that wins out in the average. It doesn't always. If only a handful of your features carry any signal, a small random pick will often contain none of them, and letting the trees see more features works better.
+Taken one at a time, the forest's trees are clearly worse. They disagree more about which images to get wrong, though, so averaging cancels more of their mistakes and the forest ends up ahead. Hiding features doesn't always help. If only a handful of your features carry any signal, a small random pick will often contain none of them, and letting the trees see more features works better.
 
 The curves flatten out after 100 trees or so. Extra trees don't make a forest overfit more. They do cost time, so you pick a number large enough for the error to settle.
 
-The bootstrap also gives us a nearly free test. Each tree misses about 37% of the rows, because that's the chance a row never gets drawn. So we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same blind spots as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the grouped or time-ordered splits from chapter 4.
+The bootstrap also gives us a nearly free test. Each tree misses about 37% of the rows, because that's the chance a row never gets drawn. So we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same blind spots as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the [grouped or time-ordered splits](/tutorials/machine-learning-basics/generalization/#cross-validation) from chapter 4.
 
 ## Gradient boosting
 

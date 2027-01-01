@@ -19,9 +19,9 @@ You don't need much of either subject to begin with machine learning. This chapt
 <p data-answer="/tutorials/machine-learning-basics/probability-and-statistics/#distributions" data-from="The height of the curve at one point" data-to="isn&#x27;t a probability.">If a curve has a height of 0.06 at 170 cm, is 6% the chance of being 170 cm tall?</p>
 </aside>
 
-Before something uncertain happens, we can't name its value, but we can often list what might happen and say how likely each outcome is. A quantity like that, whose value depends on chance, is called a **random variable**. The number you roll with a die is one, and so is tomorrow's temperature. The list of its possible values with their probabilities is its **distribution**. For a fair die, that's the numbers 1 to 6 with a probability of 1/6 each.
+We can't say in advance how something uncertain will turn out, but we can often list the possible outcomes and say how likely each one is. A quantity whose value depends on chance is called a **random variable**. The number you roll with a die is one, and so is tomorrow's temperature. The list of its possible values with their probabilities is its **distribution**. For a fair die, that's the numbers 1 to 6 with a probability of 1/6 each.
 
-Probabilities lie between 0 and 1, and over all possible outcomes they add up to 1. For a single case, a probability of 0.3 may seem to say very little. Over many similar cases it has a clear meaning, which is that the thing happens in about 30% of them.
+Probabilities lie between 0 and 1, and over all possible outcomes they add up to 1. A probability of 0.3 doesn't tell you much about a single case. Over many similar cases, it means the thing happens about 30% of the time.
 
 Counts can be listed one by one. If every day has a 30% chance of rain and one day's weather doesn't affect the next, the number of rainy days in ten follows the distribution on the left. Three rainy days is the most likely result, and even that has a probability of only 27%.
 
@@ -128,7 +128,7 @@ Ten heads in a row with a fair coin has a probability of $0.5^{10}$, about 1 in 
 
 It's also an easy assumption to get wrong. If a disk has a 1% chance of failing in a given year, two independent disks would both fail in only 1 year out of 10,000. But if they sit in the same computer, one power surge can take out both, and that will happen far more often than 1 in 10,000. Rows in a table can be tied together in the same way. Ten photos of one patient don't tell you as much as photos of ten patients.
 
-Two quantities that tend to rise and fall together are said to be **correlated**. Height and weight are an example, since taller people tend to be heavier. The **correlation** is a number between −1 and 1 that measures how closely they follow a straight line, and it's 0 when there is no such tendency. It's negative when one tends to fall as the other rises. A correlation of 0 doesn't prove independence, because the quantities could still be linked by a curve. And a strong correlation doesn't say that one causes the other, as we'll see with [ice cream sales](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation).
+Two quantities that tend to rise and fall together are said to be **correlated**. Height and weight are an example, since taller people tend to be heavier. The **correlation** is a number between −1 and 1 that measures how closely they follow a straight line. It's negative when one tends to fall as the other rises, and 0 when there's no straight-line trend either way. A correlation of 0 doesn't prove independence, because the quantities could still be linked by a curve. And a strong correlation doesn't say that one causes the other, as we'll see with [ice cream sales](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation).
 
 ## Sampling error
 
@@ -152,11 +152,11 @@ Say 60% of a city supports a new park, and a poll asks people at random. A yes-o
 
 ![How averages settle down](/images/machine-learning-basics/18n-sampling-error.png)
 
-About 95% of the small polls land between 40% and 80%, so some of them get the majority wrong. The large ones land between 55% and 65%.
+About 95% of the small polls land within two standard errors of 60%, which is between 40% and 80%, so some of them get the majority wrong. The large ones land between 55% and 65%.
 
 The right panel shows something else. Single waiting times there are badly skewed, with many short ones and a few very long ones. Averages of 40 waits form something close to a bell curve anyway. That's the **central limit theorem**. Averages of many independent values are close to normal, whatever shape the values had, as long as extreme values aren't too wild.
 
-Together these give a handy rule. In a reasonably large sample, the average will be within two standard errors of the truth about 95% of the time. Turned around, a range of two standard errors on each side of your average is an approximate 95% **confidence interval**. We rarely know the true $\sigma$, so we use the standard deviation of the sample in its place. The 95% describes the method. About 95 of 100 intervals made this way would contain the true value.
+Together these give a handy rule. In a reasonably large sample, the average will be within two standard errors of the truth about 95% of the time. Turned around, a range of two standard errors on each side of your average is an approximate 95% **confidence interval**. We rarely know the true $\sigma$, so we use the standard deviation of the sample in its place. The 95% describes the method, so if we made 100 intervals this way, about 95 of them would contain the true value.
 
 None of this helps if the sample is lopsided. A poll that only reaches people with landlines can ask a million of them and still be wrong, because the formula only covers the luck of the draw.
 
@@ -174,7 +174,7 @@ Suppose a coin lands heads 60 times in 100 flips. A fair coin gives 60 or more h
 
 The 5.7% is easy to misread. It was computed by assuming that the coin is fair, so it can't tell you how likely that is. To answer that question you'd need to know how common bent coins are in the first place. Missing the cutoff isn't proof of a fair coin either. With only 100 flips, a coin that lands heads 55% of the time would miss the cutoff in about 86% of experiments.
 
-Significant doesn't mean important. With millions of users, a difference of a tenth of a percentage point can be significant and still be too small to matter. It also loses its meaning if you run many tests and report the best one, since 5% of the tests where nothing is going on will pass by luck. An estimate with a confidence interval is often more useful, because it shows how big the effect might be. Tests and intervals usually agree. When a 95% interval for a difference leaves out zero, the p-value is normally below 5%.
+Significant doesn't mean important. With millions of users, a difference of a tenth of a percentage point can be significant and still be too small to matter. Significance also loses its meaning if you run many tests and report the best one, since 5% of the tests where nothing is going on will pass by luck. An estimate with a confidence interval is often more useful, because it shows how big the effect might be. Tests and intervals usually agree. When a 95% interval for a difference leaves out zero, the p-value is normally below 5%.
 
 ## Key takeaways
 

@@ -57,7 +57,7 @@ The same loop works for recall, F1 or AUC, which is why the bootstrap is so hand
 
 A metric tells you how often the model is wrong and nothing about why. Without knowing why, people tend to try whatever they've heard about most recently, usually a bigger model. Reading the mistakes takes an afternoon and often points somewhere else.
 
-**Error analysis** means going through a sample of wrong predictions by hand and sorting them into kinds. Let the kinds come from what you see, and expect to regroup them once or twice. Suppose filter B from the last section also got 46 of 500 validation emails wrong, and we read all 46.
+**Error analysis** means going through a sample of wrong predictions by hand and sorting them into kinds. Let the kinds come from what you see, and expect to regroup them once or twice. Suppose filter B from the [bootstrap example](#bootstrap-confidence-intervals) also got 46 of 500 validation emails wrong, and we read all 46.
 
 | What went wrong | Emails |
 | --- | --- |
@@ -72,7 +72,7 @@ They also suggest what to do. Newsletters might need a new feature, such as whet
 
 Six of the mistakes weren't the filter's fault. Wrong labels are common, and once the model is good they can make up a large part of its remaining errors. Before you correct them, remember that you've only looked at the cases where the model and the label disagree. Some of the emails counted as correct have wrong labels too, and there the filter made the same mistake as the person. Fixing only the first kind makes the score look better than it should.
 
-We used validation emails for a reason. Do all of this on [validation data](/tutorials/machine-learning-basics/generalization/#validation-sets). If you read the test mistakes and then repair them one by one, the test set has become training material.
+Do all of this on [validation data](/tutorials/machine-learning-basics/generalization/#validation-sets), as we did here. If you read the test mistakes and then repair them one by one, the test set has become training material.
 
 ## Performance by group
 

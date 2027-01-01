@@ -21,11 +21,13 @@ Other tasks are easy for people and very hard to write rules for. For example, a
 
 **Machine learning starts from examples instead.** You collect emails that people have already marked as spam or not spam, and a program works out which patterns separate the two. When spammers change their habits, you can collect newer emails and run it again.
 
-The program can only pick up what the examples show. If your collection has no fake delivery notices, the filter has had no chance to learn what one looks like. When a rule is short and known, writing it down is still the better choice.
+The program can only pick up what the examples show. If your collection has no fake delivery notices, the filter has had no chance to learn what one looks like. Learning from examples isn't always the way to go, either. When a rule is short and known, just write it down.
 
 ## Features and labels
 
 Before a program can learn from past cases, each case has to be written down in the same form. For example, suppose we want to predict the monthly rent of an apartment. We can put past rentals in a table, with one row for each apartment and columns for its size, its age and the rent it went for.
+
+<div id="rent-table"></div>
 
 | Apartment | Size (sq ft) | Age (years) | Monthly rent |
 | --- | --- | --- | --- |
@@ -50,9 +52,7 @@ A feature is also no use if we won't know its value when we need the prediction.
 <p data-answer="/tutorials/machine-learning-basics/learning-from-data/#types-of-learning" data-from="A label can be a number and still name a category." data-to="so this is classification.">Is predicting a postal code from a photo of an envelope a regression problem?</p>
 </aside>
 
-Learning problems differ in the kind of answer we're after. For example, a predicted rent can be off by a little or a lot, while an email is either spam or it isn't. Sometimes nobody has an answer to give us at all, and the program has to look for patterns on its own.
-
-Often we already have labels for our old cases, like the rents in the table above. Learning from them is called **supervised learning**.
+Learning problems differ in what the program has to learn from. Often we already have labels for our old cases, like the rents in the [rent table](#rent-table). Learning from them is called **supervised learning**.
 
 There are two main kinds of supervised learning. In **regression**, the model predicts an amount, so a guess can be close or far off. Rent is one example, and so is tomorrow's temperature or the number of minutes a delivery will take. **Classification** means picking a category from a fixed list. A spam filter chooses between spam and not spam, and a photo app might decide whether a picture shows a cat, a dog or a rabbit.
 
@@ -66,9 +66,9 @@ The most common kind is **clustering**, which puts similar cases into the same g
 
 In the first plot, the line gives a predicted rent for any size. The line in the second plot separates the messages that look like spam from the ones that don't.
 
-Clusters come with no right answers to check against. Three groups look obvious in the last plot because we made the data that way. With real customers, two people could reasonably disagree about how many groups there are.
+Three groups look obvious in the last plot because we made the data that way. With real customers, two people could reasonably disagree about how many there are, and there'd be no answer key to settle it.
 
-In **reinforcement learning**, a program tries actions and learns from the rewards that follow. A chess program, for example, might play thousands of games against itself and get a reward only when it wins. It has [a tutorial of its own](/tutorials/rl-fundamentals/).
+In **reinforcement learning**, a program tries actions and learns from the rewards that follow. A chess program, for example, might play thousands of games against itself and get a reward only when it wins. Reinforcement learning has [a tutorial of its own](/tutorials/rl-fundamentals/).
 
 Here is how they compare.
 
@@ -88,7 +88,7 @@ The rest of this chapter stays with supervised learning, and with regression in 
 
 ## Nearest neighbors
 
-If similar cases tend to have similar answers, we can predict a new case by looking up old ones. The **nearest neighbors** method finds the few examples closest to the new one and averages their labels. For classification, those examples vote instead.
+If similar cases tend to have similar answers, we can predict a new case by looking up old ones. The **nearest neighbors** method finds the few examples closest to the new one and averages their labels. In classification the labels are categories, which can't be averaged, so the neighbors vote and the new case gets the most common label among them. For example, if three of the five emails most similar to a new one are spam, we predict that the new one is spam too.
 
 The number of examples we look up is written $k$, which is why the method is often called k-nearest neighbors, or KNN. The prediction is
 
@@ -108,9 +108,9 @@ where $x_1$ is the size and $x_2$ is the age. A third feature would add a third 
 
 Most methods study the examples ahead of time and adjust themselves to fit, which is called **training**. KNN skips that part. It keeps the table and does all the work when a question comes in. That makes it easy to set up, but it can get slow when the table has millions of rows. The next chapter goes the other way and squeezes the whole table into a few numbers.
 
-The table above is enough to price an apartment that isn't in it. Ours has 750 square feet and is 5 years old. If we ignore the age at first, the three closest in size are A, B and C, and their average rent is \$1,700.
+Let's use the [rent table](#rent-table) to price an apartment that isn't in it. Ours has 750 square feet and is 5 years old. We'll take $k = 3$ and look only at size to begin with. The three closest are A with 740 square feet, B with 760 and C with 700. They rent for \$1,500, \$1,600 and \$2,000, so our prediction is the average, \$1,700.
 
-That guess is probably too low. A and B are 45 and 40 years old, and older apartments in the table tend to be cheaper for their size. Ours is only 5.
+That guess is probably too low, because A and B are 45 and 40 years old and ours is only 5. Newer apartments in the table tend to cost more for their size. C, for example, is smaller than ours but only 8 years old, and it already rents for \$2,000. To make a better guess, the distance has to take age into account as well.
 
 ## Feature scaling
 
@@ -118,7 +118,9 @@ That guess is probably too low. A and B are 45 and 40 years old, and older apart
 <p data-answer="/tutorials/machine-learning-basics/learning-from-data/#feature-scaling" data-from="Distance adds up differences" data-to="the feature whose values are more spread out usually wins.">Why can adding a useful feature leave a nearest neighbor prediction unchanged?</p>
 </aside>
 
-Distance adds up differences without knowing what the numbers mean. Forty square feet and forty years count the same, though one is a large closet and the other is most of a building's life. Unless we step in, the feature whose values are more spread out usually wins.
+Distance adds up differences without knowing what the numbers mean or what units they're in. A gap of 40 square feet and a gap of 40 years count the same, even though the first is the size of a large closet and the second is most of a building's life. The units we happen to choose matter too. If we recorded age in months, every age gap would become 12 times larger and age would suddenly count for much more, though nothing about the apartments has changed.
+
+So unless we put the features on a similar scale, the feature whose values are more spread out usually wins. The others are still in the formula, but they have little effect on which neighbors come out closest.
 
 In our table, sizes differ by hundreds and ages only by tens. Compare two of the apartments with ours. B is about the right size but 35 years older, and its distance is
 
@@ -223,11 +225,11 @@ The gap between the two errors is easier to see with more data, so we made up 20
 | 12 | \$143 | \$145 |
 | 150 | \$278 | \$238 |
 
-These are mean absolute errors. With one neighbor, the prediction jumps up and down to hit every training point, including the random part of each rent. That part won't repeat for a new apartment, so the zero turns into \$181. Averaging 12 neighbors smooths much of it out. With all 150, every apartment gets the same prediction, which is just the mean baseline from the last section. Its test error is lower than its training error only because the 50 test apartments happen to have rents closer to the average.
+These are mean absolute errors. With one neighbor, the prediction jumps up and down to hit every training point, including the random part of each rent. That part won't repeat for a new apartment, so the zero turns into \$181. Averaging 12 neighbors smooths much of it out. With all 150, every apartment gets the same prediction, which is just the [mean baseline](#baselines). Its test error is lower than its training error only because the 50 test apartments happen to have rents closer to the average.
 
 Even the best of these models is off by about \$145. We know why, since we added the randomness ourselves. It moves a typical rent by about \$144, and size can't predict any of it. With real data nobody tells you where that floor is.
 
-The split itself needs some care. Shuffling the rows first is usually enough. If the data is sorted by price and you hold back the last quarter, you end up testing on nothing but expensive apartments. When the job is to predict the future, it makes more sense to train on older data and test on newer data. Watch out for apartments listed twice, too. Both copies belong on the same side. Otherwise the model gets to peek at the answer.
+The split itself needs some care. Shuffling the rows first is usually enough. If the data is sorted by price and you hold back the last quarter, you end up testing on nothing but expensive apartments. When the job is to predict the future, it makes more sense to train on older data and test on newer data. Watch out for apartments listed twice, too. Both copies belong on the same side, or the model gets to peek at the answer.
 
 There is one more way to fool yourself, and we have just come close to it. The table makes 12 neighbors look like a good choice. If we pick 12 because it did well on the test set, then the test set helped build the model, and its score is no longer a fair check. Chapter 4 deals with this by setting aside a third group of examples just for making choices.
 
