@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 A metric turns a pile of predictions into a number, and people act on that number. They pick one model over another, decide to launch, or send the team back to work. If the metric ignores something that matters, the winning model may be bad at it and nobody will notice.
 
-Two classifiers can be right equally often and still be very different to live with. One might raise alarms all day over nothing, while the other stays quiet and lets the serious cases through. Counting correct answers can't tell them apart, because it never looks at which answers were wrong. Predicted amounts and ranked lists have blind spots of their own.
+Two classifiers can be right equally often and still be very different to live with. One might raise alarms all day over nothing, while the other stays quiet and lets the serious cases through. Counting correct answers can't tell them apart, because it never looks at which answers were wrong.
 
 Yes-or-no questions get the most space here, since most of the vocabulary comes from them. After that we'll look at amounts, where being off by ten can be harmless or expensive, and at search results, where only the top of the list gets read.
 

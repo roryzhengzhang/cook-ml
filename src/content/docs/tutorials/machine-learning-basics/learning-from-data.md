@@ -25,7 +25,7 @@ The program can only pick up what the examples show. If your collection has no f
 
 ## Features and labels
 
-Before a program can learn from past cases, each case has to be written down in the same form. For apartments, a table does the job.
+Before a program can learn from past cases, each case has to be written down in the same form. For example, suppose we want to predict the monthly rent of an apartment. We can put past rentals in a table, with one row for each apartment and columns for its size, its age and the rent it went for.
 
 | Apartment | Size (sq ft) | Age (years) | Monthly rent |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ Each row is one **example**. The columns we use to make a prediction, here size 
 
 In formulas, $x$ stands for the features of one example and $y$ for its label. Apartment A has $x = (740, 45)$ and $y = 1500$. A prediction gets a hat, so $\hat{y}$ is our guess at $y$. A **model** is whatever turns $x$ into $\hat{y}$.
 
-Someone has to choose the features, and the choice matters a lot. A and B are about the same size as C, yet they rent for hundreds of dollars less. With size alone there would be no way to explain that. Age helps. The table still says nothing about the view or the noisy bar downstairs, so two apartments of the same size and age could still rent for different amounts.
+Someone has to choose the features, and the choice matters a lot. A and B are about the same size as C, yet they rent for hundreds of dollars less. Size can't explain that gap, but age gives a likely reason. A and B are at least 40 years old, while C is only 8. Plenty of other things affect the rent and aren't in the table at all, such as a nice view or a noisy bar downstairs. That's why two apartments of the same size and age can still rent for different amounts.
 
 A feature is also no use if we won't know its value when we need the prediction. The number of days a listing stayed online might say a lot about the rent, but for a new listing that number doesn't exist yet.
 
@@ -50,7 +50,7 @@ A feature is also no use if we won't know its value when we need the prediction.
 <p data-answer="/tutorials/machine-learning-basics/learning-from-data/#types-of-learning" data-from="A label can be a number and still name a category." data-to="so this is classification.">Is predicting a postal code from a photo of an envelope a regression problem?</p>
 </aside>
 
-The kind of answer we want decides which methods we can use and how we judge them.
+Learning problems differ in the kind of answer we're after. For example, a predicted rent can be off by a little or a lot, while an email is either spam or it isn't. Sometimes nobody has an answer to give us at all, and the program has to look for patterns on its own.
 
 Often we already have labels for our old cases, like the rents in the table above. Learning from them is called **supervised learning**. Rent is an amount, so guessing it is a **regression** problem. With spam the answer isn't an amount at all. You're just picking a category, and that's **classification**.
 

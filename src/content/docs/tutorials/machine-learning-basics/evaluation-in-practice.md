@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 A test score squeezes hundreds or thousands of predictions into one number, and a lot gets lost on the way. It doesn't say how much of the result was luck, what the mistakes have in common, or whether they all landed on the same people.
 
-It also describes the past. The test set was collected before launch, from a world in which the model didn't exist yet. Once people start using the model they may react to it in ways no spreadsheet could show, and the cases it sees will slowly stop looking like the ones it learned from.
+It also describes the past. The test set was collected before launch, from a world in which the model didn't exist yet. Once the model is in use, people react to it. Spammers, for example, change their wording to get past a new filter. Over time the cases it sees stop looking like the ones it learned from.
 
 ## Bootstrap confidence intervals
 
@@ -125,7 +125,7 @@ Watch a few other numbers during the test as well, such as complaints, refunds a
 <p data-answer="/tutorials/machine-learning-basics/evaluation-in-practice/#distribution-shift" data-from="The inputs can look perfectly normal" data-to="only the labels give it away.">Which kind of change can't be detected by watching the inputs?</p>
 </aside>
 
-A model assumes that new cases resemble its training data, and the world doesn't hold still for it. Prices rise, a new phone comes out, and spammers read about your filter. The general name for this is **distribution shift**, and it comes in a few forms that call for different responses.
+A model assumes that new cases resemble its training data, and the world doesn't hold still for it. Prices rise, a new phone comes out, and spammers read about your filter. The general name for this is **distribution shift**, and it comes in a few forms.
 
 The simplest is a change in the inputs. A delivery model trained in summer meets its first snow, and it has to guess about conditions it hasn't seen. The balance of the classes can also change. If a disease goes from 10% of patients to 1%, precision drops and the probabilities come out too high, as we saw with [rare positives](/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves).
 

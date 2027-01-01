@@ -258,7 +258,7 @@ People often fit a linear model because they want to know what each feature is w
 
 A coefficient describes how the prediction changes when one feature goes up by one and the other features in the model stay the same. In the model of six rents, size has a coefficient of 2.07. Among apartments of the same age, one more square foot goes with about \$2.07 more rent. Leave age out and the coefficient drops to 1.82, because the larger apartments in that table happen to be a little older, and older ones are cheaper.
 
-Units matter as well. Measure size in square meters and the coefficient becomes about ten times larger, though nothing about apartments has changed. So you can't rank features by their raw coefficients. Standardizing first makes the comparison fairer.
+Units matter as well. Measure size in square meters and the coefficient becomes about ten times larger, though nothing about apartments has changed. So you can't rank features by their raw coefficients. If you standardize the features first, each coefficient tells you how much the rent changes when that feature goes up by one standard deviation, which is a fairer comparison.
 
 ### Correlated features
 

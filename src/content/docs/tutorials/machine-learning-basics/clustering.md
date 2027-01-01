@@ -15,7 +15,7 @@ This chapter covers four methods that disagree about what a group is. We'll spen
 
 ## Grouping without labels
 
-A table with thousands of rows is too much to take in one row at a time. If the rows fall into a handful of groups, you can describe each group instead, and maybe treat each one differently. Stores do this with customers, and biologists do it with cells.
+A table with thousands of rows is too much to take in one row at a time. If the rows fall into a handful of groups, you can describe each group instead, and maybe treat each one differently. A store might send one offer to its regulars and another to people who come twice a year and spend a lot. Biologists use the same idea to sort thousands of cells into types.
 
 What makes this odd is that there is no right answer to check. Ask one person to sort a store's customers and you might get bargain hunters and big spenders. Someone else would split them into weekday and weekend shoppers. Both are sensible, and which one is better depends on what you plan to do with the groups.
 

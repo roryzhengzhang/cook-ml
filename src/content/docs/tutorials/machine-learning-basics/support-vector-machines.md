@@ -244,7 +244,7 @@ Because gamma and $C$ affect each other, they're usually searched together by cr
 <p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#training-cost" data-from="A kernel compares examples in pairs" data-to="100,000 examples need 80 GB.">Why does ten times more data make a kernel SVM far more than ten times as expensive?</p>
 </aside>
 
-Before choosing a method, it helps to know how its cost grows with the data. Kernels save us from building features, and in exchange we pay for the number of examples.
+Kernels save us from building features, and in exchange we pay for the number of examples.
 
 A kernel compares examples in pairs, so $n$ training examples have $n^2$ similarities. Stored as 8-byte numbers, the full table for 10,000 examples takes 0.8 GB, and 100,000 examples need 80 GB. Good solvers recompute parts of it as needed, but the work still grows at least roughly with the square of $n$.
 

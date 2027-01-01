@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-The tables that businesses and hospitals keep are messy. Amounts sit next to categories, one column often matters only because of what another one says, and an effect can switch on all at once when a value passes some limit. A weighted sum has trouble with all of this. It gives every feature a single weight, and that weight applies everywhere.
+The tables that businesses and hospitals keep are messy. Amounts sit next to categories, one column often matters only because of what another one says, and an effect can switch on all at once when a value passes some limit. For example, spending 45% of your income on debt may sink you on a modest salary and hardly matter on a very large one. A weighted sum has trouble with all of this. It gives every feature a single weight, and that weight applies everywhere.
 
 You can help a linear model along by adding squares, interactions and one-hot columns by hand, but then you have to guess which ones are needed. A decision tree finds cutoffs and combinations by itself, by asking the data a sequence of simple questions.
 
@@ -19,7 +19,7 @@ A single tree is easy to read and not very accurate. Most of this chapter is abo
 <p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#decision-trees" data-from="The tree never adds dollars to percentages." data-to="leaves the same training examples on each side.">Why doesn't a decision tree need feature scaling?</p>
 </aside>
 
-Some decisions depend on a few conditions, checked in a sensible order. A **decision tree** stores a prediction rule in that form. It starts with one yes-or-no question about one feature, and the answer decides which question comes next. When the questions run out, you have a prediction.
+A loan officer might look at income first, and ask about debts only when the income is on the low side. A **decision tree** makes predictions in the same way. It starts with one yes-or-no question about one feature, and the answer decides which question comes next. When the questions run out, you have a prediction.
 
 Loans suit this well. We made up 300 past loans with the applicant's income, the share of that income already going to debt payments, and whether the loan was repaid. Here is a tree learned from them.
 

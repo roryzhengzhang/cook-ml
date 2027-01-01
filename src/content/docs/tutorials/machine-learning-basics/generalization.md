@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 Give a model more freedom and its training error goes down, or at worst stays where it was, because the model can always ignore the extra freedom. That means training error will always favor the more flexible model and can't tell us when to stop.
 
-What we care about is how the model does on cases it hasn't seen, which is called **generalization**. A model can fail at this by being too simple for the pattern, or by being so flexible that it learns the accidents of its training data as well as the pattern. Both failures show up as bad predictions, but the cures are different.
+What we care about is how the model does on cases it hasn't seen, which is called **generalization**. A model can fail at this by being too simple for the pattern, or by being so flexible that it learns the accidents of its training data as well as the pattern. Both failures show up as bad predictions, but the cures are different. A model that's too simple needs more flexibility or better features. One that's too flexible needs more data, or something to hold it back.
 
 ## Overfitting and underfitting
 

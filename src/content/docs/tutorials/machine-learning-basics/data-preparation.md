@@ -86,7 +86,7 @@ On the original scale, 87% of the accounts sit in the lowest tenth of the range.
 
 Taking the logarithm turns equal ratios into equal distances. Going from 100 to 1,000 followers is now the same step as going from 1,000 to 10,000, which is often closer to how we think about such numbers. A weight in a linear model then describes what happens when the feature is multiplied by some amount, such as doubled, where before it described one more follower.
 
-The logarithm of zero doesn't exist, so for counts people use $\log(1 + x)$. Negative values need something else. And a feature that already has a straight-line effect on the label is better left alone, since bending it makes the line fit worse.
+The logarithm of zero doesn't exist, so for counts people use $\log(1 + x)$. Negative values, such as an overdrawn bank balance, have no logarithm either. One way around that is to take the logarithm of the size of the number and put the minus sign back afterward, as in $-\log(1 + |x|)$. And a feature that already has a straight-line effect on the label is better left alone, since bending it makes the line fit worse.
 
 ## Categories with many values
 
@@ -146,7 +146,7 @@ Recall jumps from 6% to 81%, which looks like a triumph. But the AUC hasn't move
 
 What did change is what the probabilities mean. The weighted model says 29% on average in a group where 2.2% are positive. If you need [calibrated](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) probabilities, train without weights and [set the threshold from the costs](/tutorials/machine-learning-basics/evaluation-metrics/#threshold-selection). If you've already used a weight $w$, you can roughly undo it by dividing the odds by $w$.
 
-Weights and resampling have their place. Dropping common rows saves a lot of time when there are millions of them. Other kinds of model don't always respond as neatly as logistic regression, and balancing can help some of them. Compare it with the plain model at a well-chosen threshold before you give it credit.
+Weights and resampling have their place. Dropping common rows saves a lot of time when there are millions of them. Balancing can also help other kinds of model. In a decision tree, for example, it changes which questions the tree picks, and lowering the threshold afterward can't do that. Whichever you use, compare it with the plain model at a well-chosen threshold before you give it credit.
 
 Resample only after splitting. Otherwise copies of the same row end up on both sides. With random labels and a nearest neighbor model, oversampling before cross validation gave a recall of 100% on the rare class. Done inside each round, it gave 5%, about what guessing gets. The validation data should keep its natural balance too, or its precision will mean nothing.
 
