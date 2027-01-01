@@ -1,4 +1,4 @@
-"""Chapter 3 figures and numbers: bus stop values and grid world value iteration."""
+"""Chapter 4 figures and numbers: bus stop values and grid world value iteration."""
 import numpy as np
 from rl_fundamentals_style import *
 

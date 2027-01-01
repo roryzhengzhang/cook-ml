@@ -2,7 +2,7 @@
 title: "Reward Learning"
 description: "Getting a reward signal from people: reward misspecification, goal classifiers, inverse RL, preference models, overoptimization and DPO."
 sidebar:
-  order: 14
+  order: 15
   label: "Reward Learning"
 lastUpdated: 2026-12-31
 ---

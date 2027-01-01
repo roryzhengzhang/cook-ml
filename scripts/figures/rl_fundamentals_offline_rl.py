@@ -1,4 +1,4 @@
-"""Chapter 12 figures and numbers: invented values outside the data, expectiles, stitching."""
+"""Chapter 13 figures and numbers: invented values outside the data, expectiles, stitching."""
 import numpy as np
 import torch
 from torch import nn

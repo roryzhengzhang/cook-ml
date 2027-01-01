@@ -1,4 +1,4 @@
-"""Chapter 4 figures and numbers: Monte Carlo, TD and n-step targets."""
+"""Chapter 5 figures and numbers: Monte Carlo, TD and n-step targets."""
 import numpy as np
 from rl_fundamentals_style import *
 

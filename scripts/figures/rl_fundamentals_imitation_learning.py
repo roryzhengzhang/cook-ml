@@ -1,4 +1,4 @@
-"""Chapter 11 figures and numbers: conflicting demonstrations, drift, and DAgger on a simulated road."""
+"""Chapter 12 figures and numbers: conflicting demonstrations, drift, and DAgger on a simulated road."""
 import numpy as np
 import torch
 from torch import nn

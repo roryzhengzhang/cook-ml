@@ -2,14 +2,14 @@
 title: "Actor-Critic Methods"
 description: "Combining a policy with a learned value function: critics, advantage estimates, generalized advantage estimation and the actor-critic loop."
 sidebar:
-  order: 8
+  order: 9
   label: "Actor-Critic"
 lastUpdated: 2026-12-31
 ---
 
 Waiting for a whole episode to play out is an expensive way to judge one action. So much happens afterward that the action's own effect is hard to see. A coach doesn't wait for the end of the season to comment on a pass. They know roughly how promising each position is, and they can tell at once whether the pass made things better.
 
-Actor-critic methods give the policy that kind of coach. One network acts, and a second learns to judge. The judge is a value function trained as in [chapter 4](/tutorials/rl-fundamentals/learning-from-experience/). It makes the policy gradient much less noisy, but it brings its own mistakes along.
+Actor-critic methods give the policy that kind of coach. One network acts, and a second learns to judge. The judge is a value function trained as in [chapter 5](/tutorials/rl-fundamentals/learning-from-experience/). It makes the policy gradient much less noisy, but it brings its own mistakes along.
 
 ## The critic
 

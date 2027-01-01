@@ -2,7 +2,7 @@
 title: "RL in Practice"
 description: "Making RL work on a real problem: framing, choosing a method, debugging, seeds and statistics, and evaluation before deployment."
 sidebar:
-  order: 17
+  order: 18
   label: "RL in Practice"
 lastUpdated: 2026-12-31
 ---
@@ -70,7 +70,7 @@ Some numbers are more informative than the reward curve.
 | The critic explains none of the variation in returns | The advantages are mostly noise |
 | Reward going up while behavior looks wrong | Reward hacking |
 
-The first row has an easy check. With a discount $\gamma$ and rewards between $-r_{\max}$ and $r_{\max}$, no return can be larger in size than $r_{\max}/(1-\gamma)$. The runaway DQN in [chapter 6](/tutorials/rl-fundamentals/deep-q-networks/#what-each-part-contributes) passed that limit by a factor of more than a million.
+The first row has an easy check. With a discount $\gamma$ and rewards between $-r_{\max}$ and $r_{\max}$, no return can be larger in size than $r_{\max}/(1-\gamma)$. The runaway DQN in [chapter 7](/tutorials/rl-fundamentals/deep-q-networks/#what-each-part-contributes) passed that limit by a factor of more than a million.
 
 Above all, watch the agent. A few videos often show the problem right away.
 
@@ -80,7 +80,7 @@ Some mistakes show up again and again. Time limits get treated as true endings. 
 
 RL results vary a lot between runs that differ only in their random seed. Initial weights, early exploration and the environment all depend on it, and small early differences grow, because the policy decides what data comes next.
 
-To see how misleading this can be, we trained the REINFORCE agent with reward to go from [chapter 7](/tutorials/rl-fundamentals/policy-gradients/#reinforce-on-cartpole) on CartPole 40 times, changing only the seed.
+To see how misleading this can be, we trained the REINFORCE agent with reward to go from [chapter 8](/tutorials/rl-fundamentals/policy-gradients/#reinforce-on-cartpole) on CartPole 40 times, changing only the seed.
 
 ![The same algorithm with different seeds](/images/rl-fundamentals/19q-seed-variation.png)
 

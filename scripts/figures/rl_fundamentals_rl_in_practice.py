@@ -1,4 +1,4 @@
-"""Chapter 17 figures and numbers: how often identical algorithms look different."""
+"""Chapter 18 figures and numbers: how often identical algorithms look different."""
 import itertools
 import numpy as np
 from rl_fundamentals_style import *

@@ -1,4 +1,4 @@
-"""Chapter 14 figures and numbers: preference models and reward overoptimization in a toy world."""
+"""Chapter 15 figures and numbers: preference models and reward overoptimization in a toy world."""
 import numpy as np
 import torch
 from torch import nn

@@ -1,4 +1,4 @@
-"""Chapter 16 figures and numbers: hindsight relabeling on the bit flipping task."""
+"""Chapter 17 figures and numbers: hindsight relabeling on the bit flipping task."""
 import numpy as np
 import torch
 from torch import nn

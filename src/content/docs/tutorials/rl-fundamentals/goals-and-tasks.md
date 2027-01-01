@@ -2,7 +2,7 @@
 title: "Goals, Tasks and Hierarchy"
 description: "One agent for many goals: goal-conditioned policies, hindsight relabeling, multi-task RL, meta-RL, hierarchy and transfer from simulation."
 sidebar:
-  order: 16
+  order: 17
   label: "Goals and Tasks"
 lastUpdated: 2026-12-31
 ---

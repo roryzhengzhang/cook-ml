@@ -2,7 +2,7 @@
 title: "Continuous Control"
 description: "Off-policy actor-critic methods for continuous actions: deterministic policy gradients, TD3, maximum entropy RL and soft actor-critic."
 sidebar:
-  order: 10
+  order: 11
   label: "Continuous Control"
 lastUpdated: 2026-12-31
 ---
@@ -13,7 +13,7 @@ DQN can't be applied directly, though. It picks the action with the highest valu
 
 ## Values for off-policy data
 
-Replaying old data with an actor-critic takes some care. The critic in [chapter 8](/tutorials/rl-fundamentals/actor-critic/) estimates $V^\pi(s)$, and its target uses the reward of the action that was taken. In old data that action came from an old policy, so the target describes that policy and the current one may do something else.
+Replaying old data with an actor-critic takes some care. The critic in [chapter 9](/tutorials/rl-fundamentals/actor-critic/) estimates $V^\pi(s)$, and its target uses the reward of the action that was taken. In old data that action came from an old policy, so the target describes that policy and the current one may do something else.
 
 An action value avoids this. $Q(s, a)$ takes the action as an input, so it's fine for the action to come from anyone. The only place where the current policy matters is the next step, and there we can ask the current policy what it would do.
 
@@ -125,7 +125,7 @@ Steps in the environment aren't the only cost. Those updates take computing time
 | Fast simulator, lots of parallel copies | PPO |
 | Real hardware or a slow simulator | SAC |
 | A few discrete actions, data to reuse | DQN and its variants |
-| Existing logs and no new data | The offline methods in chapter 12 |
+| Existing logs and no new data | The offline methods in chapter 13 |
 
 Making more than one update per step learns even faster from little data, up to a point. Beyond that the critic overfits the small buffer and its values drift upward. Averaging over more critics or resetting networks now and then pushes that limit further out.
 

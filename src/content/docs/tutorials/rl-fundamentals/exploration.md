@@ -2,7 +2,7 @@
 title: "Exploration"
 description: "Finding rewards that random behavior never reaches: deep exploration, count bonuses, novelty and prediction error, posterior sampling and the role of demonstrations."
 sidebar:
-  order: 15
+  order: 16
   label: "Exploration"
 lastUpdated: 2026-12-31
 ---

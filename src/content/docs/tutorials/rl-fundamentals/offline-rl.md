@@ -2,7 +2,7 @@
 title: "Offline RL"
 description: "Learning from a fixed log of past decisions: invented values, staying close to the data, expectiles, conservative critics and offline evaluation."
 sidebar:
-  order: 12
+  order: 13
   label: "Offline RL"
 lastUpdated: 2026-12-31
 ---
@@ -45,7 +45,7 @@ $$
 \max_\theta\; \mathbb{E}_{(s, a) \sim D}\big[\lambda\, Q(s, \mu_\theta(s)) - (\mu_\theta(s) - a)^2\big]
 $$
 
-where $D$ is the dataset, $\mu_\theta(s)$ is the actor's single action as in [chapter 10](/tutorials/rl-fundamentals/continuous-control/#deterministic-policy-gradients), and $\lambda$ balances improvement against imitation. This $\lambda$ has nothing to do with the one in GAE. Despite being a small change to an existing method, it did about as well as much more complicated ones when it came out.
+where $D$ is the dataset, $\mu_\theta(s)$ is the actor's single action as in [chapter 11](/tutorials/rl-fundamentals/continuous-control/#deterministic-policy-gradients), and $\lambda$ balances improvement against imitation. This $\lambda$ has nothing to do with the one in GAE. Despite being a small change to an existing method, it did about as well as much more complicated ones when it came out.
 
 Staying close to the data helps less when the data is poor, since imitating a bad driver limits how good you can get.
 

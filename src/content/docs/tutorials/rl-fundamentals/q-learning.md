@@ -2,7 +2,7 @@
 title: "Q-Learning"
 description: "Learning to act without a model: action values, Sarsa, Q-learning, on-policy and off-policy learning, and maximization bias."
 sidebar:
-  order: 5
+  order: 6
   label: "Q-Learning"
 lastUpdated: 2026-12-31
 ---
@@ -63,7 +63,7 @@ One says the action was better than we thought, and the other says it was much w
 
 The gap between those two updates reflects a general distinction. **On-policy** methods learn about the policy that is generating the data. **Off-policy** methods learn about one policy while following another. Sarsa is the first kind and Q-learning the second.
 
-Being off-policy is a big practical advantage. Q-learning can learn from old data, from another agent's data or from a human's, because its target never asks what the data collector would have done next. The data still has to include the actions that matter, since a table learns nothing about an action nobody tried, and a network can only guess from similar cases. Chapters 6, 10 and 12 all depend on reusing data this way.
+Being off-policy is a big practical advantage. Q-learning can learn from old data, from another agent's data or from a human's, because its target never asks what the data collector would have done next. The data still has to include the actions that matter, since a table learns nothing about an action nobody tried, and a network can only guess from similar cases. Chapters 7, 11 and 13 all depend on reusing data this way.
 
 Learning off-policy does change what is learned. We ran both on the [cliff grid](/tutorials/rl-fundamentals/dynamic-programming/#planning-under-uncertainty) with reliable moves, 10% random exploration and 200 repetitions.
 
@@ -132,7 +132,7 @@ $$
 r + \gamma \sum_{a'} \pi(a' \mid s')\, Q(s', a')
 $$
 
-This is **Expected Sarsa**. It removes one source of noise at the price of a sum over actions. If $\pi$ is the greedy policy, the sum has a single term and the update is exactly Q-learning. If $\pi$ differs from the policy that collected the data, the method is off-policy. Chapter 10 uses the same idea when a learned policy supplies the next action.
+This is **Expected Sarsa**. It removes one source of noise at the price of a sum over actions. If $\pi$ is the greedy policy, the sum has a single term and the update is exactly Q-learning. If $\pi$ differs from the policy that collected the data, the method is off-policy. Chapter 11 uses the same idea when a learned policy supplies the next action.
 
 </details>
 

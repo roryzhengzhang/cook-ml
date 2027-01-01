@@ -1,4 +1,4 @@
-"""Chapter 15 figures and numbers: epsilon-greedy and count bonuses on a long corridor."""
+"""Chapter 16 figures and numbers: epsilon-greedy and count bonuses on a long corridor."""
 import numpy as np
 from rl_fundamentals_style import *
 

@@ -1,4 +1,4 @@
-"""Chapter 8 figures and numbers: GAE and the variance of advantage estimates."""
+"""Chapter 9 figures and numbers: GAE and the variance of advantage estimates."""
 import gymnasium as gym
 import numpy as np
 import torch

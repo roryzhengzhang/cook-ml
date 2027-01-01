@@ -2,7 +2,7 @@
 title: "Learning From Experience"
 description: "Estimating values without a model: Monte Carlo averages, temporal difference learning, bootstrapping and n-step returns."
 sidebar:
-  order: 4
+  order: 5
   label: "Learning From Experience"
 lastUpdated: 2026-12-31
 ---
@@ -94,7 +94,7 @@ $$
 
 The factor $1 - \lambda$ makes the weights add up to one. Setting $\lambda = 0$ leaves only the one-step target, and $\lambda = 1$ gives the full return.
 
-This can be computed without waiting. Each state keeps an **eligibility trace**, a number that jumps when the state is visited and then fades by $\gamma\lambda$ per step. Every TD error is broadcast to all states in proportion to their traces, so recently visited states get most of the credit. The same weighting returns in chapter 8, where it is called generalized advantage estimation.
+This can be computed without waiting. Each state keeps an **eligibility trace**, a number that jumps when the state is visited and then fades by $\gamma\lambda$ per step. Every TD error is broadcast to all states in proportion to their traces, so recently visited states get most of the credit. The same weighting returns in chapter 9, where it is called generalized advantage estimation.
 
 </details>
 

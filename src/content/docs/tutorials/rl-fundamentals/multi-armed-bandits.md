@@ -2,16 +2,16 @@
 title: "Multi-Armed Bandits"
 description: "Choosing between options with unknown payoffs: action values, epsilon-greedy, optimism, Thompson sampling, regret and contextual bandits."
 sidebar:
-  order: 1
+  order: 2
   label: "Bandits"
 lastUpdated: 2026-12-31
 ---
 
-Learning from data usually assumes that somebody else collected the data. An agent that has to act is in a stranger position. It only finds out about the choices it makes, so how it behaves today decides what it can know tomorrow.
+Exploration is the easiest of RL's difficulties to study alone. An agent only finds out about the choices it makes, so how it behaves today decides what it can know tomorrow. Picking the option that looks best earns reward now. Trying something uncertain might reveal a better option, and it might waste the turn.
 
-That creates a tension that runs through all of reinforcement learning. Picking the option that looks best earns reward now. Trying something uncertain might reveal a better option, and it might waste the turn. Nobody tells the agent which of the two it should be doing.
+In the [storeroom](/tutorials/rl-fundamentals/introduction/#learning-by-trial-and-error), this question was tangled up with another one, because every move also changed where the robot stood. This chapter takes the changing situation away. There is one decision, repeated many times, and nothing carries over from one round to the next.
 
-This chapter studies the smallest problem that has this tension. There is one decision, repeated many times, and nothing carries over from one round to the next. Later chapters add consequences that last. The ideas here stay useful throughout, because most agents in this tutorial have to decide when to stop trusting their current favorite.
+That simplification fits some real problems, such as choosing which headline to show. It also gives us rules for exploring that stay useful later, since most agents in this tutorial have to decide when to stop trusting their current favorite.
 
 ## The bandit problem
 
@@ -19,7 +19,7 @@ A single repeated choice is enough to study learning by trial. A **multi-armed b
 
 For example, think about lunch in a new neighborhood with ten restaurants. Each has some average quality you don't know. Any single meal can be better or worse than that average, so one bad dish doesn't settle the matter.
 
-We write $a$ for an **action**, the arm that was picked, and $r$ for the **reward** that came back. The true average reward of an arm is its **action value**
+We write $a$ for the action, which here is the arm that was picked, and $r$ for the reward that came back. The true average reward of an arm is its **action value**
 
 $$
 q(a) = \mathbb{E}[r \mid a]
@@ -27,7 +27,7 @@ $$
 
 where $\mathbb{E}$ means the average over many tries. If the agent knew $q$, it would pick the arm with the highest value every time and there would be nothing to learn.
 
-In supervised learning, where a model learns from examples labeled with the right answer, we would be told the best arm after each round. Here the feedback only says how good our own pick was. A meal you enjoyed doesn't tell you whether the place next door was better.
+As before, the reward only rates our own pick. A meal you enjoyed doesn't tell you whether the place next door was better.
 
 ## Action values
 

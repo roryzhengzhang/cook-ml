@@ -2,7 +2,7 @@
 title: "Imitation Learning"
 description: "Learning from demonstrations: behavior cloning, compounding errors, DAgger, conflicting demonstrations, expressive policies and action chunking."
 sidebar:
-  order: 11
+  order: 12
   label: "Imitation Learning"
 lastUpdated: 2026-12-31
 ---

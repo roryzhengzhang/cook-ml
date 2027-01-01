@@ -1,4 +1,4 @@
-"""Chapter 6 figures and numbers: DQN on CartPole with parts removed."""
+"""Chapter 7 figures and numbers: DQN on CartPole with parts removed."""
 import gymnasium as gym
 import numpy as np
 import torch

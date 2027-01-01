@@ -2,12 +2,12 @@
 title: "Model-Based RL"
 description: "Learning how the environment works and using it to plan or practice: Dyna, model predictive control, ensembles, tree search and world models."
 sidebar:
-  order: 13
+  order: 14
   label: "Model-Based RL"
 lastUpdated: 2026-12-31
 ---
 
-People try things in their heads before doing them. You can tell that a stack of boxes will fall without toppling it. Every method since chapter 4 has given that up and learned only from what really happened, which is a big part of why they need so much experience.
+People try things in their heads before doing them. You can tell that a stack of boxes will fall without toppling it. Every method since chapter 5 has given that up and learned only from what really happened, which is a big part of why they need so much experience.
 
 Model-based methods learn to predict the environment and then use the predictions. A good model lets the agent practice without acting and adapt when the goal changes, since the physics stays the same.
 
@@ -101,7 +101,7 @@ Keeping imagined episodes short helps as well. [MBPO](https://arxiv.org/abs/1906
 
 ## Tree search
 
-In board games such as chess the rules are known, so the model is perfect and the difficulty is the number of possible futures. **Monte Carlo tree search** grows a tree of possible moves from the current position. To judge a new position, the original version plays the game out with quick, mostly random moves and sees who wins. Averaging many such results gives each move a value. The search explores promising branches more deeply, using a rule much like the [upper confidence bound](/tutorials/rl-fundamentals/multi-armed-bandits/#upper-confidence-bounds) from chapter 1 to decide where to look next.
+In board games such as chess the rules are known, so the model is perfect and the difficulty is the number of possible futures. **Monte Carlo tree search** grows a tree of possible moves from the current position. To judge a new position, the original version plays the game out with quick, mostly random moves and sees who wins. Averaging many such results gives each move a value. The search explores promising branches more deeply, using a rule much like the [upper confidence bound](/tutorials/rl-fundamentals/multi-armed-bandits/#upper-confidence-bounds) from chapter 2 to decide where to look next.
 
 [AlphaZero](https://arxiv.org/abs/1712.01815) combined this with learning. A policy network suggests which moves are worth considering, and a value network judges positions so the search needn't play to the end. The search produces better moves than the networks would alone, and the networks are then trained to match the search. Each makes the other stronger, in a loop that started from random play and reached superhuman chess, shogi and Go. Its successor MuZero learned the model too.
 

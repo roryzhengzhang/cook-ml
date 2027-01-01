@@ -1,4 +1,4 @@
-"""Chapter 5 figures and numbers: Sarsa and Q-learning beside a cliff, and maximization bias."""
+"""Chapter 6 figures and numbers: Sarsa and Q-learning beside a cliff, and maximization bias."""
 import numpy as np
 from rl_fundamentals_style import *
 from rl_fundamentals_dynamic_programming import C, MOVES, R, step

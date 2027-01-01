@@ -2,7 +2,7 @@
 title: "Policy Gradients"
 description: "Improving a policy directly by gradient ascent: the log-derivative trick, REINFORCE, reward to go and baselines."
 sidebar:
-  order: 7
+  order: 8
   label: "Policy Gradients"
 lastUpdated: 2026-12-31
 ---
@@ -19,7 +19,7 @@ $$
 J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}[R(\tau)]
 $$
 
-Here $\tau$ is a whole trajectory, unrelated to the blending rate $\tau$ in chapter 6, and $R(\tau)$ is its total reward. We'd like to compute $\nabla_\theta J$ and take steps in that direction.
+Here $\tau$ is a whole trajectory, unrelated to the blending rate $\tau$ in chapter 7, and $R(\tau)$ is its total reward. We'd like to compute $\nabla_\theta J$ and take steps in that direction.
 
 There is a problem right away. The weights affect $J$ only through which trajectories get sampled. The reward itself doesn't contain $\theta$, and we can't differentiate through the environment, because we don't know its formula.
 
@@ -130,7 +130,7 @@ We can see each improvement at work by training three versions on CartPole with 
 
 ![Three versions of REINFORCE on CartPole](/images/rl-fundamentals/19g-reinforce-variants.png)
 
-After 150,000 steps the version that uses the full return averages about 200 steps of balance. Reward to go reaches 413, and adding a learned baseline gets to 481 out of 500. The wide bands are typical for policy gradients. Two runs that differ only in their random seed can look like two different algorithms, and chapter 17 comes back to that.
+After 150,000 steps the version that uses the full return averages about 200 steps of balance. Reward to go reaches 413, and adding a learned baseline gets to 481 out of 500. The wide bands are typical for policy gradients. Two runs that differ only in their random seed can look like two different algorithms, and chapter 18 comes back to that.
 
 Here is the full version in code. The loss is written so that its gradient is the policy gradient with a minus sign, since optimizers minimize.
 

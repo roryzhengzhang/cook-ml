@@ -2,7 +2,7 @@
 title: "Dynamic Programming"
 description: "Computing values and optimal policies when the environment is known: Bellman equations, policy evaluation, policy iteration and value iteration."
 sidebar:
-  order: 3
+  order: 4
   label: "Dynamic Programming"
 lastUpdated: 2026-12-31
 ---
@@ -137,7 +137,7 @@ Policy iteration and value iteration are two ends of a range. In between, we can
 
 This back and forth, in which values chase the current policy and the policy chases the current values, is called **generalized policy iteration**. Almost every algorithm in the remaining chapters is a version of it. They replace the exact sweep with something that can be done from experience.
 
-Two things keep us from using dynamic programming everywhere. It needs the transition probabilities, and it visits every state. Backgammon has around $10^{20}$ positions. A robot's joint angles don't even form a list. Chapters 4 and 5 remove the first obstacle and chapter 6 starts on the second.
+Two things keep us from using dynamic programming everywhere. It needs the transition probabilities, and it visits every state. Backgammon has around $10^{20}$ positions. A robot's joint angles don't even form a list. Chapters 5 and 6 remove the first obstacle and chapter 7 starts on the second.
 
 ## Key takeaways
 

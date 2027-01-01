@@ -1,4 +1,4 @@
-"""Chapter 9 figures and numbers: the PPO objective, and PPO against REINFORCE on CartPole."""
+"""Chapter 10 figures and numbers: the PPO objective, and PPO against REINFORCE on CartPole."""
 import gymnasium as gym
 import numpy as np
 import torch

@@ -1,4 +1,4 @@
-"""Chapter 7 figures and numbers: gradient variance and REINFORCE variants on CartPole."""
+"""Chapter 8 figures and numbers: gradient variance and REINFORCE variants on CartPole."""
 import gymnasium as gym
 import numpy as np
 import torch

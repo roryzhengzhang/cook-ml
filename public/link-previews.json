@@ -2727,8 +2727,8 @@
   "description": ""
  },
  "https://doi.org/10.1038/nature14236": {
-  "site": "doi.org",
-  "title": "Client Challenge",
+  "site": "Nature",
+  "title": "Human-level control through deep reinforcement learning",
   "description": ""
  },
  "https://github.com/PrimeIntellect-ai/prime-rl": {
@@ -3153,6 +3153,23 @@
  "https://zhengzhang.me": {
   "site": "zhengzhang.me",
   "title": "Zheng Zhang | Homepage",
+  "description": ""
+ },
+ "https://arxiv.org/abs/1808.00177": {
+  "site": "arXiv",
+  "title": "Learning Dexterous In-Hand Manipulation",
+  "authors": "OpenAI, Marcin Andrychowicz, Bowen Baker et al.",
+  "date": "2018-08",
+  "description": "We use reinforcement learning (RL) to learn dexterous in-hand manipulation policies which can perform vision-based object reorientation on a physical Shadow Dexterous Hand. The training is performed in a simulated environment in which we randomize many of the physical properties of the system like friction coefficients and an object's appearance. Our policies transfer to the physical robot despite being trained…"
+ },
+ "https://doi.org/10.1038/nature16961": {
+  "site": "Nature",
+  "title": "Mastering the game of Go with deep neural networks and tree search",
+  "description": ""
+ },
+ "https://doi.org/10.1145/203330.203343": {
+  "site": "doi.org",
+  "title": "Temporal Difference Learning and TD-Gammon",
   "description": ""
  }
 }

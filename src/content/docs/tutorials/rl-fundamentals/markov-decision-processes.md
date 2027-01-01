@@ -2,24 +2,24 @@
 title: "Markov Decision Processes"
 description: "The language of sequential decisions: states, actions, transitions, policies, returns, discounting and value functions."
 sidebar:
-  order: 2
+  order: 3
   label: "Decision Processes"
 lastUpdated: 2026-12-31
 ---
 
-A good decision often looks bad in the moment. Studying tonight costs an evening and pays off next week. Sacrificing a chess piece loses material and may win the game twenty moves later. Judging actions by their immediate reward gets both of these wrong.
+A bandit agent can judge an action by the reward it brings, because nothing else depends on it. Most decisions do have lasting effects. Studying tonight costs an evening and pays off next week, and judging it by tonight's enjoyment gets it wrong.
 
-To reason about delayed consequences we need a precise way to say what the situation is, what the agent can do about it, and how the situation changes as a result. Once that is written down, questions like "how good is it to be here?" have exact answers.
+To compare actions like that, we need a precise way to say what the situation is, what the agent can do about it, and how the situation changes as a result. The introduction described states, returns, policies and value functions in words. Here they get exact definitions, and questions like "how good is it to be here?" get exact answers.
 
-The description in this chapter is used by every method that follows, from tables worked out by hand to neural networks that control robots. Most of it is vocabulary, and a bus stop and a few short episodes will give the words something to refer to.
+Every method that follows uses this description, from tables worked out by hand to neural networks that control robots. A bus stop and a few short episodes give the definitions something to refer to.
 
-## The agent loop
+## Steps and episodes
 
-Sequential problems have two sides that take turns. The **agent** makes the decisions. The **environment** is everything else, including parts of the agent's own body if it's a robot. The environment shows the agent a situation, the agent acts, and the environment answers with a reward and a new situation.
+Decisions with lasting effects have to be tracked over time, so every quantity in the [agent loop](/tutorials/rl-fundamentals/introduction/#the-agent-loop) gets a time step. The labels in the picture below are the notation for the rest of the tutorial, and the sections that follow explain them one at a time.
 
 ![The agent and its environment](/images/rl-fundamentals/19b-agent-loop.png)
 
-The situation at step $t$ is the **state** $s_t$, the choice is the action $a_t$, and the reward that follows is $r_t$. One run from a starting state to an ending is an **episode**. A game of chess is an episode. So is one attempt at parking a car. Some tasks, such as keeping a building at a comfortable temperature, never end and are called **continuing** tasks.
+The state at step $t$ is $s_t$, the action chosen there is $a_t$, and the reward that follows is $r_t$. Tasks that end, such as one attempt at parking a car, come in episodes and are called **episodic**. Some tasks, such as keeping a building at a comfortable temperature, never end and are called **continuing** tasks.
 
 The environment isn't obliged to be fair or predictable. It can respond randomly, and the reward can stay at zero for hundreds of steps before anything happens.
 
@@ -51,7 +51,7 @@ Here is one we'll use again in the next chapter. You are at a bus stop and want 
 
 There is only one state where a decision is needed, and the problem is already interesting. Waiting one more minute always costs something, and whether it's worth it depends on how the future plays out.
 
-The reward is how we tell the agent what we want, and agents take it literally. A vacuum robot that is paid for each bit of dirt it picks up could do very well by dumping the dirt out and collecting it again. It's safer to reward the outcome you care about than the behavior you imagine will lead there. Chapter 14 looks at what to do when the outcome is hard to write down.
+The reward is how we tell the agent what we want, and agents take it literally. A vacuum robot that is paid for each bit of dirt it picks up could do very well by dumping the dirt out and collecting it again. It's safer to reward the outcome you care about than the behavior you imagine will lead there. Chapter 15 looks at what to do when the outcome is hard to write down.
 
 ## Policies
 
@@ -132,7 +132,7 @@ $$
 Q^\pi(s, a) = \mathbb{E}_\pi[\,G_t \mid s_t = s, a_t = a\,]
 $$
 
-Chapter 1 used the same name for an arm's average reward. Here it covers everything that follows the action too. $Q^\pi$ is also the true average, and when we later learn an estimate of it we'll write plain $Q$.
+Chapter 2 used the same name for an arm's average reward. Here it covers everything that follows the action too. $Q^\pi$ is also the true average, and when we later learn an estimate of it we'll write plain $Q$.
 
 State values and action values are linked. Averaging $Q^\pi(s, a)$ over the actions the policy would pick gives $V^\pi(s)$. Their difference is the **advantage**
 
@@ -147,20 +147,6 @@ which says how much better an action is than the policy's usual behavior in that
 </aside>
 
 Values always belong to a policy. A winning chess position is worth a lot to a strong player and much less to a beginner, because the second player will waste it. When people speak of the value of a state without naming a policy, they usually mean the **optimal value** $V^*(s)$, the best that any policy could achieve from there.
-
-## Families of methods
-
-The pieces above also organize the field. Methods differ in which of them they learn.
-
-| What is learned | How it is used | Chapters |
-| --- | --- | --- |
-| Nothing, the MDP is known | Compute the best policy directly | 3 |
-| Values | Act by picking the action with the highest value | 4, 5, 6 |
-| A policy | Adjust it directly to raise the return | 7 |
-| A policy and values | Use the values to improve the policy | 8, 9, 10 |
-| A model of the environment | Plan or practice inside the model | 13 |
-
-They also differ in where the data comes from. An agent may gather its own, copy a human, or make do with a fixed log of somebody else's decisions. Chapters 11 and 12 cover the last two.
 
 ## Key takeaways
 

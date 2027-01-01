@@ -1,4 +1,4 @@
-"""Chapter 2 figures and numbers: the agent loop and discounting."""
+"""Chapter 3 figures and numbers: the agent loop and discounting."""
 import numpy as np
 from rl_fundamentals_style import *
 

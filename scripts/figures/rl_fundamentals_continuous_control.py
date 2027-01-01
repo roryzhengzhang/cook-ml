@@ -1,4 +1,4 @@
-"""Chapter 10 figures and numbers: SAC and PPO on Pendulum."""
+"""Chapter 11 figures and numbers: SAC and PPO on Pendulum."""
 import copy
 import gymnasium as gym
 import numpy as np

@@ -2,7 +2,7 @@
 title: "Deep Q-Networks"
 description: "Q-learning with neural networks: function approximation, why it can diverge, replay buffers, target networks and the common improvements to DQN."
 sidebar:
-  order: 6
+  order: 7
   label: "DQN"
 lastUpdated: 2026-12-31
 ---
@@ -147,7 +147,7 @@ The code stores `terminated` and ignores `truncated` in the target. An episode t
 Several additions are common enough that "DQN" today usually includes some of them.
 
 - **Double DQN** lets the current network choose the next action and the target network score it. This is [double Q-learning](/tutorials/rl-fundamentals/q-learning/#maximization-bias) using a second network that is already there, and it [reduces overestimation](https://arxiv.org/abs/1509.06461) for almost no extra cost.
-- **N-step targets** use a few real rewards before bootstrapping, for the reasons given in [chapter 4](/tutorials/rl-fundamentals/learning-from-experience/#n-step-returns). With old data the extra rewards came from an older policy. Most implementations ignore the mismatch, and the results are usually fine.
+- **N-step targets** use a few real rewards before bootstrapping, for the reasons given in [chapter 5](/tutorials/rl-fundamentals/learning-from-experience/#n-step-returns). With old data the extra rewards came from an older policy. Most implementations ignore the mismatch, and the results are usually fine.
 - [Prioritized replay](https://arxiv.org/abs/1511.05952) samples surprising transitions more often.
 - **Dueling networks** split the last layers into a state value and an advantage per action, which helps when many actions are about equally good.
 

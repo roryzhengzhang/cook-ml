@@ -1,4 +1,4 @@
-"""Chapter 13 figures and numbers: Dyna on a grid, model error over time, planning on Pendulum."""
+"""Chapter 14 figures and numbers: Dyna on a grid, model error over time, planning on Pendulum."""
 import gymnasium as gym
 import numpy as np
 import torch

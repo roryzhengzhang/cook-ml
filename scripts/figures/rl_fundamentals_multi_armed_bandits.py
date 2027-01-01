@@ -1,4 +1,4 @@
-"""Chapter 1 figures and numbers: exploration strategies on ten-armed bandits."""
+"""Chapter 2 figures and numbers: exploration strategies on ten-armed bandits."""
 import numpy as np
 from rl_fundamentals_style import *
 

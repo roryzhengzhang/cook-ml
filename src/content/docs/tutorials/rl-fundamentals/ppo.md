@@ -2,7 +2,7 @@
 title: "Proximal Policy Optimization"
 description: "Taking several safe updates from one batch: importance sampling, trust regions, the clipped objective and the settings that matter."
 sidebar:
-  order: 9
+  order: 10
   label: "PPO"
 lastUpdated: 2026-12-31
 ---
