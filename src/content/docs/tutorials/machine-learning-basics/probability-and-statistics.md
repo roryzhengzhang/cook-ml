@@ -305,6 +305,32 @@ The 5.7% is easy to misread. It was computed by assuming that the coin is fair, 
 
 Significant doesn't mean important. With millions of users, a difference of a tenth of a percentage point can be significant and still be too small to matter. Significance also loses its meaning if you run many tests and report the best one, since 5% of the tests where nothing is going on will pass by luck. An estimate with a confidence interval is often more useful, because it shows how big the effect might be. Tests and intervals usually agree. When a 95% interval for a difference leaves out zero, the p-value is normally below 5%.
 
+### Common tests
+
+All hypothesis tests follow the same logic, but the calculation depends on the data. To choose one, ask whether you're comparing averages or shares, how many groups there are, and whether the groups contain the same cases.
+
+| Test | What it compares | Null hypothesis | Example question |
+| --- | --- | --- | --- |
+| **One-sample t-test** | The average of one group with a fixed value | The true average equals that value | Is the average delivery time 30 minutes, as promised? |
+| **Two-sample t-test** | The averages of two separate groups | Both groups have the same true average | Do customers in two cities spend different amounts? |
+| **Paired t-test** | Two measurements of the same cases | The average difference is zero | Is the new model faster than the old one on the same inputs? |
+| **ANOVA** | The averages of three or more groups | All the true averages are equal | Does average spending differ between four store layouts? |
+| **Two-proportion z-test** | The shares of two separate groups | Both groups have the same true share | Does a new web page get more visitors to buy? |
+| **Chi-squared test** | Two categorical variables | The variables are independent | Is the choice of plan related to the customer's country? |
+| **Permutation test** | Any statistic, such as the median, in two groups | The group labels make no difference | Is the median wait different at two clinics? |
+
+The t-tests and the z-test in the table work like a [z-score](#variance-and-standard-deviation). They measure how far the result is from what the null hypothesis predicts, in standard errors. For one average $\bar{x}$ and a fixed value $\mu_0$, that's
+
+$$
+t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}
+$$
+
+where $s$ is the sample standard deviation. The further $t$ is from zero, the smaller the p-value. A **z-test** uses the normal distribution to get the p-value. A **t-test** uses a slightly wider curve, because $s$ is itself an estimate and can be off in a small sample. With hundreds of cases the two give nearly the same answer.
+
+A permutation test skips the formula. It shuffles the group labels many times and counts how often the shuffled data gives a difference at least as large as the real one.
+
+Use a paired test whenever both measurements come from the same cases. It looks only at the difference within each case, so the variation from one case to another doesn't hide a small effect.
+
 ## Key takeaways
 
 - A distribution says which values are possible and how likely each one is. For measurements, probability is the area under a density curve.
