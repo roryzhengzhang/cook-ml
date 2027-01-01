@@ -43,7 +43,7 @@ The prior can matter as much as the test. If you see a doctor because you alread
 
 ## Generative classifiers
 
-Bayes' rule doesn't care whether the evidence is a lab result or a row of features, so it can turn any description of the classes into a classifier. For each class we need to know how common it is and how likely it is to produce the features we're looking at.
+Bayes' rule works the same way whether the evidence is a lab result or a row of features, so it can turn any description of the classes into a classifier. For each class we need to know how common it is and how likely it is to produce the features we're looking at.
 
 With $y$ as the class and $x$ as the features, the rule reads
 
@@ -111,11 +111,11 @@ Flowers break the assumption too. Within each species, longer sepals come with l
 
 ![Naive Bayes on two related measurements](/images/machine-learning-basics/18f-independence-on-iris.png)
 
-Naive Bayes can't tilt its ellipses, so it imagines flowers in corners where there are none. The boundary ends up sloping the wrong way, and accuracy in cross validation drops from 93.7% to 86.0%. We picked these two measurements because they make it look bad. Still, 86% is a lot better than guessing. To pick the right class, the model only needs the right class to come out ahead, and a badly wrong description can manage that.
+Naive Bayes can't tilt its ellipses, so it expects flowers in corners where there are none. The boundary ends up sloping the wrong way, and accuracy in cross validation drops from 93.7% to 86.0%. We picked these two measurements because they make it look bad. Still, 86% is a lot better than guessing. To pick the right class, the model only needs the right class to come out ahead, and that can happen even when the description is badly wrong.
 
 ## Word count models
 
-Text is where naive Bayes made its name. A vocabulary can have tens of thousands of words, and any one email uses only a few of them, so a model that has to learn how words combine quickly runs out of examples. Giving each word its own probability is about as much as a small collection can support.
+Naive Bayes has long been a common choice for text. A vocabulary can have tens of thousands of words, and any one email uses only a few of them, so a model that has to learn how words combine quickly runs out of examples. Giving each word its own probability is about as much as a small collection can support.
 
 The **multinomial** version treats an email as a bag of words. It ignores the order and keeps the counts. To describe spam, pour all the spam emails together and measure what share of the words each one makes up. If "free" is 2% of all the words in spam, then $P(\text{free} \mid \text{spam}) = 0.02$. An email's probability is the product over its words, and a word that appears three times is multiplied in three times.
 
@@ -137,7 +137,7 @@ For two classes, subtract one score from the other. Each word then adds a fixed 
 <p data-answer="/tutorials/machine-learning-basics/naive-bayes/#additive-smoothing" data-from="A single zero wipes out the whole product" data-to="however strong the other evidence is.">What happens when an email contains a word the model never saw in spam?</p>
 </aside>
 
-Counting has a blind spot. A word that never showed up in the spam we collected gets a probability of zero, as if no spammer could ever use it. All we really know is that we haven't seen it yet.
+Plain counting goes wrong when a word is missing from the examples. A word that never showed up in the spam we collected gets a probability of zero, as if no spammer could ever use it. All we really know is that we haven't seen it yet.
 
 A single zero wipes out the whole product, however strong the other evidence is. Spammers could get past the filter by adding one word that your spam collection happens to lack.
 
@@ -183,7 +183,7 @@ print(spam_probability("free lunch now").round(2))    # 0.37
 print(spam_probability("free prize now").round(2))    # 0.84
 ```
 
-The pretend counts act like a prior, this time on the word probabilities. Before seeing any email we believe all words are equally common, and the data gradually talks us out of it.
+The pretend counts act like a prior, this time on the word probabilities. Before seeing any email we believe all words are equally common, and that belief gradually gives way to the real counts.
 
 <details class="cm-collapse" id="ridge-and-lasso-as-prior-beliefs">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Ridge and lasso as prior beliefs</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -210,7 +210,7 @@ You may hear that lasso believes many weights are exactly zero. The Laplace prio
 <p data-answer="/tutorials/machine-learning-basics/naive-bayes/#overconfident-probabilities" data-from="Counting the same evidence again" data-to="pushes the probability further toward the side it was already on.">Why can naive Bayes pick the right class and still give a poor probability?</p>
 </aside>
 
-Features that say the same thing should count once. Naive Bayes can't tell that they're related, so it treats each one as fresh evidence and grows surer than it has any right to be.
+Features that say the same thing should count once. Naive Bayes can't tell that they're related, so it treats each one as fresh evidence and ends up far too sure of its answer.
 
 It's like hearing a rumor from five friends who all got it from the same person. Suppose a word is four times as common in spam as in normal mail, and the priors are equal. Seeing it gives an 80% chance of spam, because the odds are 4 to 1. Now suppose the word always comes as part of a fixed phrase, and the other words in the phrase are just as lopsided.
 
@@ -273,4 +273,4 @@ If you have enough labeled data, logistic regression is usually the better bet, 
 - Related features get counted as separate evidence. Expect a decent ranking and probabilities that are too close to 0 or 1.
 - Strong assumptions help most when data is scarce. As it grows, logistic regression usually catches up and passes naive Bayes.
 
-Logistic regression and naive Bayes both let every training example shape the boundary, including the ones that were never in doubt. The next chapter asks what happens if only the closest calls get a say.
+Logistic regression and naive Bayes both let every training example shape the boundary, including the easy ones far away from it. In the next chapter, the boundary depends only on the examples that are close to it or on the wrong side.

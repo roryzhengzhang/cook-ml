@@ -11,7 +11,7 @@ A model can only work with the features it's given. In most of the methods so fa
 
 That gets hard when the raw input is a photo or a sentence. A single pixel says almost nothing about what's in a picture. The useful features are combinations of many pixels, and nobody can write all of them down.
 
-A neural network learns the combinations along with the final prediction. It stacks simple models so that the outputs of one become the features of the next, then adjusts all of them together to lower one loss. The price is more data, more computing and more settings to get right. On a modest table of data, [boosted trees](/tutorials/machine-learning-basics/trees-and-ensembles/#gradient-boosting) are often just as accurate and much less work.
+A neural network learns the combinations along with the final prediction. It stacks simple models so that the outputs of one become the features of the next, then adjusts all of them together to lower one loss. In return it needs more data and more computing, and there are more settings to get right. On a modest table of data, [boosted trees](/tutorials/machine-learning-basics/trees-and-ensembles/#gradient-boosting) are often just as accurate and much less work.
 
 ## The perceptron
 
@@ -72,7 +72,7 @@ The function applied to each score before it's passed on is the **activation fun
 
 The slope matters because it's what gradient descent has to work with. Sigmoid's slope is never more than 0.25, and at a score of 5 it's down to about 0.007. Tanh does better near zero and then flattens out as well. ReLU keeps a slope of 1 for every positive score, and it's cheap to compute. Most networks use it or a smoother relative in their hidden layers.
 
-Negative scores are its weak spot. A unit that scores below zero on every training example is called a dead unit. Its slope is zero every time, so its weights stop updating and it may never recover.
+The drawback of ReLU is what happens with negative scores. A unit that scores below zero on every training example is called a dead unit. Its slope is zero every time, so its weights stop updating and it may never recover.
 
 The output layer follows the task. A plain linear score suits an amount, sigmoid suits a yes or no, and [softmax](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) handles several categories.
 
@@ -277,7 +277,7 @@ We trained three small networks on the same 1,000 digits, then tested them on 39
 
 On an image only eight pixels wide, one pixel is a big move, and the ordinary network drops from 97% to 44%. The second network's output layer is still tied to positions. The third keeps just the strongest response anywhere in each final map, so it holds up best, and it still loses 18 points. Adding shifted copies of the images to the training data, called **data augmentation**, usually closes more of the gap.
 
-Convolution pays off when nearby inputs belong together and the same pattern can appear anywhere, as in images and sound. The columns of a customer table have no such order.
+Convolution works well when nearby inputs belong together and the same pattern can appear anywhere, as in images and sound. The columns of a customer table have no such order.
 
 ## Key takeaways
 

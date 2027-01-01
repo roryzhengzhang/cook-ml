@@ -7,9 +7,9 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Data never tells the whole story. Two apartments that look the same on paper rent for different amounts, and two patients with the same symptoms turn out to have different illnesses. A model that learns from such data has to live with uncertainty, and probability is the language for describing it.
+Even good data leaves a lot unexplained. Two apartments that look the same on paper can rent for different amounts, and two patients with the same symptoms can have different illnesses. A model that learns from such data can rarely be certain of its answer, and we use probability to say how sure it is.
 
-Statistics works from the other side. We only ever see some of the cases, a few hundred customers out of millions, and we'd like to say something about the rest. That means working out how much of what we see is a real pattern and how much is the luck of who ended up in our table.
+Statistics deals with a related problem. We usually see only some of the cases, perhaps a few hundred customers out of millions, and we'd like to say something about all of them. To do that, we have to work out how much of what we see is a real pattern and how much depends on which customers happened to end up in our table.
 
 You don't need much of either subject to begin with machine learning. This chapter covers the handful of ideas that keep coming back, and it leaves the more specialized ones to the chapters that use them.
 
@@ -53,7 +53,7 @@ A few extreme values can pull a mean far away from the typical case. The **media
 <p data-answer="/tutorials/machine-learning-basics/probability-and-statistics/#variance-and-standard-deviation" data-from="Both lines have a mean wait" data-to="waiting for 19 minutes.">What does an average leave out?</p>
 </aside>
 
-Two things can have the same average and behave very differently. Say we time five waits for each of two bus lines, in minutes.
+An average doesn't tell you how much the values vary. Say we time five waits for each of two bus lines, in minutes.
 
 | | Waits | Mean | Standard deviation |
 | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ $$
 P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}
 $$
 
-Order matters. If you hear that the train was late and want to guess the weather, you need $P(\text{rain} \mid \text{late})$. That's 20 out of 35, or 57%. The 40% is measured among rainy days and the 57% among late trains. Mixing up the two is one of the most common mistakes people make with probabilities, and [Bayes' rule](/tutorials/machine-learning-basics/naive-bayes/#bayes-rule) is the formula that gets you from one to the other.
+It makes a difference which event comes first. If you hear that the train was late and want to guess the weather, you need $P(\text{rain} \mid \text{late})$. That's 20 out of 35, or 57%. The 40% is measured among rainy days and the 57% among late trains. Mixing up the two is one of the most common mistakes people make with probabilities, and [Bayes' rule](/tutorials/machine-learning-basics/naive-bayes/#bayes-rule) is the formula that gets you from one to the other.
 
 Many of the models in later chapters try to learn a conditional probability. Given the words in an email, how likely is it to be spam?
 
@@ -138,7 +138,7 @@ Two quantities that tend to rise and fall together are said to be **correlated**
 
 Nearly every number we compute from data is an estimate, since a different set of rows would have given a different one. We can't remove that uncertainty, but we can say how large it is.
 
-Collecting more data helps, and the **law of large numbers** promises it. As the sample grows, its average gets close to the true expected value and stays there. The law says nothing about how soon that happens, or about small samples, which can be far off.
+Collecting more data helps, because of the **law of large numbers**. As the sample grows, its average gets close to the true expected value and stays there. The law says nothing about how soon that happens, or about small samples, which can be far off.
 
 For that we need the spread of the average itself. Imagine drawing many samples of $n$ independent cases and writing down the average of each one. The standard deviation of those averages is called the **standard error**.
 
@@ -154,7 +154,7 @@ Say 60% of a city supports a new park, and a poll asks people at random. A yes-o
 
 About 95% of the small polls land within two standard errors of 60%, which is between 40% and 80%, so some of them get the majority wrong. The large ones land between 55% and 65%.
 
-The right panel shows something else. Single waiting times there are badly skewed, with many short ones and a few very long ones. Averages of 40 waits form something close to a bell curve anyway. That's the **central limit theorem**. Averages of many independent values are close to normal, whatever shape the values had, as long as extreme values aren't too wild.
+The right panel shows waiting times. Single waits are badly skewed, with many short ones and a few very long ones. Averages of 40 waits form something close to a bell curve anyway. That's the **central limit theorem**. Averages of many independent values are close to normal, whatever shape the values had, as long as extreme values aren't too wild.
 
 Together these give a handy rule. In a reasonably large sample, the average will be within two standard errors of the truth about 95% of the time. Turned around, a range of two standard errors on each side of your average is an approximate 95% **confidence interval**. We rarely know the true $\sigma$, so we use the standard deviation of the sample in its place. The 95% describes the method, so if we made 100 intervals this way, about 95 of them would contain the true value.
 
@@ -186,4 +186,4 @@ Significant doesn't mean important. With millions of users, a difference of a te
 - The error of an average shrinks with the square root of the sample size. A bigger sample doesn't fix a lopsided one.
 - A p-value says how surprising the data would be if nothing were going on. It isn't the probability that nothing is going on.
 
-With these ideas in hand, we can turn to learning itself. The next chapter starts with a table of past cases and uses it to predict a new one.
+The next chapter starts with a table of past cases and uses it to predict a new one.

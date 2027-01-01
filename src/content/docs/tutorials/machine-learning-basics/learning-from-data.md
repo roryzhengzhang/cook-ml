@@ -17,7 +17,7 @@ This chapter works through those decisions with nearest neighbors, a method simp
 
 Most programs follow rules that somebody wrote down. This works well when the rules are known. Sales tax is a good case, since the law says what to charge and the code just has to do it.
 
-Other tasks are easy for people and very hard to write rules for. For example, a spam filter could start by blocking any email that says "free money". Spammers switch to "fr3e money", so you add another rule. Then your bank writes to say it will never offer you free money, and the filter throws that away too. The list of rules keeps growing, and so does the list of exceptions.
+Other tasks are easy for people and very hard to write rules for. For example, a spam filter could start by blocking any email that says "free money". Spammers switch to "fr3e money", so you add another rule. Then your bank writes to say it will never offer you free money, and the filter throws that away too. Every rule you add needs a few exceptions, and before long nobody can keep track of them all.
 
 **Machine learning starts from examples instead.** You collect emails that people have already marked as spam or not spam, and a program works out which patterns separate the two. When spammers change their habits, you can collect newer emails and run it again.
 
@@ -179,7 +179,7 @@ $$
 \text{absolute error} = |y - \hat{y}| \qquad \text{squared error} = (y - \hat{y})^2
 $$
 
-The two disagree most about large misses. For example, suppose one rent prediction is off by \$100 and another by \$300. By absolute error the second mistake is three times as bad. Square the misses, though, and it's nine times as bad, 90,000 against 10,000. A model trained on squared error will go to some trouble to avoid a few huge misses, even if that makes many of its ordinary predictions slightly worse.
+The two disagree most about large misses. For example, suppose one rent prediction is off by \$100 and another by \$300. By absolute error the second mistake is three times as bad. Square the misses, though, and it's nine times as bad, 90,000 against 10,000. A model trained on squared error will try hard to avoid a few huge misses, even if that makes many of its ordinary predictions slightly worse.
 
 Which one is right depends on what a mistake costs you. Being an hour late might be far worse than being ten minutes late six times, say because you miss a flight. Squared error is closer to how you'd feel about that. Absolute error makes more sense when every extra minute costs about the same.
 
@@ -201,7 +201,7 @@ The mean and the median are the two natural candidates for a single guess, and e
 
 ![Best constant prediction under two losses](/images/machine-learning-basics/18a-best-constant-predictions.png)
 
-The same thing happens with any list of numbers. No single guess has a lower squared error than the mean, and none has a lower absolute error than the median. The 60-minute delivery shows why they differ. Squared error hates that 35-minute miss, so it drags the guess upward. Under absolute error, moving the guess up by a minute helps with one delivery and hurts with two, so it stays at 25.
+The same thing happens with any list of numbers. No single guess has a lower squared error than the mean, and none has a lower absolute error than the median. The 60-minute delivery shows why they differ. With a guess of 25 it's a 35-minute miss, and squaring makes that so large that raising the guess lowers the total. Under absolute error, moving the guess up by a minute helps with one delivery and hurts with two, so it stays at 25.
 
 ## Training and test sets
 
@@ -213,7 +213,7 @@ We want a model that does well on cases it hasn't seen. Checking it on the examp
 
 A model that only memorizes can look perfect. Nearest neighbors with $k = 1$ does exactly that. Ask it about apartment A, which is already in the table. Its nearest neighbor is itself, so the model reads back A's own rent and the error is zero. The same goes for every other row, as long as no two apartments with the same features have different rents.
 
-The fix is to hide some of the data. The examples the model learns from are the **training set**. The ones we hold back are the **test set**, and the model sees them only when we want to know how good it is. When training error is far below test error, the model has probably been leaning on memory.
+To find out how it does on new cases, we hide some of the data. The examples the model learns from are the **training set**. The ones we hold back are the **test set**, and the model sees them only when we want to know how good it is. When training error is far below test error, the model has probably memorized much of its training data.
 
 The gap between the two errors is easier to see with more data, so we made up 200 apartments. Rent rises with size, and then a random amount is added or taken away, standing in for everything size doesn't tell us. The model learns from 150 apartments and is tested on the other 50.
 
@@ -231,7 +231,7 @@ Even the best of these models is off by about \$145. We know why, since we added
 
 The split itself needs some care. Shuffling the rows first is usually enough. If the data is sorted by price and you hold back the last quarter, you end up testing on nothing but expensive apartments. When the job is to predict the future, it makes more sense to train on older data and test on newer data. Watch out for apartments listed twice, too. Both copies belong on the same side, or the model gets to peek at the answer.
 
-There is one more way to fool yourself, and we have just come close to it. The table makes 12 neighbors look like a good choice. If we pick 12 because it did well on the test set, then the test set helped build the model, and its score is no longer a fair check. Chapter 4 deals with this by setting aside a third group of examples just for making choices.
+We also have to be careful with the table we just made, because it makes 12 neighbors look like a good choice. If we pick 12 because it did well on the test set, then the test set helped build the model, and its score is no longer a fair check. Chapter 4 deals with this by setting aside a third group of examples just for making choices.
 
 ## Key takeaways
 
@@ -242,4 +242,4 @@ There is one more way to fool yourself, and we have just come close to it. The t
 - A model should beat a simple baseline before we trust it.
 - Training error can be zero for a model that has only memorized its data. A test set the model has never seen gives a fairer picture.
 
-Nearest neighbors has to carry every example around with it. The next chapter fits a line, and once that is done we can throw the table away.
+Nearest neighbors has to keep every example to make a prediction. The next chapter fits a line to the data, which takes only a few numbers to store.

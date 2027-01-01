@@ -19,7 +19,7 @@ It also describes the past. The test set was collected before launch, from a wor
 
 Every score is measured on a limited number of examples, and a different test set would have given a slightly different score. Before celebrating a two-point improvement, we should know how much the score moves around by luck.
 
-The direct way would be to collect many test sets and look at the spread. We rarely can. The **bootstrap** makes do with the one we have. It draws rows from the test set at random, putting each row back after it's drawn, until the new set is as large as the original. Some rows appear twice or more, and about a third don't appear at all. We compute the score on this resample, then repeat the process thousands of times.
+The direct way would be to collect many test sets and look at the spread. That's rarely possible, so the **bootstrap** works with the one we have. It draws rows from the test set at random, putting each row back after it's drawn, until the new set is as large as the original. Some rows appear twice or more, and about a third don't appear at all. We compute the score on this resample, then repeat the process thousands of times.
 
 Cutting off the lowest 2.5% and the highest 2.5% of those scores leaves a 95% [confidence interval](/tutorials/machine-learning-basics/probability-and-statistics/#sampling-error). The 95% describes the procedure. If we could repeat the whole study with fresh test sets, about 95 in 100 of the intervals we built would contain the model's true score. For small test sets it can fall somewhat short of that.
 
@@ -47,7 +47,7 @@ print(np.percentile(difference, [2.5, 97.5]))       # about 0.010 and 0.046
 
 An unusually hard resample tends to pull both models down together, and the subtraction cancels that shared luck. B is ahead by 2.8 points, and the interval for the difference stays above zero, from 1.0 to 4.6 points. That's decent evidence that B is better on email like this. Whether one point would be worth switching for is a separate question.
 
-The same loop works for recall, F1 or AUC, which is why the bootstrap is so handy. It has blind spots, though. It can't know about kinds of email missing from the test set. If several rows come from the same person, draw whole people, for the reason we kept them together in [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation). The interval also says nothing about how much the model would change if you trained it again on other data. And with only five positives in the test set, a recall estimate is shaky however many times you resample them.
+The same loop works for recall, F1 or AUC, which is why the bootstrap is so handy. It does have limits. It can't know about kinds of email missing from the test set. If several rows come from the same person, draw whole people, for the reason we kept them together in [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation). The interval also says nothing about how much the model would change if you trained it again on other data. And with only five positives in the test set, a recall estimate is shaky however many times you resample them.
 
 ## Error analysis
 
@@ -115,7 +115,7 @@ A difference is usually called [statistically significant](/tutorials/machine-le
 
 ![False wins when nothing has changed](/images/machine-learning-basics/18m-peeking.png)
 
-Checking daily and stopping at the first significant result declared a winner in 22% of two-week tests and 28% of four-week ones. Every extra look is another chance for luck to cross the line. Decide the length beforehand and wait, or use one of the methods designed for repeated looks.
+Checking daily and stopping at the first significant result declared a winner in 22% of two-week tests and 28% of four-week ones. Every extra look is another chance for a lucky result to count as significant. Decide the length beforehand and wait, or use one of the methods designed for repeated looks.
 
 Watch a few other numbers during the test as well, such as complaints, refunds and loading time. A version can win on clicks by being more annoying.
 
@@ -125,7 +125,7 @@ Watch a few other numbers during the test as well, such as complaints, refunds a
 <p data-answer="/tutorials/machine-learning-basics/evaluation-in-practice/#distribution-shift" data-from="The inputs can look perfectly normal" data-to="only the labels give it away.">Which kind of change can't be detected by watching the inputs?</p>
 </aside>
 
-A model assumes that new cases resemble its training data, and the world doesn't hold still for it. Prices rise, a new phone comes out, and spammers read about your filter. The general name for this is **distribution shift**, and it comes in a few forms.
+A model assumes that new cases resemble its training data, but the world keeps changing. Prices rise, new phones come out, and spammers learn how to get past your filter. The general name for this is **distribution shift**, and it comes in a few forms.
 
 The simplest is a change in the inputs. A delivery model trained in summer meets its first snow, and it has to guess about conditions it hasn't seen. The balance of the classes can also change. If a disease goes from 10% of patients to 1%, precision drops and the probabilities come out too high, as we saw with [rare positives](/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves).
 
@@ -147,7 +147,7 @@ The model trained once starts at 83% and is close to guessing after a year. One 
 
 Noticing it is harder than it sounds, because labels arrive late. Whether a loan gets repaid takes years to find out. In the meantime you can watch what is available right away, such as the distribution of each feature, the share of missing values and the average prediction. If the share of payments flagged as fraud triples overnight, something happened, even if you can't say yet whether it's fraud or a broken data feed.
 
-Retraining on fresh data is the usual cure. It has a trap, because the model helps to create that data. A bank only learns whether a loan is repaid if it approved it, so the applicants its model rejected never show up with a label. Some companies let a small random share of cases through to keep an honest sample. And a retrained model is a new model, so it should have to beat the current one on recent data before it takes over.
+Retraining on fresh data is the usual cure. You have to be careful, though, because the model helps to create that data. A bank only learns whether a loan is repaid if it approved it, so the applicants its model rejected never show up with a label. Some companies let a small random share of cases through so that they have a sample the model didn't choose. And a retrained model is a new model, so it should have to beat the current one on recent data before it takes over.
 
 ## Key takeaways
 
@@ -158,4 +158,4 @@ Retraining on fresh data is the usual cure. It has a trap, because the model hel
 - Inputs, class balance and the meaning of the labels can all change after launch. Watch inputs and predictions while you wait for labels.
 - A model influences the data it is later trained on, so keep some cases that it didn't choose.
 
-Some mistakes start before the model sees anything, in the table it was given. The next chapter is about the blanks, odd values and awkward categories in that table.
+Some mistakes come from the table the model was given. The next chapter is about the blanks, odd values and awkward categories in that table.

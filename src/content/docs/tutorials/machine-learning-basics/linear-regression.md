@@ -11,7 +11,7 @@ A model that keeps every example has two drawbacks. It gets slower as the data g
 
 Often the labels follow the features in a fairly steady way, and then we don't need the whole table. A few numbers can describe the trend, and a prediction takes a moment of arithmetic.
 
-**Linear regression** is the simplest way to do this. We'll find those numbers in two ways, first with a formula and then by taking small steps downhill. After that come the jobs around the fitting, from preparing columns that aren't plain numbers to deciding how far to trust the result.
+**Linear regression** is the simplest way to do this. We'll find those numbers in two ways, first with a formula and then by taking small steps downhill. After that we'll prepare columns that aren't plain numbers, measure how good a fit is, and look at what the weights can and can't tell you.
 
 ## The linear model
 
@@ -49,7 +49,7 @@ $$
 \sum_{i=1}^{n} \left(y^{(i)} - \hat{y}^{(i)}\right)^2
 $$
 
-Here $n$ is the number of training examples, and $y^{(i)}$ and $\hat{y}^{(i)}$ are the label and the prediction for example $i$. Dividing the sum by $n$ gives the mean squared error, or MSE. The same line wins either way.
+Here $n$ is the number of training examples, and $y^{(i)}$ and $\hat{y}^{(i)}$ are the label and the prediction for example $i$. Dividing the sum by $n$ gives the mean squared error, or MSE. The same line comes out best either way.
 
 With one feature, we can work out the answer using something we already know. Suppose the slope $w$ were fixed. Then the intercept would be one constant added to every prediction, and [the best constant under squared error is a mean](/tutorials/machine-learning-basics/learning-from-data/#baselines). Here it's the mean of $y - wx$, which gives
 
@@ -113,7 +113,7 @@ The normal equation breaks down when one column can be built from the others. Su
 <p data-answer="/tutorials/machine-learning-basics/linear-regression/#gradient-descent" data-from="One learning rate has to serve every weight" data-to="crawls along the other.">Why does gradient descent take longer when features have very different scales?</p>
 </aside>
 
-Linear regression is lucky to have an exact formula. Most models later in this tutorial don't have one, and even here the formula can be too expensive. So we want a method that starts anywhere and keeps improving.
+Linear regression has an exact formula. Most models later in this tutorial don't, and even here the formula can be too expensive. So we want a method that starts anywhere and keeps improving.
 
 Think of the loss as the height of a landscape, with a position for every choice of weights. You're standing somewhere in fog and want to get to the bottom. You can feel which way the ground slopes under your feet, so you take a step downhill and check again. This is **gradient descent**.
 
@@ -167,7 +167,7 @@ Scaling doesn't change the predictions we end up with here, since the weights ad
 
 A weighted sum needs numbers to multiply, and plenty of useful features are words. Neighborhoods and car brands are names, and you can't multiply a name by a weight.
 
-It's tempting to number the categories. If downtown is 1, riverside is 2 and hillside is 3, though, the model has to treat hillside as three times whatever downtown is. We made up that order, and the model would take it seriously.
+It's tempting to number the categories. If downtown is 1, riverside is 2 and hillside is 3, though, the model has to treat hillside as three times whatever downtown is. We made up that order, but the model has no way to know that.
 
 **One-hot encoding** gives each category its own column instead. The column holds a 1 for rows in that category and a 0 everywhere else.
 
@@ -177,7 +177,7 @@ It's tempting to number the categories. If downtown is 1, riverside is 2 and hil
 | Riverside | 0 | 1 | 0 |
 | Hillside | 0 | 0 | 1 |
 
-Now each neighborhood can have its own weight. There's a catch if the model also has an intercept, though. Every apartment is in exactly one neighborhood, so in every row the three columns add up to 1, which is the same as the intercept's column of ones. We're back to a column that can be built from the others. You could add 100 to the intercept and take 100 off each neighborhood weight without changing any prediction.
+Now each neighborhood can have its own weight. That causes a problem if the model also has an intercept, though. Every apartment is in exactly one neighborhood, so in every row the three columns add up to 1, which is the same as the intercept's column of ones. We're back to a column that can be built from the others. You could add 100 to the intercept and take 100 off each neighborhood weight without changing any prediction.
 
 The usual fix is to drop one column and let that category be the reference. Suppose rents average \$2,400 downtown, \$1,900 in riverside and \$1,600 in hillside, and neighborhood is the only feature. With downtown dropped, least squares gives an intercept of 2,400, a riverside weight of −500 and a hillside weight of −800. Each weight is now a difference from downtown.
 
@@ -252,17 +252,17 @@ A single score can't tell you what kind of mistakes a model makes. Some of them 
 
 The curve comes from the electricity data with temperature as the only feature. The model guesses too low on cold and hot days and too high on mild ones. A squared column fixes it, as we saw.
 
-In the funnel, misses grow with the predicted rent. One RMSE for all apartments would be too gloomy about the cheap ones and too cheerful about the expensive ones. When errors grow in proportion to the amount, predicting the logarithm of the rent often evens them out.
+In the funnel, misses grow with the predicted rent. One RMSE for all apartments would overstate the typical miss for the cheap ones and understate it for the expensive ones. When errors grow in proportion to the amount, predicting the logarithm of the rent often evens them out.
 
 Turning such a prediction back into dollars takes some care. Undoing the logarithm gives something close to the median rent, and the average is usually higher, because a few expensive apartments pull it up. That's fine if you want a typical rent. If you need totals or averages to come out right, compare the converted predictions with real rents on held-out data and scale them up to match.
 
-The last plot has one bad row. We took 25 made-up apartments and added a 26th with a rent of \$2,260 that was typed as \$226. Because least squares hates a huge miss, the line tilts toward that row, and the weight for size drops from 2.03 to 1.39 dollars per square foot.
+The last plot has one bad row. We took 25 made-up apartments and added a 26th with a rent of \$2,260 that was typed as \$226. Least squares gives a huge miss so much weight that the line tilts toward that row, and the weight for size drops from 2.03 to 1.39 dollars per square foot.
 
-An outlier deserves a look before you do anything about it. A typing mistake should be corrected. If it turns out to be a real apartment with a strange lease, deleting it makes the plot prettier and your error estimate less honest. Fitting once with the row and once without it shows how much it matters.
+An outlier deserves a look before you do anything about it. A typing mistake should be corrected. If it turns out to be a real apartment with a strange lease, deleting it gives you a nicer plot and an error estimate that is too low. Fitting once with the row and once without it shows how much it matters.
 
 ## Coefficient interpretation
 
-People often fit a linear model because they want to know what each feature is worth. They usually call the weights **coefficients** then, and it's easy to see more in them than is there.
+People often fit a linear model because they want to know what each feature is worth. They usually call the weights **coefficients** then, and it's easy to read too much into them.
 
 A coefficient describes how the prediction changes when one feature goes up by one and the other features in the model stay the same. In the model of six rents, size has a coefficient of 2.07. Among apartments of the same age, one more square foot goes with about \$2.07 more rent. Leave age out and the coefficient drops to 1.82, because the larger apartments in that table happen to be a little older, and older ones are cheaper.
 
@@ -270,7 +270,7 @@ Units matter as well. Measure size in square meters and the coefficient becomes 
 
 ### Correlated features
 
-"Everything else the same" gets shaky when two features move together. Large apartments have more rooms, so the data contains few cases where one changes and the other doesn't.
+"Everything else the same" is hard to apply when two features move together. Large apartments have more rooms, so the data contains few cases where one changes and the other doesn't.
 
 To see the effect, we made up 60 apartments whose rent depends on size alone and gave the model both size and number of rooms. Then we refitted it 1,000 times, each time on 60 rows drawn at random from the same table, with repeats allowed. In the middle 90% of the fits, the coefficient for rooms ran from −190 to +86 dollars per room. Some versions say a room adds rent and others say it takes rent away, yet for a typical 900-square-foot apartment, the predictions stayed between \$2,051 and \$2,125. So correlated features can leave predictions in good shape while making single coefficients almost meaningless. When you do need to read the coefficients, it usually helps to drop one of the pair or combine them.
 
@@ -292,7 +292,7 @@ The cleanest evidence comes from an experiment, where you change the feature you
 - Least squares picks the parameters with the smallest total squared residual. The normal equation finds them directly, unless some columns can be built from others or there are too many features.
 - Gradient descent gets there in steps, moving each weight against the slope of the loss. If the learning rate is too large, the loss grows. Scaling the features first usually saves a lot of steps.
 - Categories become one-hot columns, usually with one left out. Squares and products let the model bend while staying linear in its weights.
-- MAE is the average miss, and RMSE gives large misses extra say. R² compares the model with always predicting the mean, so it depends on how spread out the labels are.
+- MAE is the average miss, and RMSE gives large misses extra weight. R² compares the model with always predicting the mean, so it depends on how spread out the labels are.
 - Residual plots show problems that a score hides, such as a missed curve, errors that grow with the prediction, or a single bad row.
 - A coefficient assumes the other features stay put. Correlated features make it unstable, and it can't show cause by itself.
 

@@ -93,7 +93,7 @@ Deep trees are also unstable. We grew another full tree on 300 different loans f
 
 You can hold a tree back by limiting its depth or by refusing to make leaves with fewer than, say, 20 examples. The risk is stopping too soon, since a question that barely helps on its own sometimes sets up a very good one underneath.
 
-**Pruning** avoids that by growing the big tree first and then cutting branches that don't earn their keep. A common version, cost-complexity pruning, looks for the smallest value of
+**Pruning** avoids that by growing the big tree first and then cutting the branches that don't help enough. A common version, cost-complexity pruning, looks for the smallest value of
 
 $$
 \text{impurity of the leaves} + \alpha \times \text{number of leaves}
@@ -142,7 +142,7 @@ Taken one at a time, the forest's trees are clearly worse. They disagree more ab
 
 The curves flatten out after 100 trees or so. Extra trees don't make a forest overfit more. They do cost time, so you pick a number large enough for the error to settle.
 
-The bootstrap also gives us a nearly free test. Each tree misses about 37% of the rows, because that's the chance a row never gets drawn. So we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same blind spots as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the [grouped or time-ordered splits](/tutorials/machine-learning-basics/generalization/#cross-validation) from chapter 4.
+The bootstrap also gives us a nearly free test. Each tree misses about 37% of the rows, because that's the chance a row never gets drawn. So we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same limits as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the [grouped or time-ordered splits](/tutorials/machine-learning-basics/generalization/#cross-validation) from chapter 4.
 
 ## Gradient boosting
 
@@ -160,7 +160,7 @@ $$
 F_m(x) = F_{m-1}(x) + \eta \, h_m(x)
 $$
 
-where the learning rate $\eta$ is a number such as 0.1. This is called **shrinkage**. It leaves some of the error for later trees, so no single tree has too much say.
+where the learning rate $\eta$ is a number such as 0.1. This is called **shrinkage**. It leaves some of the error for later trees, so no single tree has too much influence.
 
 Here are two rounds on four made-up houses. Each tree asks a single question, which is called a **stump**, and the learning rate is 0.5. scikit-learn's `GradientBoostingRegressor` gives the same four predictions.
 
@@ -256,7 +256,7 @@ Here $\lambda$ is the strength of the penalty. With $\lambda = 1$, a leaf holdin
 
 People will want to know which features an ensemble relies on, and you can't answer by reading hundreds of trees. An importance score sums it up with one number per feature.
 
-**Impurity importance** adds up how much each feature lowered the impurity, over all the questions that used it. It costs nothing extra, because those numbers were computed during training. That's also its weakness. A question that only memorized noise lowered the training impurity too, and it gets credit for that.
+**Impurity importance** adds up how much each feature lowered the impurity, over all the questions that used it. It costs nothing extra, because those numbers were computed during training. The drawback is that a question that only memorized noise lowered the training impurity too, so it also gets credit.
 
 **Permutation importance** uses data the model wasn't trained on. Shuffle one column so that its values land in the wrong rows, and see how much worse the predictions get. If the model depended on that column, accuracy drops.
 
@@ -266,7 +266,7 @@ To compare the two, we gave the loan data a third column with a random applicati
 
 Impurity importance gives the application number 19% of the credit. Every row has a different number, so there are plenty of places to cut, and deep trees can usually find one that happens to separate a few people. With only three columns, the square-root setting also lets this forest look at just one random feature per question, so it sometimes has no choice but to use the application number. Shuffling that column on 2,000 new loans does nothing to the accuracy.
 
-Permutation importance has a trap of its own when two columns say nearly the same thing. We added monthly pay, which is almost exactly yearly income divided by 12. Before that, shuffling income cost the forest 26.5 points of accuracy. Now it costs 9.0, because the forest can still read the other column. Shuffle both together and the loss is 27.4. It helps to look for strongly correlated features first and shuffle them as a group.
+Permutation importance can mislead you too, when two columns say nearly the same thing. We added monthly pay, which is almost exactly yearly income divided by 12. Before that, shuffling income cost the forest 26.5 points of accuracy. Now it costs 9.0, because the forest can still read the other column. Shuffle both together and the loss is 27.4. It helps to look for strongly correlated features first and shuffle them as a group.
 
 Neither score says what would happen if you changed something in the world. A high score for income means this model uses income to predict. Whether a raise would make somebody repay their loan is a question about causes, and, as with [regression coefficients](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation), the model alone can't settle it.
 

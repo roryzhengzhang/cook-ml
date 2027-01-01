@@ -157,7 +157,7 @@ $$
 
 This is **cross entropy**, also called log loss. Only one of the two terms is ever active. A yes has $y = 1$, which wipes out the second term and leaves $-\log p$. For a no, what's left is $-\log(1 - p)$. Either way, the loss is minus the log of the probability the model gave to what really happened. Averaged over the training set, it's smallest at exactly the weights where the likelihood is largest.
 
-Being wrong costs more the surer you were. Say a student passed. A model that had given them a 90% chance pays 0.11, and one that said 50% pays 0.69. At 10% the loss is 2.30, and at 1% it's 4.61. Nothing caps it, so a model that says "impossible" about something that then happens would pay an infinite price.
+The surer the model was of a wrong answer, the larger the loss. Say a student passed. A model that had given them a 90% chance pays 0.11, and one that said 50% pays 0.69. At 10% the loss is 2.30, and at 1% it's 4.61. Nothing caps it, so a model that says "impossible" about something that then happens would have an infinite loss.
 
 ![Two losses for a student who passed](/images/machine-learning-basics/18d-cost-of-a-wrong-probability.png)
 
@@ -210,7 +210,7 @@ Without that last setting, scikit-learn would give a smaller weight, because it 
 <details class="cm-collapse" id="perfectly-separable-data">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Perfectly separable data</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
-Something odd happens when the features split the two classes with no overlap. Say students with 1, 2 and 3 hours all failed and those with 4, 5 and 6 all passed. Any steep enough curve centered at 3.5 hours gets everyone right, and a steeper one is always a little more confident about it. Cross entropy rewards that confidence, so there is no best weight. It grows for as long as you let training run.
+Training never settles on an answer when the features split the two classes with no overlap. Say students with 1, 2 and 3 hours all failed and those with 4, 5 and 6 all passed. Any steep enough curve centered at 3.5 hours gets everyone right, and a steeper one is always a little more confident about it. Cross entropy rewards that confidence, so there is no best weight. It grows for as long as you let training run.
 
 | Gradient steps | Weight | Average loss |
 | --- | --- | --- |

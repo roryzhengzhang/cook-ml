@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 Tables tend to get wider over time, because recording one more column is cheap. The trouble shows up later. Nobody can plot two hundred columns, models take longer to train on them, and plenty of the columns turn out to say nearly the same thing.
 
-That repetition gives us a way out. When two columns rise and fall together, one number can often do the job of both. **Dimensionality reduction** replaces many features with a few new ones while trying to keep what matters in the data. The number of features is also called the number of **dimensions**, which is where the name comes from.
+That repetition is also what lets us shrink the table. When two columns rise and fall together, one number can often do the job of both. **Dimensionality reduction** replaces many features with a few new ones while trying to keep what matters in the data. The number of features is also called the number of **dimensions**, which is where the name comes from.
 
 "What matters" depends on the job. To shrink a table, you might keep the directions where the examples differ most. If you want a picture, it may be enough that similar examples end up next to each other. We'll look at one method for the first job and two for the second, and at what each of them throws away.
 
@@ -33,7 +33,7 @@ and at $d = 10$ that comes to 0.63. Our "local" neighborhood now stretches acros
 
 Distances also start to look alike. We scattered 1,000 random points in a cube and measured how far each was from a new point, then repeated this for 200 new points. With 2 features, the nearest point was on average only 3% as far away as a typical one. With 100 features it was 82% as far. There is still a nearest neighbor, but it's hardly nearer than anything else.
 
-This is bad news for [nearest neighbors](/tutorials/machine-learning-basics/learning-from-data/#nearest-neighbors), and for clustering methods that use distance. A column that has nothing to do with the label makes it worse, because it adds its own random differences to every distance.
+This hurts [nearest neighbors](/tutorials/machine-learning-basics/learning-from-data/#nearest-neighbors), and it hurts clustering methods that use distance. A column that has nothing to do with the label makes it worse, because it adds its own random differences to every distance.
 
 Real data is usually kinder than random points in a cube. Its features are related, so the examples fill only a small part of the space. In a photo, for instance, neighboring pixels tend to have similar brightness. That leaves room to describe the data with fewer numbers.
 
@@ -237,9 +237,9 @@ We tried this on the digits. A quarter of the images were held back for testing,
 | 30 | 98.4% |
 | 64 | 98.3% |
 
-Past 20 components there is nothing left to gain. On the 450 test images, the 20-component version got 439 right and the raw pixels got 441, which is too close to call. We cut the inputs by more than two thirds and lost next to nothing, but we didn't gain accuracy either. That's common.
+Past 20 components there is nothing left to gain. On the 450 test images, the 20-component version got 439 right and the raw pixels got 441, which is too close to call. We cut the inputs by more than two thirds and lost next to nothing, but we didn't gain accuracy either, which is common.
 
-It can go much worse. PCA never sees the labels, so it has no idea which differences you care about. Suppose swimmers tend to have a long reach for their height, and we want to pick them out from height and arm span. In this made-up data, they do stand apart.
+PCA can also make a model much worse. It never sees the labels, so it can't tell which differences are useful for the prediction. Suppose swimmers tend to have a long reach for their height, and we want to pick them out from height and arm span. In this made-up data, they do stand apart.
 
 ![Groups that the first component mixes together](/images/machine-learning-basics/18j-discarded-label-information.png)
 
@@ -287,4 +287,4 @@ The three methods keep different things, so choose by what you need.
 - Fit PCA on training data only. It ignores the label, so a component with little variance may be the one your model needed.
 - t-SNE and UMAP make maps that keep neighbors together. Don't read meaning into the size of an island or the gap between two of them.
 
-PCA builds new features by adding up old ones, and it chooses them without knowing what they're for. The next chapter's models learn their own features while they learn to predict, so the label gets a say.
+PCA builds new features by adding up old ones, and it chooses them without knowing what they're for. The next chapter's models learn their own features while they learn to predict, so the label affects which features they end up with.

@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 Tables in textbooks are complete and tidy. Real ones have blanks, typing mistakes, numbers that mean "unknown", and a category column with four spellings of the same city. Most models will either refuse to run on that or, worse, run and learn something silly from it.
 
-Cleaning looks like housekeeping, but every step of it is a modeling decision. Replacing a blank with the average claims that this person is average. Delete a strange row and you've said that nothing like it will come up again. The model will believe you either way.
+Each repair also changes what the model learns. If you replace a blank with the average, you're telling the model that this person is average. Deleting a strange row means the model never finds out that such cases exist.
 
 We'll go through the problems roughly in the order you meet them in a new table, and finish with how to apply all the repairs without letting the test data leak in.
 
@@ -69,12 +69,12 @@ For a category, the blank can simply be a category of its own, called "unknown".
 ## Outliers
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/data-preparation/#outliers" data-from="The 400 inflates" data-to="hides itself.">Why can a rule based on the standard deviation miss a very extreme value?</p>
+<p data-answer="/tutorials/machine-learning-basics/data-preparation/#outliers" data-from="The 400 inflates" data-to="no longer looks extreme.">Why can a rule based on the standard deviation miss a very extreme value?</p>
 </aside>
 
 One wild number can pull a mean, a fitted line or a scale far away from where the rest of the data sits. We saw a [mistyped rent](/tutorials/machine-learning-basics/linear-regression/#residual-analysis) do that to a regression. To deal with such values you first have to find them, and the obvious method has a flaw.
 
-That method computes the mean and the standard deviation and flags anything more than three standard deviations away. Take ten delivery times in minutes: 24, 26, 27, 29, 30, 31, 33, 35, 38 and 400. The last one is clearly strange, yet it's only 2.84 standard deviations from the mean. The 400 inflates the standard deviation from 4.5 to 117 and drags the mean from 30 to 67, so it hides itself. With ten values, nothing can ever be more than 2.85 standard deviations out, however extreme it is. That limit is for a standard deviation that divides by $n - 1$. NumPy divides by $n$ unless told otherwise, and then the limit is exactly 3.
+That method computes the mean and the standard deviation and flags anything more than three standard deviations away. Take ten delivery times in minutes: 24, 26, 27, 29, 30, 31, 33, 35, 38 and 400. The last one is clearly strange, yet it's only 2.84 standard deviations from the mean. The 400 inflates the standard deviation from 4.5 to 117 and drags the mean from 30 to 67, so it no longer looks extreme. With ten values, nothing can ever be more than 2.85 standard deviations out, however extreme it is. That limit is for a standard deviation that divides by $n - 1$. NumPy divides by $n$ unless told otherwise, and then the limit is exactly 3.
 
 Quartiles hold up better, because they only depend on the order. A quarter of the values lie below the first quartile and a quarter above the third. For our deliveries NumPy puts those at 27.5 and 34.5, and the distance between them, 7, is called the **interquartile range**. A common rule flags anything more than 1.5 of these ranges beyond either quartile. Here the limits are 17 and 45, and the 400 is caught easily.
 
@@ -148,13 +148,13 @@ We tried them with logistic regression on 20,000 made-up cases of which 2.2% wer
 
 The threshold in the last row is 1 / (1 + 43.5), which the [cost formula](/tutorials/machine-learning-basics/evaluation-metrics/#threshold-selection) gives when a missed positive costs 43.5 times as much as a false alarm.
 
-Recall jumps from 6% to 81%, which looks like a triumph. But the AUC hasn't moved, so none of the methods got better at telling the classes apart. The last row reaches the same result by taking the plain model and lowering its threshold. These cases were generated from a logistic model, and then weighting multiplies the odds of every prediction by about 43.5. That shifts cases across 0.5 just as moving the threshold does. When the model is only an approximation, the match is rougher.
+Recall jumps from 6% to 81%, which looks like a big improvement. But the AUC hasn't moved, so none of the methods got better at telling the classes apart. The last row reaches the same result by taking the plain model and lowering its threshold. These cases were generated from a logistic model, and then weighting multiplies the odds of every prediction by about 43.5. That shifts cases across 0.5 just as moving the threshold does. When the model is only an approximation, the match is rougher.
 
 ![Predicted probabilities with and without weights](/images/machine-learning-basics/18l-class-weights-and-probabilities.png)
 
 What did change is what the probabilities mean. The weighted model says 29% on average in a group where 2.2% are positive. If you need [calibrated](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) probabilities, train without weights and [set the threshold from the costs](/tutorials/machine-learning-basics/evaluation-metrics/#threshold-selection). If you've already used a weight $w$, you can roughly undo it by dividing the odds by $w$.
 
-Weights and resampling have their place. Dropping common rows saves a lot of time when there are millions of them. Balancing can also help other kinds of model. In a decision tree, for example, it changes which questions the tree picks, and lowering the threshold afterward can't do that. Whichever you use, compare it with the plain model at a well-chosen threshold before you give it credit.
+Weights and resampling are still useful in some cases. Dropping common rows saves a lot of time when there are millions of them. Balancing can also help other kinds of model. In a decision tree, for example, it changes which questions the tree picks, and lowering the threshold afterward can't do that. Whichever you use, compare it with the plain model at a well-chosen threshold before you give it credit.
 
 Resample only after splitting. Otherwise copies of the same row end up on both sides. With random labels and a nearest neighbor model, oversampling before cross validation gave a recall of 100% on the rare class. Done inside each round, it gave 5%, about what guessing gets. The validation data should keep its natural balance too, or its precision will mean nothing.
 
@@ -189,7 +189,7 @@ The new row's blank is filled with 30, the median of the training rows, and its 
 
 Put the whole pipeline inside [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation), so that every round learns its own fill values from its own training folds. Choices such as mean or median can then be compared like any other [hyperparameter](/tutorials/machine-learning-basics/generalization/#hyperparameter-search).
 
-The same object should run after launch. When one team prepares the training data and another rewrites the steps for the live system, small differences creep in. One side might fill blanks with the median and the other with zero. Nothing crashes, and the model quietly gets inputs it was never trained on. This is called **training-serving skew**.
+The same object should run after launch. When one team prepares the training data and another rewrites the steps for the live system, small differences creep in. One side might fill blanks with the median and the other with zero. Nothing crashes, but the model gets inputs unlike the ones it was trained on. This is called **training-serving skew**.
 
 How much preparation you need also depends on the model. Anything built on distances or weighted sums wants scaled and complete columns. Trees don't care about scale or long tails, and some versions handle blanks by themselves.
 
@@ -203,4 +203,4 @@ How much preparation you need also depends on the model. Anything built on dista
 - When logistic regression fits the data well, class weights act much like a lower threshold. They rarely improve the ranking, and they distort the probabilities.
 - Every fill value, limit and average is learned from the training rows only and then reused as it is.
 
-With a clean table and a fair way to score, we can go back to models. Logistic regression learned a boundary between classes, and the next method starts from the classes themselves.
+In the next chapter we go back to models. Logistic regression learned a boundary between classes, while naive Bayes starts by describing the classes themselves.

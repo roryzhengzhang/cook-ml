@@ -95,9 +95,9 @@ Being right isn't always enough to get a loss of zero. Take three points with si
 
 ![Hinge loss and cross entropy](/images/machine-learning-basics/18g-hinge-and-cross-entropy.png)
 
-[Cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy) can be written with the signed score too. Logistic regression gives the correct class a probability of $\sigma(yz)$, so the loss is $-\log \sigma(yz)$. For the same three points that comes to about 0.13, 0.47 and 1.31. The two losses agree that the third point is the worst, and both grow in nearly a straight line as mistakes get worse. They treat the first point differently. Cross entropy always wants a little more confidence from it, but the hinge loss is done with a point once it has cleared the gap.
+[Cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy) can be written with the signed score too. Logistic regression gives the correct class a probability of $\sigma(yz)$, so the loss is $-\log \sigma(yz)$. For the same three points that comes to about 0.13, 0.47 and 1.31. The two losses agree that the third point is the worst, and both grow in nearly a straight line as mistakes get worse. They treat the first point differently. Cross entropy can still be lowered by raising its score further, while its hinge loss is already zero.
 
-We give something up in return. An SVM score isn't a probability, and nothing in the training asks it to be one. A score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) step afterward.
+The drawback is that an SVM score isn't a probability. A score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) step afterward.
 
 To train the model, we step downhill on the penalty and on the loss of every point that still has some. The penalty shrinks $w$ a little. Each point with $yz$ below 1 adds a small multiple of $y\,x$ to $w$ and the same multiple of $y$ to $b$, which raises that point's signed score. At exactly 1 the hinge has a corner and no single slope, and it's fine to use zero there.
 
@@ -135,7 +135,7 @@ After rounding, both lines print the same weights, 0.3 and 0.4, with an intercep
 <p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#support-vectors" data-from="A point that's clear of the gap has no loss" data-to="the boundary would come out the same.">Which training points could you delete without changing an SVM's boundary?</p>
 </aside>
 
-It's useful to know which training examples a model actually depends on. They're the first ones to check for wrong labels. An SVM makes them easy to find, because many of the training points end up with no say at all.
+It's useful to know which training examples a model actually depends on. They're the first ones to check for wrong labels. An SVM makes them easy to find, because many of the training points have no effect on the boundary.
 
 The best boundary is a balance. The penalty pulls the weights toward zero, and the training points push back. A point that's clear of the gap has no loss and a flat slope, so it doesn't push at all. Nine of the twelve peaches from the first figure are like that. You could delete all nine and train again, and the boundary would come out the same.
 
@@ -145,7 +145,7 @@ $$
 w = \sum_{i} \alpha_i \, y^{(i)} x^{(i)}
 $$
 
-Here $\alpha_i$ says how hard point $i$ pushes. It's zero for every point clear of the gap, and it can never go above $C$. With a small $C$, the cap limits how far one odd example can drag the boundary. A very large $C$ hardly limits anything. The odd peach needed an $\alpha$ of 12.5 to get its way, which $C = 1000$ allows and $C = 1$ doesn't.
+Here $\alpha_i$ says how hard point $i$ pushes. It's zero for every point clear of the gap, and it can never go above $C$. With a small $C$, the cap limits how far one odd example can drag the boundary. A very large $C$ hardly limits anything. The odd peach needed an $\alpha$ of 12.5 to end up on the right side, which $C = 1000$ allows and $C = 1$ doesn't.
 
 The original twelve peaches have three support vectors. The ripe one at $(7, 6)$ has $\alpha = 0.125$. The unripe ones at $(3, 4)$ and $(7, 1)$ have 0.075 and 0.05. Adding them up gives back the weights we found earlier:
 
@@ -153,7 +153,7 @@ $$
 0.125 \begin{pmatrix} 7 \\ 6 \end{pmatrix} - 0.075 \begin{pmatrix} 3 \\ 4 \end{pmatrix} - 0.05 \begin{pmatrix} 7 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.3 \\ 0.4 \end{pmatrix}
 $$
 
-Logistic regression never ignores a point completely, because cross entropy never quite reaches zero. Since an SVM ignores so many points, you might expect it to shrug off bad data as well. But a mislabeled example often ends up on the wrong side of the boundary, and every training point there is a support vector. It pushes as hard as $C$ allows.
+Logistic regression never ignores a point completely, because cross entropy never quite reaches zero. Since an SVM ignores so many points, you might expect it to ignore bad data as well. But a mislabeled example often ends up on the wrong side of the boundary, and every training point there is a support vector. It pushes as hard as $C$ allows.
 
 ## Kernels
 
@@ -261,7 +261,7 @@ An SVM separates only two classes at a time, so with ten digits the library trai
 - Many boundaries can have zero training error. When the classes can be separated, the SVM picks the one with the largest margin, which is the distance to the closest training point.
 - With the closest points scaled to a score of $\pm 1$, the margin equals $1 / \lVert w \rVert$. Small weights and a wide gap are the same goal.
 - Real data needs some slack. A large $C$ makes the boundary chase individual points, and lowering it buys a wider gap at the price of more points falling inside.
-- Once a point is clear of the gap, its hinge loss is zero and training stops caring about it. The price is a score that can't be read as a probability, which logistic regression would have given you.
+- Once a point is clear of the gap, its hinge loss is zero and it no longer affects training. Unlike logistic regression, an SVM gives you a score that can't be read as a probability.
 - Only the support vectors shape the boundary. Every other training point could be removed without changing it.
 - A kernel gives the dot product of expanded features without building them. The RBF kernel turns distance into similarity, and $\gamma$ controls how far each support vector reaches.
 - Kernel SVMs compare pairs of examples, so they work best on small and medium datasets with scaled features.

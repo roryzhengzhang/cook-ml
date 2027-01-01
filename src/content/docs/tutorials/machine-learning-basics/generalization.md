@@ -122,14 +122,14 @@ Real learning curves are bumpier than these. Look at whether the test error is s
 ## Validation sets
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/generalization/#validation-sets" data-from="picking the best score also picks the luckiest one" data-to="just by chance.">If 20 models are all guessing, why does the best one score above 50%?</p>
+<p data-answer="/tutorials/machine-learning-basics/generalization/#validation-sets" data-from="the best score is usually also a lucky one" data-to="just by chance.">If 20 models are all guessing, why does the best one score above 50%?</p>
 </aside>
 
-Building a model involves many choices, like the degree of a polynomial or the number of neighbors. Each one needs data the model wasn't trained on, because training error would always vote for the most flexible option. The test set looks like the obvious place to turn, and [chapter 2 warned](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets) about exactly that.
+Building a model involves many choices, like the degree of a polynomial or the number of neighbors. Each one needs data the model wasn't trained on, because training error would always favor the most flexible option. The test set looks like the obvious place to turn, and [chapter 2 warned](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets) about exactly that.
 
-The trouble is that picking the best score also picks the luckiest one. Imagine 20 models that only guess on a yes-or-no question, each scored on the same 100 examples. Each is really right 50% of the time. The best of the 20 will still score about 59% on average, just by chance.
+The trouble is that the best score is usually also a lucky one. Imagine 20 models that only guess on a yes-or-no question, each scored on the same 100 examples. Each is really right 50% of the time. The best of the 20 will still score about 59% on average, just by chance.
 
-So we split the data three ways. The training set fits the weights. A **validation set** is used to compare the candidates and pick one. The test set stays out of it until the choices are finished, and then it gives one honest score to the winner. Something like 60%, 20% and 20% is common. With millions of examples the last two can be a much smaller share. People often retrain the winner on the training and validation data together before taking that final score.
+So we split the data three ways. The training set fits the weights. A **validation set** is used to compare the candidates and pick one. The test set stays out of it until the choices are finished, and then it's used once, to score the winner. Something like 60%, 20% and 20% is common. With millions of examples the last two can be a much smaller share. People often retrain the winner on the training and validation data together before taking that final score.
 
 A test set wears out if you keep going back to it. If you adjust the model after every disappointing score and test again, it has soon become a second validation set.
 
@@ -153,7 +153,7 @@ Degree 10's average is ruined by one fold that scored 40.98. Its training readin
 
 Degree 6 comes out lowest. On a large batch of new readings, though, degree 4 does slightly better, 1.60 against 1.75. Sixty readings weren't enough to settle it. Degree 6 had beaten degree 4 on four of the five folds and lost on the other, and with so few folds that's weak evidence. When two candidates are this hard to separate, the simpler one is a sensible pick.
 
-The price is time, since five folds mean five rounds of training for every candidate. You still need a separate test set as well, because the winning score was picked for being the best.
+Cross validation takes longer, since five folds mean five rounds of training for every candidate. You still need a separate test set as well, because the winning score was picked for being the best.
 
 Each fold should stand in for the new cases you'll face later, and for some data a plain shuffle doesn't manage that.
 
@@ -161,7 +161,7 @@ Each fold should stand in for the new cases you'll face later, and for some data
 
 In classification, a rare category can go missing from a fold. If 5 patients out of 100 have a disease, a random fold of 20 has almost a one in three chance of containing none of them. **Stratified** folds fix this by giving each fold the same share of every category.
 
-Repeated measurements are a sneakier problem. Several scans from one patient look alike, so with some in training and the rest in validation, the model can score well by recognizing the patient. A new patient won't give it that help. **Grouped** folds keep everything from one patient on the same side.
+Repeated measurements cause a problem that's easier to overlook. Several scans from one patient look alike, so with some in training and the rest in validation, the model can score well by recognizing the patient. A new patient won't give it that help. **Grouped** folds keep everything from one patient on the same side.
 
 If the job is to predict next month from past months, the folds should work that way too. Train on the earlier part and validate on what came after. Shuffled folds would let the model learn from the future.
 
@@ -171,13 +171,13 @@ Lowering the degree of a polynomial is a blunt way to control a model. Often we'
 
 Overfitted linear models tend to have enormous weights. In our degree-12 fit to 24 readings, with every power standardized, the largest weight is about 1,508 and another is about −1,401. The prediction adds up twelve terms, many of them in the hundreds, and at the training points they happen to cancel down to a sensible temperature. Elsewhere they may not, and past the first and last readings the curve shoots off.
 
-**Ridge regression** makes large weights cost something. It adds a penalty to the squared error that [least squares](/tutorials/machine-learning-basics/linear-regression/#least-squares) already minimizes:
+**Ridge regression** discourages large weights. It adds a penalty to the squared error that [least squares](/tutorials/machine-learning-basics/linear-regression/#least-squares) already minimizes:
 
 $$
 L = \sum_{i=1}^{n} \left(y^{(i)} - \hat{y}^{(i)}\right)^2 + \lambda \sum_{j=1}^{d} w_j^2
 $$
 
-The first sum wants to fit the data and the second wants small weights. The number $\lambda$, which is zero or more, sets how much the second one counts. At zero we're back to least squares. As it grows, the weights as a group are pulled closer to zero and the model drifts toward predicting the mean for everyone. Adding a cost like this to keep a model in check is called **regularization**.
+The first sum is small when the model fits the data, and the second is small when the weights are. The number $\lambda$, which is zero or more, sets how much the second one counts. At zero we're back to least squares. As it grows, the weights as a group are pulled closer to zero and the model drifts toward predicting the mean for everyone. Adding a cost like this to keep a model in check is called **regularization**.
 
 Here is the degree-12 model again on the same 24 readings, with three settings of $\lambda$.
 
@@ -226,7 +226,7 @@ $$
 L = \sum_{i=1}^{n} \left(y^{(i)} - \hat{y}^{(i)}\right)^2 + \lambda \sum_{j=1}^{d} |w_j|
 $$
 
-You'll also see the two called L1 (lasso) and L2 (ridge) penalties. The difference comes down to what happens near zero. Ridge's penalty is a smooth bowl, flat at the bottom, so its push on a weight fades as the weight gets small. The lasso penalty has a sharp corner at zero and pushes just as hard on a tiny weight as on a big one. If the data's pull on a weight is weaker than that push, the weight goes all the way to zero and stays there.
+You'll also see the two called L1 (lasso) and L2 (ridge) penalties. They differ in what happens near zero. Ridge's penalty is a smooth bowl, flat at the bottom, so its push on a weight fades as the weight gets small. The lasso penalty has a sharp corner at zero and pushes just as hard on a tiny weight as on a big one. If the data's pull on a weight is weaker than that push, the weight goes all the way to zero and stays there.
 
 ![Ridge and lasso penalties on a weak weight](/images/machine-learning-basics/18c-ridge-and-lasso-on-one-weight.png)
 
@@ -238,7 +238,7 @@ A zero doesn't prove that a feature is useless. When two features carry nearly t
 
 ## Hyperparameter search
 
-Something has to choose $\lambda$, and the training data can't, because it would always ask for zero. Settings like this, which we fix before training, are called **hyperparameters**. The degree of a polynomial is another one, and so is the $k$ in nearest neighbors. We compare them on validation data.
+We have to choose $\lambda$ somehow, and training error is no help, because it's always lowest when $\lambda$ is zero. Settings like this, which we fix before training, are called **hyperparameters**. The degree of a polynomial is another one, and so is the $k$ in nearest neighbors. We compare them on validation data.
 
 The simplest search is to list a few values and try them all. For penalties, step by factors of ten, like 0.01, 0.1, 1 and 10, since going from 1 to 2 rarely matters while going from 0.01 to 1 might. With two hyperparameters you try every pair, which is called **grid search**.
 
@@ -252,7 +252,7 @@ All of this rests on the held-back data being truly unseen. **Data leakage** is 
 
 Sometimes the leak is a column. Say a phone company wants to predict which customers are about to leave, and its table has a column for the date the account was closed. That date is filled in only for people who have already left. A model will find it at once and score almost perfectly, then be useless for current customers, whose date is always blank. For each column, ask when its value gets written down and whether that's before you need the prediction.
 
-Leaks also come from preparing the data before splitting it. To standardize a feature you need its mean and standard deviation, and if you compute them on all the rows, the test rows have shaped the training data. Here the damage is usually small, but the same shortcut with a step that looks at the labels can be a disaster.
+Leaks also come from preparing the data before splitting it. To standardize a feature you need its mean and standard deviation, and if you compute them on all the rows, the test rows have shaped the training data. Here the damage is usually small, but the same shortcut with a step that looks at the labels can make the score meaningless.
 
 We made up 100 patients with 2,000 columns of pure random numbers and random yes-or-no labels, so there was nothing to learn. First we picked the 20 columns most related to the label using all the patients, and then ran five-fold cross validation with a nearest neighbor model. Averaged over 50 such datasets, it was right 79% of the time. When we picked the columns again inside each round, using only that round's training folds, accuracy came out at 48%, about what guessing gets.
 

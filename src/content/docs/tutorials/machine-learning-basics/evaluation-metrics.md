@@ -19,7 +19,7 @@ Yes-or-no questions get the most space here, since most of the vocabulary comes 
 <p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#metric-selection" data-from="Training needs a loss" data-to="don&#x27;t have to be the same.">Why might a model be trained on one number and judged by another?</p>
 </aside>
 
-There's no best metric in general, because a score only means something next to the decision it feeds. So it helps to ask first what someone will do with each prediction, and what it costs them when the prediction is wrong. You'll have to ask the people who will use the model, because the data won't tell you.
+No metric is best for every problem, because what counts as a good score depends on the decision it's used for. So it helps to ask first what someone will do with each prediction, and what it costs them when the prediction is wrong. You'll have to ask the people who will use the model, because the data won't tell you.
 
 | What the prediction is for | Metrics that fit |
 | --- | --- |
@@ -143,7 +143,7 @@ $$
 p > \frac{C_{FP}}{C_{FP} + C_{FN}}.
 $$
 
-Suppose we decide that missing a case is 20 times as bad as a false alarm. The cutoff is then $1/21$, or a bit under 5%. It sounds absurdly low until you think about the costs. Someone with a 10% chance of a serious disease should get the second test.
+Suppose we decide that missing a case is 20 times as bad as a false alarm. The cutoff is then $1/21$, or a bit under 5%. That sounds low, but it follows from the costs. Someone with a 10% chance of a serious disease should get the second test.
 
 To see it work, we made up a screening of 10,000 people in which 1,000 are sick. A false alarm costs 1 unit and a missed case costs 20.
 
@@ -179,7 +179,7 @@ Slide the threshold down from 1 to 0 and both rates climb from 0 to 1. The path 
 
 A good model catches most of the sick people before it starts flagging many healthy ones, so its curve bends toward the top left corner. Scores handed out at random would flag both groups at the same rate and follow the diagonal. Going from a threshold of 0.2 to 0.05 raises recall from 74% to 92% here. It also raises the false positive rate from 8% to 27%.
 
-The area under the curve, or **AUC**, sums up the whole thing in one number. It's 1 for perfect ordering and about 0.5 for random scores. It also has a meaning you can say out loud. Pick one positive and one negative at random, and the AUC is the probability that the model gives the positive the higher score, with a tie counting as half.
+The area under the curve, or **AUC**, sums up the whole thing in one number. It's 1 for perfect ordering and about 0.5 for random scores. It also has a simple meaning. Pick one positive and one negative at random, and the AUC is the probability that the model gives the positive the higher score, with a tie counting as half.
 
 With a short list you can check every pair. Say three spam emails score 0.9, 0.6 and 0.3, and four normal ones score 0.7, 0.4, 0.2 and 0.1. That makes 12 pairs. The 0.9 beats all four normal emails, the 0.6 beats three and the 0.3 beats two. Nine wins out of 12 is an AUC of 0.75.
 
@@ -217,7 +217,7 @@ A model can rank cases well and still give probabilities that mean very little. 
 
 Probabilities are **calibrated** when they match how often things happen. Collect all the days when a forecaster said 30%, and it should have rained on about 30% of them. One rainy day can't show that a 30% forecast was wrong. You need a lot of days.
 
-A **reliability diagram** does this check for the whole range. We group the forecasts into bins, such as 0 to 10% and 10 to 20%, and compare the average forecast in each bin with how often it rained. To try it, we simulated 5,000 days and two forecasters. One is careful. The other takes the careful forecasts and pushes them toward 0 or 1.
+A **reliability diagram** does this check for the whole range. We group the forecasts into bins, such as 0 to 10% and 10 to 20%, and compare the average forecast in each bin with how often it rained. To try it, we simulated 5,000 days and two forecasters. One is careful, and the other takes the careful forecasts and pushes them toward 0 or 1.
 
 ![Reliability of two rain forecasters](/images/machine-learning-basics/18e-reliability-diagram.png)
 
@@ -247,7 +247,7 @@ $$
 
 "We're off by 12% on average" is easy to say in a meeting, and that explains much of its popularity. It breaks when a true value is zero, and it becomes enormous when one is close to zero. Selling 1 loaf after predicting 10 is an error of 900%.
 
-It also leans to one side. A guess that is too low can be off by at most 100%, since it can't go below zero loaves. A guess that is too high has no upper limit. A model that is chosen by MAPE learns to play safe and guess low.
+It also leans to one side. A guess that is too low can be off by at most 100%, since it can't go below zero loaves. A guess that is too high has no upper limit. So if you choose between models by MAPE, you'll tend to end up with one that guesses low.
 
 To see how much, we made up 20,000 days of bakery sales with a median of 100 loaves and a mean of 120, and looked for the single guess that scores best.
 
@@ -305,7 +305,7 @@ A search with many good pages can reach a higher DCG than one with few. To put t
 
 All of these are computed for each search and then averaged, so a thousand easy searches can hide fifty hopeless ones.
 
-Relevance labels have a gap of their own. Nobody can grade every page on the web, and ungraded pages are usually counted as irrelevant. A new engine that finds good pages nobody has graded yet will look worse than it is.
+Relevance labels are never complete, either. Nobody can grade every page on the web, and ungraded pages are usually counted as irrelevant. A new engine that finds good pages nobody has graded yet will look worse than it is.
 
 ## Key takeaways
 
@@ -317,4 +317,4 @@ Relevance labels have a gap of their own. Nobody can grade every page on the web
 - Calibrated probabilities match how often things happen. Good ranking doesn't guarantee that.
 - MAPE rewards guessing low. Quantile loss lets you choose which direction to be careful in, and NDCG gives the top of a list the most weight.
 
-Every score here came from one particular test set, and it was a single number for everybody in it. Before acting on it, we'd like to know how much of it is luck and who it leaves out.
+Every score here came from one particular test set. The next chapter looks at how much of a score like that is luck, and at the mistakes and groups of people that a single number can hide.

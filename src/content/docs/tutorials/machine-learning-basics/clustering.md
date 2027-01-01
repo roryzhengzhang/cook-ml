@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Labels cost money. Somebody has to read the emails, examine the scans or wait a year to see who cancels. A lot of the time nobody has done any of that, and all you have is a big table of features. There may still be something to find in it, because similar cases often bunch together.
+Labeling data takes time and money, because somebody has to read the emails, examine the scans or wait a year to see who cancels. A lot of the time nobody has done any of that, and all you have is a big table of features. There may still be something to find in it, because similar cases often bunch together.
 
 Clustering looks for those bunches. [Chapter 2](/tutorials/machine-learning-basics/learning-from-data/#types-of-learning) introduced it as a kind of unsupervised learning, where no column tells us the answer. That makes it easy to get going, but it's hard to know when you're done. Most clustering methods will hand you groups no matter what, and there's no test set to say whether they're the right ones.
 
@@ -19,7 +19,7 @@ A table with thousands of rows is too much to take in one row at a time. If the 
 
 What makes this odd is that there is no right answer to check. Ask one person to sort a store's customers and you might get bargain hunters and big spenders. Someone else would split them into weekday and weekend shoppers. Both are sensible, and which one is better depends on what you plan to do with the groups.
 
-A clustering method makes the same kind of choice, mostly through its features. It can only group customers by the columns we hand it. In this chapter we'll use two, the number of visits per month and the average amount spent per visit. We made up 120 customers for this, and since we built them from four kinds of shopper, we'll know when a method gets it wrong. You won't have that luxury with real data.
+A clustering method makes the same kind of choice, mostly through its features. It can only group customers by the columns we hand it. In this chapter we'll use two, the number of visits per month and the average amount spent per visit. We made up 120 customers for this, and since we built them from four kinds of shopper, we'll know when a method gets it wrong. With real data you usually can't check.
 
 Spending varies by more than a hundred dollars and visits by about ten, so raw distances would mostly ignore the visits. We [standardize](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) both columns before clustering and turn the results back into visits and dollars for the plots.
 
@@ -115,11 +115,11 @@ A score near 1 means the point is snug in its group. Around 0 it sits on a borde
 
 Averaged over all 120 customers, the silhouette peaks at four clusters with 0.70. Like K-means, it prefers compact, round groups, and it will mark down a long thin cluster that is perfectly real. It also can't score $k = 1$, since there is no other cluster to compare with, so it never gets to say that there's only one group.
 
-Neither number knows what the clusters are for. If a store has the staff to run three campaigns, three slightly rougher groups may be the better choice.
+Neither number takes into account what the clusters are for. If a store has the staff to run three campaigns, three slightly rougher groups may be the better choice.
 
 ## Gaussian mixtures
 
-Many points sit between groups, and forcing them into one throws away the doubt. K-means also measures every cluster with the same ruler, even when one is tight and another is spread out.
+Many points sit between groups, and putting each one fully into a single group hides that uncertainty. K-means also measures distance the same way for every cluster, even when one is tight and another is spread out.
 
 A **Gaussian mixture** deals with both by describing each cluster as a bell curve, the same kind we fitted to each class in [Gaussian discriminant analysis](/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis). Back then the labels told us which points to use for which curve. Now there are no labels, so the curves and the memberships have to be worked out together.
 
@@ -168,7 +168,7 @@ These are ordinary means, variances and proportions, with weights. Each round le
 
 Force every cluster to have the same round, very narrow curve and the shares become almost all 0 or 1. At that point EM turns into K-means.
 
-Leaving the widths completely free has a catch. A curve can center itself on a single point and shrink, and as its width goes to zero its height at that point goes to infinity. The likelihood goes up and up, but a cluster built around one point tells you nothing. Libraries avoid this by adding a small amount to every variance.
+Leaving the widths completely free causes a problem. A curve can center itself on a single point and shrink, and as its width goes to zero its height at that point goes to infinity. The likelihood goes up and up, but a cluster built around one point tells you nothing. Libraries avoid this by adding a small amount to every variance.
 
 </details>
 
@@ -180,7 +180,7 @@ Sometimes you want to see groups at several levels at once, the way a country sp
 
 To find the closest pair, we have to say how far apart two clusters are, and that rule is called the **linkage**. Single linkage takes the distance between their two nearest members. Complete linkage uses the two farthest ones. Average linkage, as you'd expect, takes the mean over all the pairs between them.
 
-The choice can change the answer. Picture six towns along a straight road, at kilometers 0, 2, 4.2, 7, 12 and 13, and call them A to F. Under either rule, E and F merge first at 1 km, then A and B at 2 km. What happens to C depends on the linkage. Its nearest town in the A and B cluster is B, 2.2 km away, and single linkage is happy with that, so C joins them. Complete linkage measures all the way to A, which is 4.2 km. C is only 2.8 km from D, so those two pair up instead.
+The choice can change the answer. Picture six towns along a straight road, at kilometers 0, 2, 4.2, 7, 12 and 13, and call them A to F. Under either rule, E and F merge first at 1 km, then A and B at 2 km. What happens to C depends on the linkage. Its nearest town in the A and B cluster is B, 2.2 km away, and that's the only distance single linkage looks at, so C joins them. Complete linkage measures all the way to A, which is 4.2 km. C is only 2.8 km from D, so those two pair up instead.
 
 ![Merge trees for six towns on one road](/images/machine-learning-basics/18i-dendrograms.png)
 
@@ -206,7 +206,7 @@ K-means puts 76 of the 300 crescent points on the wrong side here. The border be
 
 A point that gets picked up this way without being a core point sits at the edge of the cluster, and growth stops there. Whatever is never picked up is called **noise** and gets no cluster. With a radius of 0.2 and a minimum of 5 points, DBSCAN recovers both crescents exactly and leaves out all 12 stray points we scattered around them. We didn't have to tell it there were two clusters.
 
-We did have to choose the radius, and the result is touchy about it.
+We did have to choose the radius, and the result is very sensitive to it.
 
 | Radius | Clusters found | Points called noise |
 | --- | --- | --- |
