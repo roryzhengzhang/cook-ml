@@ -19,7 +19,7 @@ To prefer the boundary with the most room, we first have to measure the room. Th
 
 As in [logistic regression](/tutorials/machine-learning-basics/logistic-regression/#decision-boundaries), the boundary is the set of points where the score $z = w \cdot x + b$ is zero. The sign of the score picks the class. In this chapter the labels are $y = +1$ and $y = -1$ instead of 1 and 0. This keeps the formulas short, because a prediction is right exactly when $y$ and $z$ have the same sign, which means $y z > 0$.
 
-The score isn't a distance yet. Multiply $w$ and $b$ by ten and every score becomes ten times larger, while the boundary stays where it was. What we need is how much the score changes per unit of distance. Moving one unit straight away from the boundary changes the score by the length of $w$, so dividing by that length turns a score into a distance:
+The score isn't a distance yet. For example, if you multiply $w$ and $b$ by ten, every score becomes ten times larger, while the boundary stays where it was. What we need is how much the score changes per unit of distance. Moving one unit straight away from the boundary changes the score by the length of $w$, so dividing by that length turns a score into a distance:
 
 $$
 \text{distance from } x \text{ to the boundary} = \frac{|w \cdot x + b|}{\lVert w \rVert}, \qquad \lVert w \rVert = \sqrt{w_1^2 + w_2^2 + \cdots + w_d^2}
@@ -55,7 +55,7 @@ Every ripe peach in the training data is now at least 2 rating points from the l
 
 The circled peaches are the ones that stop the gap from growing. All three have a score of $+1$ or $-1$. For the ripe one, $0.3 \times 7 + 0.4 \times 6 - 3.5 = 1$.
 
-Distances also depend on units, just as they did for nearest neighbors. If redness were rated from 0 to 100, it would dominate the distances, and the widest gap would belong to a line that nearly ignores softness. [Scaling the features](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) comes first here too.
+Distances also depend on units, just as they did for nearest neighbors. For example, if redness were rated from 0 to 100, it would dominate the distances, and the widest gap would belong to a line that nearly ignores softness. [Scaling the features](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) comes first here too.
 
 ## Soft margins
 
@@ -109,7 +109,7 @@ Being right isn't always enough to get a loss of zero. Take three points with si
 
 [Cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy) can be written with the signed score too. Logistic regression gives the correct class a probability of $\sigma(yz)$, so the loss is $-\log \sigma(yz)$. For the same three points that comes to about 0.13, 0.47 and 1.31. The two losses agree that the third point is the worst, and both grow in nearly a straight line as mistakes get worse. They treat the first point differently. Cross entropy can still be lowered by raising its score further, while its hinge loss is already zero.
 
-One drawback of the SVM is that its score isn't a probability. Hinge loss only asks for a score of at least 1 on the correct side, so nothing in training ties the size of the score to how often the prediction is right. A score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) step afterward.
+One drawback of the SVM is that its score isn't a probability. Hinge loss only asks for a score of at least 1 on the correct side, so nothing in training ties the size of the score to how often the prediction is right. For example, a score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) step afterward.
 
 To train the model, we step downhill on the penalty and on the loss of every point that still has some. The penalty shrinks $w$ a little. Each point with $yz$ below 1 adds a small multiple of $y\,x$ to $w$ and the same multiple of $y$ to $b$, which raises that point's signed score. At exactly 1 the hinge has a corner and no single slope, and it's fine to use zero there.
 
@@ -181,7 +181,7 @@ Think about which rooms feel comfortable. The good ones are near some ideal temp
 
 Squaring both features fixes it. A room far from the ideal in any direction now has at least one large value, so a straight line separates the two groups. Drawn back in the original units, that line is the closed curve around the comfortable rooms.
 
-With 100 features, the squares and pairwise products already come to 5,050 new columns, and cubes would add many more. An SVM has a way around this. Replace $w$ with its sum over support vectors and the score becomes
+With 100 features, for example, the squares and pairwise products already come to 5,050 new columns, and cubes would add many more. An SVM has a way around this. Replace $w$ with its sum over support vectors and the score becomes
 
 $$
 z = \sum_i \alpha_i \, y^{(i)} \left( x^{(i)} \cdot x \right) + b
@@ -238,7 +238,7 @@ $$
 K(x, x') = \exp\left( -\gamma \, \lVert x - x' \rVert^2 \right)
 $$
 
-A point's similarity to itself is 1, and it falls toward 0 as the distance grows. How fast it falls is set by $\gamma$ (gamma). With $\gamma = 1$, a point at distance 0.5 has a similarity of 0.78. At distance 1 it drops to 0.37, and at distance 2 it's down to 0.02. A larger $\gamma$ shortens the reach of every support vector.
+A point's similarity to itself is 1, and it falls toward 0 as the distance grows. How fast it falls is set by $\gamma$ (gamma). For example, with $\gamma = 1$, a point at distance 0.5 has a similarity of 0.78. At distance 1 it drops to 0.37, and at distance 2 it's down to 0.02. A larger $\gamma$ shortens the reach of every support vector.
 
 This is a kernel in the same sense as before, because it equals the dot product of two expanded points. The difference is that the list of expanded features never ends. We could never write all those columns out, but the kernel still takes one short calculation.
 
@@ -262,7 +262,7 @@ Because gamma and $C$ affect each other, they're usually searched together by cr
 
 Kernels save us from building features, but their cost grows quickly with the number of examples.
 
-A kernel compares examples in pairs, so $n$ training examples have $n^2$ similarities. Stored as 8-byte numbers, the full table for 10,000 examples takes 0.8 GB, and 100,000 examples need 80 GB. Good solvers recompute parts of it as needed, but the work still grows at least roughly with the square of $n$.
+A kernel compares examples in pairs, so $n$ training examples have $n^2$ similarities. For example, stored as 8-byte numbers, the full table for 10,000 examples takes 0.8 GB, and 100,000 examples need 80 GB. Good solvers recompute parts of it as needed, but the work still grows at least roughly with the square of $n$.
 
 Prediction can be slow too, because each new example is compared with every support vector. When classes overlap, some share of any new examples will fall inside the gap or on the wrong side, and every one of those is a support vector. The number therefore keeps growing with the data. On our noisy rooms, with $\gamma = 0.3$, 1,000 training examples led to 275 support vectors and 8,000 led to 1,980. So about a quarter of the data had to come along each time, and a prediction on the larger set costs about seven times as much.
 
@@ -270,7 +270,7 @@ A linear SVM avoids most of this. It can add up its support vectors into one lis
 
 Kernel SVMs are still worth trying when there are a few hundred to several thousand examples and the features are numbers on comparable scales. The [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5 fit that description. We divided the pixel values by 16 and trained on 1,347 of them with scikit-learn's default settings, and the RBF kernel got 6 of the 450 test images wrong. A linear SVM got 8 wrong. A difference of two images is too small to say which is really better.
 
-An SVM separates only two classes at a time, so with ten digits the library trains a model for each pair of digits and lets them vote. On large tables with mixed columns, models built from many decision trees are usually the easier choice. Neural networks have mostly taken over for photos, audio and language, where there is a lot of data and the features themselves have to be learned.
+An SVM separates only two classes at a time. With ten digits, for example, the library trains a model for each pair of digits and lets them vote. On large tables with mixed columns, models built from many decision trees are usually the easier choice. Neural networks have mostly taken over for photos, audio and language, where there is a lot of data and the features themselves have to be learned.
 
 ## Key takeaways
 
@@ -281,5 +281,3 @@ An SVM separates only two classes at a time, so with ten digits the library trai
 - Only the support vectors shape the boundary. Every other training point could be removed without changing it.
 - A kernel gives the dot product of expanded features without building them. The RBF kernel turns distance into similarity, and $\gamma$ controls how far each support vector reaches.
 - Kernel SVMs compare pairs of examples, so they work best on small and medium datasets with scaled features.
-
-Everything in this chapter depended on a sensible distance, and some tables don't have one, since nobody can say how far apart "renter" and "homeowner" are. The next chapter splits such tables with simple questions and then combines hundreds of those models into one.

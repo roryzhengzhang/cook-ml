@@ -28,7 +28,7 @@ A reward carries less information than a label. It says how good the outcome was
 | Where the data comes from | Usually collected beforehand | Usually collected beforehand | Usually the learner's own behavior |
 | Example | Deciding whether an email is spam | Grouping similar customers | Playing chess |
 
-The third row has a large effect on everything that follows. A spam filter's guess doesn't change which emails arrive next. A chess player's move decides which positions it will see for the rest of the game, and so it also decides what there is to learn from.
+The third row has a large effect on everything that follows. A spam filter's guess, for example, doesn't change which emails arrive next. A chess player's move decides which positions it will see for the rest of the game, and so it also decides what there is to learn from.
 
 ## Uses of reinforcement learning
 
@@ -62,7 +62,7 @@ Drawing the line between the two sides takes some care. A robot's motors, for in
 
 ## Rewards and returns
 
-An action that pays off right away can still be a bad choice, the way capturing a piece in chess feels like progress and sometimes walks straight into a trap. Going the other way, a heating system that starts early spends energy now and has a warm building when people arrive.
+An action that pays off right away can still be a bad choice. For example, capturing a piece in chess feels like progress and sometimes walks straight into a trap. An early cost can also be worth paying. A heating system that starts early, for instance, spends energy now and has a warm building when people arrive.
 
 For this reason the agent's goal is stated in terms of the total. The rewards collected from some moment onward add up to the **return**, and the agent tries to make it as large as possible on average. A single reward only matters for what it adds to that total. Many problems also count distant rewards a little less than near ones, and the chapter on decision processes explains how.
 
@@ -114,7 +114,7 @@ The policy is what the agent needs in the end. Values and models are ways of get
 
 Chapter 5 covers how values are estimated, and chapters 6 and 7 use them to act. The chapters missing from the table deal with questions that cut across the families, such as how to explore and where the data and rewards come from.
 
-The storeroom robot belongs to the second row. No family wins everywhere. Picking the highest value is easy with four directions, and awkward when the action is how hard to push a motor, since there are endlessly many options to compare. A learned policy handles that well but usually needs more experience.
+The storeroom robot belongs to the second row. No family wins everywhere. For example, picking the highest value is easy with four directions, and awkward when the action is how hard to push a motor, since there are endlessly many options to compare. A learned policy handles that well but usually needs more experience.
 
 ## Main difficulties
 
@@ -126,11 +126,11 @@ If learning from rewards always went as smoothly as in the storeroom, this would
 
 **Exploration.** The agent only learns about actions it has tried. If it settles on the first thing that works, it may never find something better. Trying new things costs reward in the meantime, so it has to strike a balance.
 
-**Credit assignment.** The reward may arrive long after the action that earned it, just as a chess player who loses on move 60 might have made the mistake on move 20. The final score doesn't say which move lost the game.
+**Credit assignment.** The reward may arrive long after the action that earned it. For example, a chess player who loses on move 60 might have made the mistake on move 20. The final score doesn't say which move lost the game.
 
-**Large problems.** The storeroom has 27 open squares, so the robot can keep a number for every one. Chess has far more positions than any computer could store. The agent then has to generalize from situations it has seen to similar ones, usually with a neural network, and that can make learning unstable.
+**Large problems.** The storeroom has 27 open squares, so the robot can keep a number for every one. Chess, for example, has far more positions than any computer could store. The agent then has to generalize from situations it has seen to similar ones, usually with a neural network, and that can make learning unstable.
 
-**Costly experience.** A simulated robot can fall a million times. A real one breaks, and a hospital can't try out random treatments to see what happens. In such cases the agent has to get more out of each attempt, or learn from records of what others did.
+**Costly experience.** A simulated robot, for example, can fall a million times. A real one breaks, and a hospital can't try out random treatments to see what happens. In such cases the agent has to get more out of each attempt, or learn from records of what others did.
 
 **Reward design.** For some tasks we know a good result when we see it and can't turn it into a formula. A helpful answer or a comfortable ride is like that, and a rough formula invites the agent to exploit its gaps.
 

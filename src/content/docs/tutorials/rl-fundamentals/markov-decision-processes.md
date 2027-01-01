@@ -25,15 +25,15 @@ The environment isn't obliged to be fair or predictable. It can respond randomly
 
 ## States and observations
 
-Planning ahead only works if the state contains what matters for the future. A state has the **Markov property** when knowing it makes the earlier history useless for predicting what comes next. A chess position nearly qualifies, since it doesn't matter how the pieces got there. A few rules, such as castling, do depend on history, so that information has to be stored with the board.
+Planning ahead only works if the state contains what matters for the future. A state has the **Markov property** when knowing it makes the earlier history useless for predicting what comes next. A chess position, for example, nearly qualifies, since it doesn't matter how the pieces got there. A few rules, such as castling, do depend on history, so that information has to be stored with the board.
 
 <aside class="cm-iq" aria-label="Check yourself">
 <p data-answer="/tutorials/rl-fundamentals/markov-decision-processes/#states-and-observations" data-from="What the agent sees is often less" data-to="which way it is going.">Why is one video frame usually a poor state for a ball game?</p>
 </aside>
 
-What the agent sees is often less than the full state, just as a single photo of a ball in the air shows where it is and hides which way it is going. We call what the agent receives an **observation**, written $o_t$, and a problem where observations leave things out is **partially observed**. Common fixes are to stack several recent frames together or to give the agent a memory that summarizes what it has seen.
+What the agent sees is often less than the full state. For example, a single photo of a ball in the air shows where it is and hides which way it is going. We call what the agent receives an **observation**, written $o_t$, and a problem where observations leave things out is **partially observed**. Common fixes are to stack several recent frames together or to give the agent a memory that summarizes what it has seen.
 
-Defining the state is a design decision, and no algorithm can learn to recharge in time if the state leaves out the battery level. For the next few chapters we assume the agent sees a good state.
+Defining the state is a design decision, and no algorithm can make up for a missing fact. For example, a robot can't learn to recharge in time if the state leaves out the battery level. For the next few chapters we assume the agent sees a good state.
 
 ## Transitions and rewards
 
@@ -51,7 +51,7 @@ Here is one we'll use again in the next chapter. You are at a bus stop and want 
 
 There is only one state where a decision is needed, and the problem is already interesting. Waiting one more minute always costs something, and whether it's worth it depends on how the future plays out.
 
-The reward is how we tell the agent what we want. Agents take it literally, so a vacuum robot that is paid for each bit of dirt it picks up could do very well by dumping the dirt out and collecting it again. It's safer to reward the outcome you care about than the behavior you imagine will lead there. Chapter 15 looks at what to do when the outcome is hard to write down.
+The reward is how we tell the agent what we want. Agents take it literally. For example, a vacuum robot that is paid for each bit of dirt it picks up could do very well by dumping the dirt out and collecting it again. It's safer to reward the outcome you care about than the behavior you imagine will lead there. Chapter 15 looks at what to do when the outcome is hard to write down.
 
 ## Policies
 
@@ -79,7 +79,7 @@ The **discount factor** $\gamma$ is between 0 and 1. With $\gamma = 0$ the agent
 
 ![Weight on future rewards](/images/rl-fundamentals/19b-discount-weights.png)
 
-A rough guide is that the agent looks about $1/(1-\gamma)$ steps ahead. That makes 10 steps for $\gamma = 0.9$ and 100 steps for $\gamma = 0.99$. With $\gamma = 0.9$, a reward 100 steps away is multiplied by about 0.00003. If nothing else is on offer, the best policy still walks toward it, because a tiny reward beats none. But almost any nearer reward or cost outweighs it, and a signal that small is easily lost when the values have to be learned from noisy experience.
+A rough guide is that the agent looks about $1/(1-\gamma)$ steps ahead. For example, that's 10 steps for $\gamma = 0.9$ and 100 steps for $\gamma = 0.99$. With $\gamma = 0.9$, a reward 100 steps away is multiplied by about 0.00003. If nothing else is on offer, the best policy still walks toward it, because a tiny reward beats none. But almost any nearer reward or cost outweighs it, and a signal that small is easily lost when the values have to be learned from noisy experience.
 
 Discounting is partly a convenience. In a task that never ends, the plain sum could be infinite, and the discount keeps it finite. It can also stand for a chance of $1-\gamma$ that everything stops after each step. In short episodes with a clear ending, $\gamma = 1$ is fine.
 
@@ -146,7 +146,7 @@ which says how much better an action is than the policy's usual behavior in that
 <p data-answer="/tutorials/rl-fundamentals/markov-decision-processes/#value-functions" data-from="Values always belong to a policy" data-to="because the second player will waste it.">Can the same state have two different values?</p>
 </aside>
 
-Values always belong to a policy, so a winning chess position is worth a lot to a strong player and much less to a beginner, because the second player will waste it. When people speak of the value of a state without naming a policy, they usually mean the **optimal value** $V^*(s)$, the best that any policy could achieve from there.
+Values always belong to a policy. For example, a winning chess position is worth a lot to a strong player and much less to a beginner, because the second player will waste it. When people speak of the value of a state without naming a policy, they usually mean the **optimal value** $V^*(s)$, the best that any policy could achieve from there.
 
 ## Key takeaways
 

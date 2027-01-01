@@ -25,7 +25,7 @@ The drawback is that such a reward is as sparse as it gets. Early on the agent r
 <p data-answer="/tutorials/rl-fundamentals/goals-and-tasks/#hindsight-relabeling" data-from="A failed attempt at one goal" data-to="a success to learn from.">How can an agent learn from an episode in which it never reached its goal?</p>
 </aside>
 
-A failed attempt at one goal is a successful attempt at another, so if you throw a ball at a basket and hit the lamp, you've learned something about how to hit the lamp. [Hindsight experience replay](https://arxiv.org/abs/1707.01495), or HER, stores each transition twice or more. One copy has the original goal. The others pretend that the goal was a state the agent reached at that step or later in the same episode. The reward is then computed again for the new goal, so the step that arrives there gets a 1 and the steps before it get 0. The episode now contains a success to learn from.
+A failed attempt at one goal is a successful attempt at another. For example, if you throw a ball at a basket and hit the lamp, you've learned something about how to hit the lamp. [Hindsight experience replay](https://arxiv.org/abs/1707.01495), or HER, stores each transition twice or more. One copy has the original goal. The others pretend that the goal was a state the agent reached at that step or later in the same episode. The reward is then computed again for the new goal, so the step that arrives there gets a 1 and the steps before it get 0. The episode now contains a success to learn from.
 
 Nothing about this is dishonest. The transition really happened, and the reward is computed correctly for the new goal. The method does need an [off-policy algorithm](/tutorials/rl-fundamentals/q-learning/#on-policy-and-off-policy-learning), because the actions were chosen with a different goal in mind. There is a catch when moves have random results. Some of the new goals were reached by luck, and the agent can come to think they're easier to reach than they are.
 
@@ -85,7 +85,7 @@ People get quicker at learning new games after they've learned a few. **Meta-RL*
 
 A neat way to get this is to give the policy a memory, for example with a recurrent network, which passes a set of numbers from each step to the next. Those numbers are kept from one episode to the next within a task and cleared when the task changes. The policy sees its past states, actions and rewards, and ordinary RL trains it across tasks. This is the idea of [RL²](https://arxiv.org/abs/1611.02779). The weights are learned slowly during training. Learning in a new task happens in the memory, with no gradient steps.
 
-Dropped into a new maze, such an agent should spend its first episode looking around and then go straight to the exit in the second. Learning to do that is hard, since looking around only pays off later, and the agent can't use the information well until it has learned how. Methods such as [DREAM](https://arxiv.org/abs/2008.02790) train the exploring and the exploiting parts separately for this reason.
+For example, when dropped into a new maze, such an agent should spend its first episode looking around and then go straight to the exit in the second. Learning to do that is hard, since looking around only pays off later, and the agent can't use the information well until it has learned how. Methods such as [DREAM](https://arxiv.org/abs/2008.02790) train the exploring and the exploiting parts separately for this reason.
 
 Language models that pick up a task from examples in the prompt look a lot like this. Nothing in their weights changes, and their behavior adapts all the same.
 
@@ -93,7 +93,7 @@ Language models that pick up a task from examples in the prompt look a lot like 
 
 Long tasks are hard. Rewards are far away, and [random exploration](/tutorials/rl-fundamentals/exploration/#why-random-actions-fail) almost never gets there. People cope by planning in large steps, such as "go to the kitchen", and letting each step take care of its own details.
 
-**Hierarchical RL** does this with two or more levels. A high-level policy picks a subgoal or a skill every so often, and a low-level policy carries it out with individual actions. For the high level, an hour of work might be twenty decisions. The low level has a nearby goal and gets frequent feedback.
+**Hierarchical RL** does this with two or more levels. A high-level policy picks a subgoal or a skill every so often, and a low-level policy carries it out with individual actions. For example, an hour of work might be twenty decisions for the high level. The low level has a nearby goal and gets frequent feedback.
 
 The split has to come from somewhere. Skills can be written by hand, learned from demonstrations, or discovered by rewarding the agent for behaviors that are easy to tell apart. Learning both levels at once is unstable, because the same subgoal leads to different results as the low level improves.
 
@@ -101,7 +101,7 @@ The split has to come from somewhere. Skills can be written by hand, learned fro
 
 ## From simulation to reality
 
-Simulators give nearly free experience and never match reality. Friction is a little off, the camera is mounted slightly differently, motors respond late. A policy trained in one exact simulator can learn to depend on its quirks and fall over on the real machine.
+Simulators give nearly free experience and never match reality. For example, friction is a little off, the camera is mounted slightly differently, or motors respond late. A policy trained in one exact simulator can learn to depend on its quirks and fall over on the real machine.
 
 **Domain randomization** trains on many versions of the simulator at once, with random friction, masses, lighting and delays. A policy that works in all of them has a good chance of working in reality, which is hopefully just one more variation. Well-known early uses include [locating objects for a robot arm](https://arxiv.org/abs/1703.06907) and [walking robots](https://arxiv.org/abs/1804.10332).
 

@@ -11,7 +11,7 @@ Data with many features is hard to work with. Nobody can plot two hundred column
 
 That repetition is also what lets us shrink the table. When two columns rise and fall together, one number can often do the job of both. **Dimensionality reduction** replaces many features with a few new ones while trying to keep what matters in the data. The number of features is also called the number of **dimensions**, which is where the name comes from.
 
-"What matters" depends on the job. To shrink a table, you might keep the directions where the examples differ most. If you want a picture, it may be enough that similar examples end up next to each other. We'll look at one method for the first job and two for the second, and at what each of them throws away.
+"What matters" depends on the job. For example, to shrink a table, you might keep the directions where the examples differ most. If you want a picture, it may be enough that similar examples end up next to each other. We'll look at one method for the first job and two for the second, and at what each of them throws away.
 
 ## The curse of dimensionality
 
@@ -79,7 +79,7 @@ $$
 
 and the stretch factor $\lambda$, called the **eigenvalue**, is exactly the variance along $v$, because $v^\top S v = \lambda \, v^\top v$ and $v$ has length 1. Earlier chapters used the same letter for the strength of a penalty, and the two are unrelated.
 
-The result also depends on the units. If we recorded arm span in meters and left height in centimeters, arm span would barely vary at all, and the first component would be almost pure height. [Standardizing](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) the features first is the usual fix when their units differ. When they already share a unit, as pixels do, you can leave them alone.
+The result also depends on the units. For example, if we recorded arm span in meters and left height in centimeters, arm span would barely vary at all, and the first component would be almost pure height. [Standardizing](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) the features first is the usual fix when their units differ. When they already share a unit, as pixels do, you can leave them alone.
 
 Five people are enough to see PCA at work. Their heights and arm spans, in centimeters, are (166, 168), (168, 166), (170, 170), (172, 174) and (174, 172). The numbers are made up so that the results come out clean.
 
@@ -166,7 +166,7 @@ Less than half of the components hold almost all the variance. The later ones ad
 
 People often keep enough components to reach 90% or 95%. Here that means 21 or 29. Those cutoffs are habits, and nothing in the data picks them out. You can also plot the shares in order and look for a place where they level off, though with real data the curve often has no clear bend. For a picture you'll keep two components whatever their share is, and then you should say how much they leave out. If the components feed another model, its validation score is a better guide than any of this.
 
-Variance only measures spread, so PCA will give a component to a noisy sensor that varies a great deal without telling you anything useful.
+Variance only measures spread, so PCA can keep something useless. For example, it will give a component to a noisy sensor that varies a great deal without telling you anything.
 
 ## Reconstruction
 
@@ -190,7 +190,7 @@ The squared error of the reconstruction comes entirely from the components we dr
 
 Keeping only 20 components saves space, too. The full table has $1797 \times 64 = 115{,}008$ numbers. Twenty positions per image, plus the 20 directions and the mean, take 37,284. That's about a third as many.
 
-PCA can only add up fixed patterns, and that limits it. If a digit is shifted one pixel to the right, it's the same shape to us. But the ink is now in different pixels, and PCA may need several components to describe the move.
+PCA can only add up fixed patterns, and that limits it. For example, if a digit is shifted one pixel to the right, it's the same shape to us. But the ink is now in different pixels, and PCA may need several components to describe the move.
 
 <details class="cm-collapse" id="matrix-factorization-for-recommendations">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Matrix factorization for recommendations</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -251,7 +251,7 @@ Most of the variation is about overall body size, and swimmers come in all sizes
 
 So treat the number of components as a [hyperparameter](/tutorials/machine-learning-basics/generalization/#hyperparameter-search), and always try the model without PCA. If overfitting is the worry, a ridge penalty is often the safer tool, since it shrinks weights while looking at the labels.
 
-A model built on components is also harder to explain, because a weight on "0.4 times income minus 0.3 times age plus 18 other things" means little to anyone.
+A model built on components is also harder to explain. For example, a weight on "0.4 times income minus 0.3 times age plus 18 other things" means little to anyone.
 
 ## t-SNE and UMAP
 
@@ -294,5 +294,3 @@ The three methods keep different things, so choose by what you need.
 - To rebuild an example, start from the average of the data and move along each kept direction by the stored position. The share of squared error you're left with is the share of variance you dropped.
 - Fit PCA on training data only. It ignores the label, so a component with little variance may be the one your model needed.
 - t-SNE and UMAP make maps that keep neighbors together. Don't read meaning into the size of an island or the gap between two of them.
-
-PCA builds new features by adding up old ones, and it chooses them without knowing what they're for. The next chapter's models learn their own features while they learn to predict, so the label affects which features they end up with.

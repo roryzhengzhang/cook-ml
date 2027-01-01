@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-People try things in their heads before doing them, which is how you can tell that a stack of boxes will fall without toppling it. Every method since chapter 5 has given that up and learned only from what really happened, which is a big part of why they need so much experience.
+People try things in their heads before doing them. For example, you can tell that a stack of boxes will fall without toppling it. Every method since chapter 5 has given that up and learned only from what really happened, which is a big part of why they need so much experience.
 
 Model-based methods learn to predict the environment and then use the predictions. A good model lets the agent practice without acting and adapt when the goal changes, since the physics stays the same.
 
@@ -93,7 +93,7 @@ Used this way, the model pays off. After 200 steps of random data, the planner a
 
 ## Model uncertainty
 
-Planners look for the best imagined outcome, and the best imagined outcome is often a mistake. If the model wrongly believes that one strange action leads straight to the goal, the planner will find it. This is the same exploitation that [actors inflict on critics](/tutorials/rl-fundamentals/continuous-control/#twin-critics).
+Planners look for the best imagined outcome, and the best imagined outcome is often a mistake. For example, if the model wrongly believes that one strange action leads straight to the goal, the planner will find it. This is the same exploitation that [actors inflict on critics](/tutorials/rl-fundamentals/continuous-control/#twin-critics).
 
 It helps if the model can tell where it's ignorant. A common method trains an **ensemble**, several models that differ in their random starting weights and the batches they see. They agree where there was data and disagree where there wasn't. A planner that averages over the ensemble, as in [PETS](https://arxiv.org/abs/1805.12114), is less impressed by a plan that only one member believes in. Some methods also subtract a penalty where the members disagree. The pendulum planner above used five models.
 

@@ -7,11 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Machine learning models make predictions from incomplete information. For example, the size and age of an apartment don't fully determine its rent, and a patient's symptoms can fit more than one illness. Since a model usually can't be certain of the answer, we want it to tell us how likely each possible answer is. **Probability** gives us a way to express that as a number and to calculate with it.
-
-**Statistics** deals with a related problem. We usually see only some of the cases, perhaps a few hundred customers out of millions, and we'd like to say something about all of them. To do that, we have to work out how much of what we see is a real pattern and how much depends on which customers happened to end up in our table.
-
-You don't need much of either subject to begin with machine learning. This chapter covers the handful of ideas that keep coming back, and it leaves the more specialized ones to the chapters that use them.
+Before jumping into machine learning itself, we need some basic probability and statistics. A model rarely knows the answer for certain, so its predictions are often probabilities, such as a 90% chance that an email is spam. It also learns from a limited sample of data, so we need to judge whether a pattern in that sample is real or just luck. This chapter covers the ideas behind both, and we'll use them throughout the tutorial.
 
 ## Distributions
 
@@ -37,7 +33,7 @@ $$
 p(x) \ge 0, \qquad \sum_x p(x) = 1
 $$
 
-The symbol $\sum$ means add up over all the values of $x$. For a fair die, $p(x) = 1/6$ for each number from 1 to 6.
+The symbol $\sum$ means add up over all the values of $x$. For example, a fair die has $p(x) = 1/6$ for each number from 1 to 6.
 
 A probability of 0.3 doesn't tell you much about a single case. Over many similar cases, it means the thing happens about 30% of the time.
 
@@ -175,7 +171,7 @@ $$
 z = \frac{x - \mu}{\sigma}
 $$
 
-If heights have a mean of 170 cm and a standard deviation of 7, someone who is 184 cm tall has a z-score of 2. A z-score has no units, so it also lets us compare values measured on different scales, such as a person's height and weight.
+For example, if heights have a mean of 170 cm and a standard deviation of 7, someone who is 184 cm tall has a z-score of 2. A z-score has no units, so it also lets us compare values measured on different scales, such as a person's height and weight.
 
 ## The normal distribution
 
@@ -193,7 +189,7 @@ The fraction in front makes the total area 1. The exponent contains the squared 
 
 The mean and standard deviation are enough to tell how common any range of values is. About 68% of a normal distribution lies within one standard deviation of the mean, 95% within two, and 99.7% within three. People often call these the one, two and three sigma ranges, after the symbol $\sigma$. The 95% figure is why a z-score of 2 is fairly unusual. Only about 2.3% of people would be taller than our 184 cm person.
 
-Not everything is normal, though. Incomes and city sizes have a long tail on one side, and price swings on a stock market contain far more extreme days than a bell curve allows. If you assume a normal distribution there, you'll badly underestimate how often extreme values occur.
+Not everything is normal, though. For example, incomes and city sizes have a long tail on one side, and price swings on a stock market contain far more extreme days than a bell curve allows. If you assume a normal distribution there, you'll badly underestimate how often extreme values occur.
 
 ## Conditional probability
 
@@ -201,7 +197,7 @@ Not everything is normal, though. Incomes and city sizes have a long tail on one
 <p data-answer="/tutorials/machine-learning-basics/probability-and-statistics/#conditional-probability" data-from="The 40% is measured among rainy days" data-to="among late trains.">Why isn&#x27;t P(A | B) the same as P(B | A)?</p>
 </aside>
 
-Most predictions use something we already know. The chance that a train is late may be modest overall and much higher when it rains. A probability that takes some known fact into account is a **conditional probability**, written $P(\text{late} \mid \text{rain})$. The bar is read as "given".
+Most predictions use something we already know. For example, the chance that a train is late may be modest overall and much higher when it rains. A probability that takes some known fact into account is a **conditional probability**, written $P(\text{late} \mid \text{rain})$. The bar is read as "given".
 
 Here are 200 made-up days on one railway line.
 
@@ -221,7 +217,7 @@ $$
 
 The order of the two events matters, because the one after the bar decides which cases we keep. If you hear that the train was late and want to guess the weather, you need $P(\text{rain} \mid \text{late})$. That's 20 out of 35, or 57%. The 40% is measured among rainy days and the 57% among late trains. Mixing up the two is one of the most common mistakes people make with probabilities. To calculate one from the other, you also need to know how common rain and late trains are. [Bayes' rule](/tutorials/machine-learning-basics/naive-bayes/#bayes-rule) shows how to combine them.
 
-Conditional probability matters in machine learning because many classifiers are built to estimate one. They look for $P(y \mid x)$, the probability of a label $y$ given the features $x$. In a spam filter, $x$ is the words in an email and $y$ says whether it's spam. [Logistic regression](/tutorials/machine-learning-basics/logistic-regression/) learns this probability directly, and [naive Bayes](/tutorials/machine-learning-basics/naive-bayes/) works it out with Bayes' rule.
+Conditional probability matters in machine learning because many classifiers are built to estimate one. They look for $P(y \mid x)$, the probability of a label $y$ given the features $x$. In a spam filter, for example, $x$ is the words in an email and $y$ says whether it's spam. [Logistic regression](/tutorials/machine-learning-basics/logistic-regression/) learns this probability directly, and [naive Bayes](/tutorials/machine-learning-basics/naive-bayes/) works it out with Bayes' rule.
 
 ## Independence
 
@@ -237,9 +233,9 @@ $$
 P(A \text{ and } B) = P(A) \, P(B)
 $$
 
-So the probability of ten heads in a row with a fair coin is $0.5^{10}$, about 1 in 1,000. Many models are fitted by looking for the settings that make the whole table most probable. We usually treat the rows as independent, so that probability is the product of the probabilities of the rows.
+For example, the probability of ten heads in a row with a fair coin is $0.5^{10}$, about 1 in 1,000. Many models are fitted by looking for the settings that make the whole table most probable. We usually treat the rows as independent, so that probability is the product of the probabilities of the rows.
 
-It's also an easy assumption to get wrong. If a disk has a 1% chance of failing in a given year, two independent disks would both fail in only 1 year out of 10,000. But if they sit in the same computer, one power surge can take out both, and that will happen far more often than 1 in 10,000. Rows in a table can be tied together in the same way, so ten photos of one patient tell you less than one photo each of ten patients.
+It's also an easy assumption to get wrong. Suppose a disk has a 1% chance of failing in a given year. Two independent disks would both fail in only 1 year out of 10,000. But if they sit in the same computer, one power surge can take out both, and that will happen far more often than 1 in 10,000. Rows in a table can be tied together in the same way. For example, ten photos of one patient tell you less than one photo each of ten patients.
 
 Independence only says whether two things are related at all. Often we also want to know how strongly. Two quantities that tend to rise and fall together are said to be **correlated**. Height and weight are an example, since taller people tend to be heavier. The **correlation** is a number between −1 and 1 that measures how closely they follow a straight line.
 
@@ -281,9 +277,9 @@ $$
 \bar{x} \pm 2 \, \frac{\sigma}{\sqrt{n}}
 $$
 
-If 60% of the 400 people in a poll say yes, the interval runs from about 55% to 65%. We rarely know the true $\sigma$, so we use the standard deviation of the sample in its place. The 95% describes the method, so if we made 100 intervals this way, about 95 of them would contain the true value.
+For example, if 60% of the 400 people in a poll say yes, the interval runs from about 55% to 65%. We rarely know the true $\sigma$, so we use the standard deviation of the sample in its place. The 95% describes the method, so if we made 100 intervals this way, about 95 of them would contain the true value.
 
-None of this helps if the sample is lopsided, meaning that some kinds of people are much more likely to be in it than others. A poll that only reaches people with landlines can ask a million of them and still be wrong, because the standard error only measures random variation and can't show who was left out.
+None of this helps if the sample is lopsided, meaning that some kinds of people are much more likely to be in it than others. For example, a poll that only reaches people with landlines can ask a million of them and still be wrong, because the standard error only measures random variation and can't show who was left out.
 
 ## Hypothesis tests
 
@@ -291,7 +287,7 @@ None of this helps if the sample is lopsided, meaning that some kinds of people 
 <p data-answer="/tutorials/machine-learning-basics/probability-and-statistics/#hypothesis-tests" data-from="Then it asks how often a result" data-to="can&#x27;t tell you how likely that is.">What does a p-value tell you, and what doesn&#x27;t it tell you?</p>
 </aside>
 
-Sometimes the question is whether there is anything to explain at all. When a new version of a website sells a bit more, or a model scores a bit higher, the difference might be nothing but chance.
+Sometimes the question is whether there is anything to explain at all. For example, when a new version of a website sells a bit more, or a model scores a bit higher, the difference might be nothing but chance.
 
 A **hypothesis test** checks whether chance alone could explain a result. It starts from the **null hypothesis**, the assumption that there is no real effect. Then it asks how often a result at least as extreme as ours would turn up if that assumption were true. This probability is the **p-value**. A small one means the result would be rare by chance alone, which counts as evidence against the null hypothesis.
 
@@ -303,7 +299,7 @@ Suppose a coin lands heads 60 times in 100 flips. A fair coin gives 60 or more h
 
 The 5.7% is easy to misread. It was computed by assuming that the coin is fair, so it can't tell you how likely that is. To answer that question you'd need to know how common bent coins are in the first place. Missing the cutoff isn't proof of a fair coin either. With only 100 flips, a coin that lands heads 55% of the time would miss the cutoff in about 86% of experiments.
 
-Significant doesn't mean important. With millions of users, a difference of a tenth of a percentage point can be significant and still be too small to matter. Significance also loses its meaning if you run many tests and report the best one, since 5% of the tests where nothing is going on will pass by luck. An estimate with a confidence interval is often more useful, because it shows how big the effect might be. Tests and intervals usually agree. When a 95% interval for a difference leaves out zero, the p-value is normally below 5%.
+Significant doesn't mean important. For example, with millions of users, a difference of a tenth of a percentage point can be significant and still be too small to matter. Significance also loses its meaning if you run many tests and report the best one, since 5% of the tests where nothing is going on will pass by luck. An estimate with a confidence interval is often more useful, because it shows how big the effect might be. Tests and intervals usually agree. When a 95% interval for a difference leaves out zero, the p-value is normally below 5%.
 
 ### Common tests
 
@@ -340,5 +336,3 @@ Use a paired test whenever both measurements come from the same cases. It looks 
 - Multiplying probabilities is only right when the events are independent, and things that share a cause usually aren't.
 - The error of an average shrinks with the square root of the sample size. A bigger sample doesn't fix a lopsided one.
 - A p-value says how surprising the data would be if nothing were going on. It isn't the probability that nothing is going on.
-
-The next chapter starts with a table of past cases and uses it to predict a new one.

@@ -93,9 +93,9 @@ Slices also explain changes in the overall number that make no sense otherwise. 
 
 Both groups improved, and the overall accuracy fell by more than seven points. Mobile was always harder, and it is now half the traffic. Anyone watching only the last column would have gone looking for a bug.
 
-Small slices need care. If the model gets 18 out of 20 right, that's 90%, but a 95% interval made for small counts, called the Wilson interval, runs from about 70% to 97%. The bootstrap is too optimistic with so few rows. And if you check forty slices, expect one or two to look unusual by luck alone. Treat a bad slice as a reason to collect more examples of it, then see whether the problem is still there.
+Small slices need care. For example, if the model gets 18 out of 20 right, that's 90%, but a 95% interval made for small counts, called the Wilson interval, runs from about 70% to 97%. The bootstrap is too optimistic with so few rows. And if you check forty slices, expect one or two to look unusual by luck alone. Treat a bad slice as a reason to collect more examples of it, then see whether the problem is still there.
 
-When the slices are groups of people, a gap can mean that the model treats some of them unfairly. Which gap matters depends on the decision. For a loan, you might compare how often people who would have repaid are turned down in each group. Equalizing one measure often pulls another apart. For example, if two groups repay at different rates, turning down the same share of good borrowers in each can still leave more unpaid loans in one group. Somebody has to choose which measure matters more, and a formula can't make that choice for them.
+When the slices are groups of people, a gap can mean that the model treats some of them unfairly. Which gap matters depends on the decision. With loans, for instance, you might compare how often people who would have repaid are turned down in each group. Equalizing one measure often pulls another apart. For example, if two groups repay at different rates, turning down the same share of good borrowers in each can still leave more unpaid loans in one group. Somebody has to choose which measure matters more, and a formula can't make that choice for them.
 
 ## Offline and online results
 
@@ -131,9 +131,9 @@ Watch a few other numbers during the test as well, such as complaints, refunds a
 <p data-answer="/tutorials/machine-learning-basics/evaluation-in-practice/#distribution-shift" data-from="The simplest is a change in the inputs." data-to="only the labels give it away.">What is the difference between a shift in the inputs and concept drift?</p>
 </aside>
 
-A model assumes that new cases resemble its training data, but the world keeps changing. Prices rise, new phones come out, and spammers learn how to get past your filter. The general name for this is **distribution shift**, and it comes in a few forms.
+A model assumes that new cases resemble its training data, but the world keeps changing. For example, prices rise, new phones come out, and spammers learn how to get past your filter. The general name for this is **distribution shift**, and it comes in a few forms.
 
-The simplest is a change in the inputs. When a delivery model trained in summer meets its first snow, for instance, it has to guess about conditions it hasn't seen. The balance of the classes can also change. If a disease goes from 10% of patients to 1%, precision drops and the probabilities come out too high. The section on [precision-recall curves](/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves) works through the numbers.
+The simplest is a change in the inputs. When a delivery model trained in summer meets its first snow, for instance, it has to guess about conditions it hasn't seen. The balance of the classes can also change. For example, if a disease goes from 10% of patients to 1%, precision drops and the probabilities come out too high. The section on [precision-recall curves](/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves) works through the numbers.
 
 The hardest form is **concept drift**, where the relationship between inputs and labels changes. For example, in 2019 a spam filter could reasonably be suspicious of a message about face masks. In 2020 many such messages were ordinary notices from schools and employers. The inputs can look perfectly normal while the right answer for them has changed, and only the labels give it away.
 
@@ -151,7 +151,7 @@ We simulated concept drift, the last row of the table. The rule linking two feat
 
 The model trained once starts at 83% and is close to guessing after a year. One that is retrained every month stays at 83%, but it gets 3,000 fresh, correct labels from the month before, which is a luxury. Real drift is rarely this steady. It can sit still for a year and then jump in a week.
 
-Noticing a shift is hard, because labels often arrive late, as with loans, where it takes years to find out whether one gets repaid. In the meantime you can watch what is available right away, such as the distribution of each feature, the share of missing values and the average prediction. If the share of payments flagged as fraud triples overnight, something happened, even if you can't say yet whether it's fraud or a broken data feed.
+Noticing a shift is hard, because labels often arrive late. For example, it takes years to find out whether a loan gets repaid. In the meantime you can watch what is available right away, such as the distribution of each feature, the share of missing values and the average prediction. For instance, if the share of payments flagged as fraud triples overnight, something happened, even if you can't say yet whether it's fraud or a broken data feed.
 
 Retraining on fresh data is the usual cure. You have to be careful, though, because the model helps to create that data. For example, a bank only learns whether a loan is repaid if it approved it, so the applicants its model rejected never show up with a label. Some companies let a small random share of cases through so that they have a sample the model didn't choose. And a retrained model is a new model, so it should have to beat the current one on recent data before it takes over.
 
@@ -163,5 +163,3 @@ Retraining on fresh data is the usual cure. You have to be careful, though, beca
 - Offline scores can't show how people react. An A/B test can, if it has enough users and you don't stop it at the first good day.
 - Inputs, class balance and the meaning of the labels can all change after launch. Watch inputs and predictions while you wait for labels.
 - A model influences the data it is later trained on, so keep some cases that it didn't choose.
-
-Some mistakes come from the table the model was given. The next chapter is about the blanks, odd values and awkward categories in that table.

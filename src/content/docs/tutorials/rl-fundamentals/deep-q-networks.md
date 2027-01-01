@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-With a table, whatever the agent learns about one position says nothing about a nearly identical one. When the input is a camera image the agent will almost never see exactly the same state twice. To be useful at that scale, learning has to carry over from states the agent has seen to states it hasn't.
+With a table, whatever the agent learns about one position says nothing about a nearly identical one. When the input is a camera image, for example, the agent will almost never see exactly the same state twice. To be useful at that scale, learning has to carry over from states the agent has seen to states it hasn't.
 
 Neural networks are good at that, and the obvious plan is to train one on the Q-learning targets. Done naively, it tends to fail in dramatic ways. This chapter covers why that happens and the two additions that made it work well enough to play Atari games from pixels. The result is the **deep Q-network**, or DQN. The [first version](https://arxiv.org/abs/1312.5602) in 2013 had the replay buffer, and the [2015 version](https://doi.org/10.1038/nature14236) added the target network.
 

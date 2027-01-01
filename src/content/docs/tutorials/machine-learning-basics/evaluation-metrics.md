@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 A metric turns a pile of predictions into a number, and people act on that number. They pick one model over another, decide to launch, or send the team back to work. If the metric ignores something that matters, the winning model may be bad at it and nobody will notice.
 
-Two classifiers can be right equally often and still be very different to live with. One might raise alarms all day over nothing, while the other stays quiet and lets the serious cases through. Counting correct answers can't tell them apart, because it never looks at which answers were wrong.
+Two classifiers can be right equally often and still be very different to live with. For example, one might raise alarms all day over nothing, while the other stays quiet and lets the serious cases through. Counting correct answers can't tell them apart, because it never looks at which answers were wrong.
 
 Yes-or-no questions get the most space here, since most of the vocabulary comes from them. After that we'll look at amounts, where being off by ten can be harmless or expensive, and at search results, where only the top of the list gets read.
 
@@ -34,7 +34,7 @@ Most of these names are probably new. Each one is explained in its own section b
 
 Training needs a loss that changes smoothly as the weights move, so that gradient descent has a slope to follow. Metrics that count right and wrong answers, or look only at order, don't change that way. Nudge a weight slightly and usually no answer flips, so accuracy stays exactly where it was and its slope is zero. So we train on something smooth, such as cross entropy, and use the metric afterward to compare models. The number you minimize and the one you report don't have to be the same.
 
-Pick one main metric before you start comparing. If five metrics count equally, almost every model is best at one of them and you can't say which model to choose. The other metrics can act as limits. For example, you might take the most accurate model among those that answer in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because a score means little until you know what a trivial method gets. Even an accuracy of 90% is poor if giving the same answer every time already gets 95%.
+Pick one main metric before you start comparing. If five metrics count equally, almost every model is best at one of them and you can't say which model to choose. The other metrics can act as limits. For example, you might take the most accurate model among those that answer in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because a score means little until you know what a trivial method gets. For instance, even an accuracy of 90% is poor if giving the same answer every time already gets 95%.
 
 ## Accuracy and rare events
 
@@ -52,28 +52,33 @@ Accuracy counts a missed fraud and a needless phone call as one mistake each. Be
 
 ## The confusion matrix
 
-Each answer from a yes-or-no classifier can be right or wrong in two ways, and keeping the four counts apart preserves what accuracy throws away. By convention, the category we're looking for is called **positive**, even when it's bad news. Fraud is the positive class here, and ordinary payments are negative.
+Each answer from a yes-or-no classifier can be right or wrong in two ways, and keeping the four counts apart preserves what accuracy throws away. By convention, the category we're looking for is called **positive**, even when it's bad news, and the other one is called **negative**. Laid out in a table, the four counts are called a **confusion matrix**.
 
-Laid out in a table, the four counts are called a **confusion matrix**. This is the one for our fraud model.
+| | Predicted positive | Predicted negative |
+| --- | --- | --- |
+| **Actually positive** | True positive (TP) | False negative (FN) |
+| **Actually negative** | False positive (FP) | True negative (TN) |
+
+The names are easier to remember if you read them from the back. "Positive" or "negative" is what the model said, and "true" or "false" tells you whether it was right. So a false positive is a negative case that the model called positive, and a false negative is a positive case that it missed.
+
+Accuracy is the two correct cells divided by everything.
+
+$$
+\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+$$
+
+For example, this is the confusion matrix for our fraud model. Fraud is the positive class, and ordinary payments are negative.
 
 | | Flagged as fraud | Let through |
 | --- | --- | --- |
 | **Really fraud** | 40 true positives | 10 false negatives |
 | **Really fine** | 60 false positives | 9,890 true negatives |
 
-The names are easier to remember if you read them from the back. "Positive" or "negative" is what the model said, and "true" or "false" tells you whether it was right. A false negative is a payment the model called fine when it wasn't. In formulas the four are shortened to TP, FN, FP and TN.
-
-Accuracy is the two correct cells divided by everything.
-
-$$
-\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN} = \frac{40 + 9890}{10000} = 99.3\%
-$$
-
-The table shows the problem. The 9,890 true negatives make up nearly the whole total, so accuracy stays high no matter how many of the 50 frauds the model catches.
+Its accuracy is $(40 + 9{,}890) / 10{,}000 = 99.3\%$. The table shows the problem. The 9,890 true negatives make up nearly the whole total, so accuracy stays high no matter how many of the 50 frauds the model catches.
 
 Check the layout before reading anybody else's confusion matrix. Here the rows are the truth and the columns are the model's answers, which is also how scikit-learn does it. Plenty of books swap them.
 
-The same table works with more than two categories. For handwritten digits it has ten rows and ten columns, and a large count in row 4, column 9 tells you that fours are being read as nines. That's far more helpful than hearing that 3% of the digits were wrong.
+The same table works with more than two categories. For handwritten digits, for example, it has ten rows and ten columns, and a large count in row 4, column 9 tells you that fours are being read as nines. That's far more helpful than hearing that 3% of the digits were wrong.
 
 ## Precision and recall
 
@@ -89,7 +94,7 @@ $$
 
 The fraud model has a precision of $40/100$, or 40%, and a recall of $40/50$, or 80%. Neither one uses the 9,890 true negatives, so a huge pile of ordinary payments can't hide a bad result.
 
-Either number is easy to push up if you ignore the other. Flag every payment and recall is 100%. Flag only the single most suspicious one and precision will probably be perfect, with almost all the fraud still going through. So report both, or fix one and compare models on the other, as in "the best recall we can get while at least half the alarms are real".
+Either number is easy to push up if you ignore the other. For example, flag every payment and recall is 100%. Flag only the single most suspicious one and precision will probably be perfect, with almost all the fraud still going through. So report both, or fix one and compare models on the other, as in "the best recall we can get while at least half the alarms are real".
 
 Sometimes you really do need one number, for example to sort a long list of models. The **F1 score** combines the two.
 
@@ -97,7 +102,7 @@ $$
 F_1 = 2 \cdot \frac{\text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}
 $$
 
-This kind of average, called a harmonic mean, stays close to the smaller of the two numbers, so a model can't get a high F1 by being good at only one of them. A filter that calls every email spam has perfect recall, and if 10% of the mail is spam, its precision is 10%. The ordinary average of those is a respectable 55%. F1 is $2 \times 0.1 \times 1 / (0.1 + 1)$, about 18%, which is closer to how useful the filter is.
+This kind of average, called a harmonic mean, stays close to the smaller of the two numbers, so a model can't get a high F1 by being good at only one of them. For example, a filter that calls every email spam has perfect recall, and if 10% of the mail is spam, its precision is 10%. The ordinary average of those is a respectable 55%. F1 is $2 \times 0.1 \times 1 / (0.1 + 1)$, about 18%, which is closer to how useful the filter is.
 
 F1 treats precision and recall as equally important, and your problem may not. If you know what each mistake costs, you can compare models by their total cost instead. The section on [threshold selection](#threshold-selection) shows how.
 
@@ -155,7 +160,7 @@ A macro score can change a lot by chance when a class is tiny, because each case
 
 A probability only becomes a decision when we pick a cutoff, and that choice trades one kind of mistake for the other. The section on [decision boundaries](/tutorials/machine-learning-basics/logistic-regression/#decision-boundaries) showed that the threshold can be moved. A lower one flags more cases, so recall can only go up or stay the same. Precision usually goes down, because the extra cases have lower scores and fewer of them are really positive.
 
-The usual cutoff of 0.5 makes sense when both mistakes are equally bad. In disease screening they aren't. A false alarm means a second test and an anxious week. Missing a sick person can mean they go untreated until it's much harder to help.
+The usual cutoff of 0.5 makes sense when both mistakes are equally bad. In disease screening, for example, they aren't. A false alarm means a second test and an anxious week. Missing a sick person can mean they go untreated until it's much harder to help.
 
 If we can put a rough cost on each mistake, the cutoff follows. Let $C_{FP}$ be the cost of a false positive and $C_{FN}$ the cost of a false negative. For someone whose probability of being sick is $p$, flagging them is a mistake with probability $1 - p$, and letting them go is a mistake with probability $p$. The average costs of those two choices are $(1 - p)\,C_{FP}$ and $p\,C_{FN}$. These averages are called **expected costs**. Flagging is cheaper when $(1 - p)\,C_{FP} < p\,C_{FN}$, and solving for $p$ gives
 
@@ -179,7 +184,7 @@ Accuracy gets worse down the table while the cost drops by more than half. In th
 
 The formula relies on the probabilities being right, and ours are, because we built the data that way. With a real model, it's safer to also try a range of cutoffs and measure the cost of each. Do that on a [validation set](/tutorials/machine-learning-basics/generalization/#validation-sets). A threshold picked on the test set makes the test score look better than it should.
 
-Costs aren't always what limits you, either. If a clinic can only do 300 second tests a week, it will call the 300 people with the highest scores, whatever threshold that works out to.
+Costs aren't always what limits you, either. For example, if a clinic can only do 300 second tests a week, it will call the 300 people with the highest scores, whatever threshold that works out to.
 
 ## ROC curves
 
@@ -211,7 +216,7 @@ $$
 
 With a short list you can check every pair. Say three spam emails score 0.9, 0.6 and 0.3, and four normal ones score 0.7, 0.4, 0.2 and 0.1. That makes 12 pairs. The 0.9 beats all four normal emails, the 0.6 beats three and the 0.3 beats two. Nine wins out of 12 is an AUC of 0.75.
 
-AUC only looks at order. Squash every score into the range from 0.50 to 0.51 and it won't change, as long as the order survives. It also averages over thresholds you would never use. If a clinic can't handle a false positive rate above 5%, a model with a lower AUC may be the better one in the part of the curve that matters.
+AUC only looks at order. Squash every score into the range from 0.50 to 0.51 and it won't change, as long as the order survives. It also averages over thresholds you would never use. For example, if a clinic can't handle a false positive rate above 5%, a model with a lower AUC may be the better one in the part of the curve that matters.
 
 ## Precision-recall curves
 
@@ -269,7 +274,7 @@ Lower is better. The careful forecaster gets 0.183, and the overconfident one ge
 
 Oddly, always saying 38% is calibrated. It's also useless for deciding when to carry an umbrella. Good forecasts need to be calibrated and also to differ from day to day.
 
-A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, because the new probabilities normally keep the cases in the same order. It can also go out of date. If the disease becomes rarer, as in the section on [precision-recall curves](#precision-recall-curves), people who score 0.2 will be sick much less than 20% of the time.
+A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, because the new probabilities normally keep the cases in the same order. It can also go out of date. For example, if the disease becomes rarer, as in the section on [precision-recall curves](#precision-recall-curves), people who score 0.2 will be sick much less than 20% of the time.
 
 ## Percentage errors
 
@@ -277,7 +282,7 @@ A badly calibrated model can often be repaired without retraining it. **Platt sc
 <p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#percentage-errors" data-from="It breaks when a true value is zero" data-to="one that guesses low.">What are the problems with MAPE?</p>
 </aside>
 
-For predicted amounts, [MAE and RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics) are in the units of the label. That makes it hard to average over things of different sizes, because being off by 20 loaves is a bad day for a small bakery and nothing at all for a supermarket chain.
+For predicted amounts, [MAE and RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics) are in the units of the label. That makes it hard to average over things of different sizes. For example, being off by 20 loaves is a bad day for a small bakery and nothing at all for a supermarket chain.
 
 The **mean absolute percentage error**, or MAPE, divides each miss by the true value before averaging.
 
@@ -285,7 +290,7 @@ $$
 \text{MAPE} = \frac{1}{n} \sum_i \frac{\left|y^{(i)} - \hat{y}^{(i)}\right|}{\left|y^{(i)}\right|}
 $$
 
-"We're off by 12% on average" is easy to say in a meeting, and that explains much of its popularity. It breaks when a true value is zero, and it becomes enormous when one is close to zero, so selling 1 loaf after predicting 10 is an error of 900%.
+"We're off by 12% on average" is easy to say in a meeting, and that explains much of its popularity. It breaks when a true value is zero, and it becomes enormous when one is close to zero. For example, selling 1 loaf after predicting 10 is an error of 900%.
 
 It also leans to one side. A guess that is too low can be off by at most 100%, since it can't go below zero loaves. A guess that is too high has no upper limit. So if you choose between models by MAPE, you'll tend to end up with one that guesses low.
 
@@ -317,7 +322,7 @@ $$
 L_q(y, \hat{y}) = \begin{cases} q\,(y - \hat{y}) & \text{if } y \ge \hat{y} \\ (1 - q)\,(\hat{y} - y) & \text{otherwise} \end{cases}
 $$
 
-This is the **quantile loss**, also known as pinball loss. With $q = 0.9$, a delivery that takes 10 minutes longer than predicted costs 9, and one that is 10 minutes faster costs 1. The model can lower its bill by predicting longer times, until only about one delivery in ten is later than it said. At that point, adding a minute saves 0.9 on the one late delivery in ten and costs 0.1 on each of the other nine. The two cancel, so there's nothing left to gain. At $q = 0.5$ both directions cost the same and we're back to half the absolute error.
+This is the **quantile loss**, also known as pinball loss. For example, with $q = 0.9$, a delivery that takes 10 minutes longer than predicted costs 9, and one that is 10 minutes faster costs 1. The model can lower its bill by predicting longer times, until only about one delivery in ten is later than it said. At that point, adding a minute saves 0.9 on the one late delivery in ten and costs 0.1 on each of the other nine. The two cancel, so there's nothing left to gain. At $q = 0.5$ both directions cost the same and we're back to half the absolute error.
 
 Two quantiles together give a range. A **prediction interval** is a range that should contain the true value with a chosen probability. For example, the 10% and the 90% quantiles mark a range that should hold about 80% of the cases. We fitted straight lines for three quantiles to 1,500 made-up deliveries.
 
@@ -325,7 +330,7 @@ Two quantiles together give a range. A **prediction interval** is a range that s
 
 At 2 km the range runs from 19 to 25 minutes, and at 9 km from 43 to 70. Long trips are harder to predict, and the interval says so. The upper part is also wider than the lower one, because a delivery can be very late but not very early.
 
-An interval has two things to check. **Coverage** is the share of new cases that land inside. Ours holds 80.0% of 20,000 new deliveries, as it should. The other is width, since a range from 0 to 500 minutes has excellent coverage and helps nobody. Check coverage on separate groups too, because a good overall figure can hide a group that is often missed. A band with the same width everywhere, as wide as ours is on average, covers 99% of the trips under 3 km and only 64% of those over 8 km.
+An interval has two things to check. **Coverage** is the share of new cases that land inside. Ours holds 80.0% of 20,000 new deliveries, as it should. The other is width. For example, a range from 0 to 500 minutes has excellent coverage and helps nobody. Check coverage on separate groups too, because a good overall figure can hide a group that is often missed. For instance, a band with the same width everywhere, as wide as ours is on average, covers 99% of the trips under 3 km and only 64% of those over 8 km.
 
 ## Ranking metrics
 
@@ -346,7 +351,7 @@ $$
 
 Recall at k suits a system whose results are passed on to a second, more careful model, because anything missed at this stage is gone for good.
 
-Sometimes one good answer is all the user needs. Then we can look at the position of the first relevant result and take one over it. If the first relevant results of three searches are in places 1, 3 and 2, the scores are 1, 1/3 and 1/2. Their average, about 0.61, is the **mean reciprocal rank**, or MRR. For $Q$ searches,
+Sometimes one good answer is all the user needs. Then we can look at the position of the first relevant result and take one over it. For example, if the first relevant results of three searches are in places 1, 3 and 2, the scores are 1, 1/3 and 1/2. Their average, about 0.61, is the **mean reciprocal rank**, or MRR. For $Q$ searches,
 
 $$
 \text{MRR} = \frac{1}{Q} \sum_{q=1}^{Q} \frac{1}{\text{rank of the first relevant result for search } q}
@@ -370,7 +375,7 @@ $$
 
 It's 1 for a perfect order.
 
-All of these are computed for each search and then averaged, so a thousand easy searches can hide fifty hopeless ones.
+All of these are computed for each search and then averaged, which can hide bad results. For example, a thousand easy searches can hide fifty hopeless ones.
 
 Relevance labels are never complete, either. Nobody can grade every page on the web, and ungraded pages are usually counted as irrelevant. A new engine that finds good pages nobody has graded yet will look worse than it is.
 
@@ -383,5 +388,3 @@ Relevance labels are never complete, either. Nobody can grade every page on the 
 - AUC is the chance that a random positive outscores a random negative. A ROC curve barely changes when positives become rare, while precision can collapse.
 - Calibrated probabilities match how often things happen. Good ranking doesn't guarantee that.
 - MAPE rewards guessing low. Quantile loss lets you choose which direction to be careful in, and NDCG gives the top of a list the most weight.
-
-Every score here came from one particular test set. The next chapter looks at how much of a score like that is luck, and at the mistakes and groups of people that a single number can hide.

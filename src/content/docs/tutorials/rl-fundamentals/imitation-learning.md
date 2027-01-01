@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Trial and error is a slow way to learn something that other people already do well. That's why nobody learns to drive by trying random steering angles and being told at the end of the trip how it went. For many tasks it's also unsafe, and for others nobody can write down a reward at all.
+Trial and error is a slow way to learn something that other people already do well. For example, nobody learns to drive by trying random steering angles and being told at the end of the trip how it went. For many tasks it's also unsafe, and for others nobody can write down a reward at all.
 
 If we have recordings of someone doing the task, we can try to copy them. Imitation learning turns a decision problem back into something close to supervised learning. That makes it simple and stable, and most robot learning today starts this way.
 
@@ -58,7 +58,7 @@ It's awkward for a person, though, to say what steering angle they would have us
 
 ## Conflicting demonstrations
 
-People solve the same situation in different ways. With a tree straight ahead, some drivers go left and others go right. Both are fine, and the average of the two goes into the tree.
+People solve the same situation in different ways. For example, with a tree straight ahead, some drivers go left and others go right. Both are fine, and the average of the two goes into the tree.
 
 A policy trained with squared error predicts exactly that average. A bell-shaped policy has the same problem, since its peak sits at the mean.
 
@@ -70,7 +70,7 @@ Before adding layers or collecting more recordings, it's worth checking whether 
 
 ## Expressive policies
 
-With one steering angle a mixture is enough. A robot with two arms may have 14 numbers to output, seven for each arm, and good combinations of them are scattered through that space in complicated ways. Several kinds of model can capture this.
+With one steering angle a mixture is enough. A robot with two arms, for example, may have 14 numbers to output, seven for each arm, and good combinations of them are scattered through that space in complicated ways. Several kinds of model can capture this.
 
 - **Discretized actions** split each dimension into bins and predict them one after another, each depending on the ones before. This is how language models produce text, and large vision-language-action models have used it for robots.
 - **Diffusion policies** start from random noise and refine it into an action over several denoising steps. They represent complicated distributions well, as [Diffusion Policy](https://arxiv.org/abs/2303.04137) showed on robot manipulation.
@@ -90,7 +90,7 @@ While it executes a chunk, the robot isn't responding to what it sees. Long chun
 
 Copying can't easily exceed the person being copied. A cloned policy doesn't know what the task is for, so it has no way to tell an expert's good habits from the bad ones, and it reproduces both. Performing better than the demonstrations takes some notion of success.
 
-Another trap is that a policy can latch onto the wrong cue. If the dashboard light comes on whenever the driver brakes, a policy that sees the light can learn "brake when the light is on". It predicts the recordings almost perfectly and never starts braking by itself. This is called **causal confusion**, and giving the policy more inputs can make it worse.
+Another trap is that a policy can latch onto the wrong cue. For example, if the dashboard light comes on whenever the driver brakes, a policy that sees the light can learn "brake when the light is on". It predicts the recordings almost perfectly and never starts braking by itself. This is called **causal confusion**, and giving the policy more inputs can make it worse.
 
 Imitation and RL fit together well. A common recipe clones demonstrations first and then improves the result with reward. The cloned policy already finds some reward, so RL doesn't have to start from random behavior that may never find any. Language models follow the same pattern, with [supervised fine-tuning](/tutorials/llm-fundamentals/post-training-from-base-model-to-assistant/#supervised-fine-tuning) before RL.
 

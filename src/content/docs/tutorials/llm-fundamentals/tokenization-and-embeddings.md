@@ -81,7 +81,7 @@ In each row, `r` used to follow `e` and now follows `we`. Across the corpus, the
 
 Joining `w` and `e` also saves one token per occurrence. Each “lower” goes from five tokens to four, so the two copies together go from ten tokens to eight. The same merge saves three tokens in the three copies of “lowest” and six in the six copies of “newest”. That takes the whole corpus from 79 tokens to 68 in the first round.
 
-When two counted pairs share a token, the savings can be smaller than the count. In `a a a`, the middle `a` belongs to both counted `a a` pairs. A left-to-right merge uses it in the first pair and leaves `aa a`, saving one token.
+When two counted pairs share a token, the savings can be smaller than the count. For example, in `a a a`, the middle `a` belongs to both counted `a a` pairs. A left-to-right merge uses it in the first pair and leaves `aa a`, saving one token.
 
 After all seven merges, the corpus is down to 23 tokens. The final splits give one token per copy of “low” and “newest”, three per copy of “lower”, and two per copy of “lowest”. With the original word frequencies, that is $5 + 2 \times 3 + 3 \times 2 + 6 = 23$.
 
@@ -152,7 +152,7 @@ This ratio of actual to expected count equals the WordPiece score multiplied by 
 
 </details>
 
-The reasoning behind the score comes from likelihood. A simple model that treats the letters as independent badly underestimates how often s and t occur together. Giving that pair its own piece raises the probability that such a model assigns to the training text, so WordPiece picks merges by likelihood rather than by raw frequency. WordPiece also marks pieces that continue a word with `##`, so “tokenization” can split into `token` and `##ization`.
+The reasoning behind the score comes from likelihood. A simple model that treats the letters as independent badly underestimates how often s and t occur together. Giving that pair its own piece raises the probability that such a model assigns to the training text, so WordPiece picks merges by likelihood rather than by raw frequency. WordPiece also marks pieces that continue a word with `##`. For example, “tokenization” can split into `token` and `##ization`.
 
 ### Unigram tokenizer
 
@@ -184,7 +184,7 @@ Here $P(\mathbf{x})$ is the split probability from the [Unigram tokenizer](#unig
 <p data-answer="/tutorials/llm-fundamentals/tokenization-and-embeddings/#bytes-for-any-character" data-from="Byte fallback reserves one token for each of the 256" data-to="so neither needs an unknown token.">Byte fallback vs byte-level BPE: how does each avoid unknown tokens?</p>
 </aside>
 
-A tokenizer trained mostly on English text may never see 東 or 😀. An older tokenizer replaces such a character with a special unknown token, `<unk>`. The model then cannot tell 東 from 😀, and decoding cannot bring the original character back. Bytes avoid this problem. Every character, in any language, is stored as a short sequence of bytes, and there are only 256 possible bytes, so a vocabulary that includes all of them can spell any text. Tokenizers use bytes in two ways. Byte fallback works with characters and switches to bytes only for a character that has no piece in the vocabulary. Byte-level BPE turns all text into bytes first and learns its merges on top of them.
+A tokenizer trained mostly on English text may never see some characters, such as 東 or 😀. An older tokenizer replaces such a character with a special unknown token, `<unk>`. The model then cannot tell 東 from 😀, and decoding cannot bring the original character back. Bytes avoid this problem. Every character, in any language, is stored as a short sequence of bytes, and there are only 256 possible bytes, so a vocabulary that includes all of them can spell any text. Tokenizers use bytes in two ways. Byte fallback works with characters and switches to bytes only for a character that has no piece in the vocabulary. Byte-level BPE turns all text into bytes first and learns its merges on top of them.
 
 Unicode gives every character a number called its **code point**, such as U+00E9 for é. **UTF-8**, the encoding most text uses, stores each code point as one to four bytes, where a byte is a number from 0 to 255. For example, the letter a takes just the byte 61 in hexadecimal. An accented letter such as é takes two bytes, a Devanagari letter or 東 takes three, and 😀 takes four. So “café” has four characters but five bytes, because é needs two. A byte tokenizer can spend several tokens on one visible letter before any merges help.
 
@@ -210,7 +210,7 @@ The four characters take five bytes because `é` uses the two bytes `C3 A9`.
 
 </details>
 
-**Byte fallback** reserves one token for each of the 256 possible bytes. If the tokenizer has no piece for 東, it can use three byte tokens to spell it. Llama 2 combines character-based BPE with byte fallback.
+**Byte fallback** reserves one token for each of the 256 possible bytes. For example, if the tokenizer has no piece for 東, it can use three byte tokens to spell it. Llama 2 combines character-based BPE with byte fallback.
 
 **Byte-level BPE** starts with all 256 possible byte values in its vocabulary, one token per byte. Training adds tokens for learned merges and keeps all 256 byte tokens, so the tokenizer can encode text even when no merge applies. For example, the [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) tokenizer uses five tokens for “ 東京”, which contains one space and two characters stored in seven bytes. Some of the tokens represent only part of a character and display as � on their own. The [example story model](/tutorials/llm-fundamentals/#story-model) also uses byte-level BPE, with byte IDs 0 to 255. Its learned merges leave the characters in “ 東京” as separate byte tokens. Counting the space, it uses all seven bytes as tokens.
 
@@ -231,7 +231,7 @@ A tokenizer can preserve a word even when the model struggles to count its lette
 
 A single space can change which vector the model reads. For instance, GPT-2 assigns ID 9246 to `"cat"` and 3797 to `" cat"`. Both take one position, but each ID looks up a different row and was trained in different contexts. The story tokenizer handles this case differently by giving the space its own token.
 
-Digits are split by the same frequency rules as words, so GPT-2 encodes “ the lowest price is 12345” as Ġthe, Ġlowest, Ġprice, Ġis, Ġ123, and 45. Where a number breaks depends on which digit strings were common in the training corpus, so the same digit position can land in different pieces in different numbers. That makes arithmetic harder to learn. SmolLM2 and Llama 2 split every digit into its own token instead.
+Digits are split by the same frequency rules as words. For example, GPT-2 encodes “ the lowest price is 12345” as Ġthe, Ġlowest, Ġprice, Ġis, Ġ123, and 45. Where a number breaks depends on which digit strings were common in the training corpus, so the same digit position can land in different pieces in different numbers. That makes arithmetic harder to learn. SmolLM2 and Llama 2 split every digit into its own token instead.
 
 The tokenizer and the model can learn from different text. For example, a piece might be frequent when the tokenizer learns its vocabulary and rare in the model’s training data after filtering. An **under-trained token** then gets few chances to learn how it is used, either as an input or as the next-token target. The output softmax can still update its row on examples where another token comes next. Some under-trained entries can trigger unrelated responses or repetition. These are informally called **glitch tokens**. [Fishing for Magikarp](https://aclanthology.org/2024.emnlp-main.649/) documents examples and traces them to gaps between the corpora.
 
@@ -245,7 +245,7 @@ A tokenizer can use one token for a common word in one language and several for 
 
 Consider “The doctor said the test results will be ready next week”. GPT-2 uses 12 tokens for its 11 English words, a fertility of about 1.1. The Hindi translation takes 94 tokens, about 7.8 times as many. A Devanagari letter needs three UTF-8 bytes, which can become three separate tokens if the tokenizer has no suitable merge.
 
-That ratio shows up wherever tokens are counted. The same context window holds roughly an eighth as much Hindi text. The model does the same work per token, so the same content costs about 7.8 times the compute, and a service that bills per token charges about 7.8 times as much. A tokenizer trained on multilingual text narrows the gap. Qwen2.5’s tokenizer needs 58 tokens for the Hindi sentence, still about 4.8 times its English count.
+That ratio shows up wherever tokens are counted. The same context window holds roughly an eighth as much Hindi text. The model does the same work per token, so the same content costs about 7.8 times the compute, and a service that bills per token charges about 7.8 times as much. A tokenizer trained on multilingual text narrows the gap. For example, Qwen2.5’s tokenizer needs 58 tokens for the Hindi sentence, still about 4.8 times its English count.
 
 ![Fertility across languages](/images/llm-fundamentals/15b-fertility-across-languages.png)
 
@@ -293,7 +293,7 @@ The example story model learns what USER and ASSISTANT mean during fine-tuning o
 
 Once the tokenizer has chosen the IDs, the first layer needs a vector for each position. The model keeps each token’s learned [embedding](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) as one row of an **embedding table** $E$. With $V$ tokens and $d$ numbers per row, $E$ has $V$ rows of width $d$. **Embedding lookup** uses the token ID $i$ to pick row $\mathbf{e}_i$, the $d$ numbers the model will read at that position.
 
-A token ID is a label. In the [byte pair encoding](#byte-pair-encoding) section’s toy vocabulary, “we” has ID 8, “lo” has 9, and “low” has 14. Treating the IDs as numbers would make “we” and “lo” look unusually close. In the lookup table, every token has its own row. Training can move the vectors for “lo” and “low” closer if that helps predictions, even though their IDs are five apart. Tokenizers such as GPT-2 number bytes first and then add IDs in the order of the learned merges.
+A token ID is a label. For example, in the [byte pair encoding](#byte-pair-encoding) section’s toy vocabulary, “we” has ID 8, “lo” has 9, and “low” has 14. Treating the IDs as numbers would make “we” and “lo” look unusually close. In the lookup table, every token has its own row. Training can move the vectors for “lo” and “low” closer if that helps predictions, even though their IDs are five apart. Tokenizers such as GPT-2 number bytes first and then add IDs in the order of the learned merges.
 
 Multiplication by a **one-hot vector** gives the same result as a lookup. The vector $\mathbf{o}_i$ has $V$ entries. It puts 1 at position $i$ and 0 everywhere else. In $\mathbf{o}_i E = \mathbf{e}_i$, multiplying by zero drops every row except $i$, and multiplying by one keeps the selected row exactly. Real code reads the row directly, because the multiplication would spend almost all its work on zeros. The one-hot view still matters. It shows that a lookup is an ordinary linear layer with weight matrix $E$, so training updates the table by gradient descent like any other weights.
 
@@ -356,7 +356,7 @@ Llama 2 7B has width 4,096. Its 32,000-entry head costs about 262 million FLOPs 
 <p data-answer="/tutorials/llm-fundamentals/tokenization-and-embeddings/#embedding-geometry" data-from="Real embedding tables can be anisotropic" data-to="unrelated tokens get in the same model.">What does it mean for an embedding space to be anisotropic?</p>
 </aside>
 
-Knowing how big the table is, we can ask what its rows look like. As [Language Modeling](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) showed, tokens used in similar contexts end up with similar vectors, so those for “cat” and “dog” can point much more nearly in the same direction than those for “cat” and “car”. To describe that difference, we need a way to compare directions even when one vector is longer than the other.
+Knowing how big the table is, we can ask what its rows look like. As [Language Modeling](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) showed, tokens used in similar contexts end up with similar vectors. For example, those for “cat” and “dog” can point much more nearly in the same direction than those for “cat” and “car”. To describe that difference, we need a way to compare directions even when one vector is longer than the other.
 
 The [dot product](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#neural-language-models) $\mathbf{u} \cdot \mathbf{v}$ multiplies matching coordinates and adds them. If two vectors point in similar directions, their dot product can be large, but making either vector longer also increases it. **Cosine similarity** divides by both lengths to measure just the angle $\theta$ between them.
 
@@ -370,7 +370,7 @@ In the formula, $\mathbf{u} \cdot \mathbf{v}$ is the dot product and $\lVert \ma
 
 ![Cosine similarity](/images/llm-fundamentals/15b-cosine-similarity.png)
 
-The language model’s training can produce these similarities. The score for token $j$ is $z_j = \mathbf{h} \cdot \mathbf{w}_j$, where $\mathbf{h}$ is the final vector at this position and $\mathbf{w}_j$ is row $j$ of the output head $W$. If “cat” and “dog” often work as continuations of similar prefixes, training can move both output rows toward similar hidden vectors. Input embeddings can also become similar when the tokens appear in contexts that give them similar gradients.
+The language model’s training can produce these similarities. The score for token $j$ is $z_j = \mathbf{h} \cdot \mathbf{w}_j$, where $\mathbf{h}$ is the final vector at this position and $\mathbf{w}_j$ is row $j$ of the output head $W$. For example, if “cat” and “dog” often work as continuations of similar prefixes, training can move both output rows toward similar hidden vectors. Input embeddings can also become similar when the tokens appear in contexts that give them similar gradients.
 
 Real embedding tables can be **anisotropic**. Many rows share a common direction, so even unrelated tokens might have a positive cosine such as 0.3. So a cosine score means little on its own. To judge it, compare it with the cosine that unrelated tokens get in the same model. Each row in this table also stands for a single token. [Vector search](/tutorials/llm-fundamentals/using-llms-in-applications/#embedding-models-and-vector-search) uses models that build embeddings for whole passages or questions.
 

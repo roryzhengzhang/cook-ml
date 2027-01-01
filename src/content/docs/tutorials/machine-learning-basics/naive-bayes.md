@@ -39,7 +39,7 @@ The top is the chance of being sick and testing positive. The bottom is the over
 
 The **prior** is the probability of a class before we look at the evidence, here 1%. Taking the evidence into account gives the **posterior**, here 15%. The factor $P(+ \mid \text{sick})$ says how well the class explains the evidence. It's the same idea as the [likelihood](/tutorials/machine-learning-basics/logistic-regression/#maximum-likelihood) we used for coin flips.
 
-The prior can matter as much as the test. If you see a doctor because you already have symptoms, and 30% of patients like you have the disease, the same positive result means an 89% chance, since $0.9 \times 0.3 / (0.9 \times 0.3 + 0.05 \times 0.7) \approx 0.89$.
+The prior can matter as much as the test. For example, suppose you see a doctor because you already have symptoms, and 30% of patients like you have the disease. The same positive result then means an 89% chance, since $0.9 \times 0.3 / (0.9 \times 0.3 + 0.05 \times 0.7) \approx 0.89$.
 
 ## Generative classifiers
 
@@ -83,7 +83,7 @@ A famous dataset has petal measurements for iris flowers. We took two species th
 
 A petal of 5 cm has a density of 0.273 under the versicolor curve and 0.437 under the virginica one. The species are equally common in this data, so the priors cancel and the probability of virginica is $0.437 / (0.273 + 0.437)$, about 62%. The answer flips at 4.91 cm, halfway between the two means.
 
-That 50-50 prior only reflects how the flowers were collected. In a field where versicolor is four times as common, the two densities are weighted by 0.8 and 0.2. The same petal then has just a 29% chance of being virginica, and the cutoff moves up to 5.18 cm.
+That 50-50 prior only reflects how the flowers were collected. For example, in a field where versicolor is four times as common, the two densities are weighted by 0.8 and 0.2. The same petal then has just a 29% chance of being virginica, and the cutoff moves up to 5.18 cm.
 
 With several features, we also have to say how they move together. In flowers, for example, long petals tend to be wide as well. The **covariance matrix** holds the spread of every feature along with a number for each pair that says how strongly the two rise and fall together. In a plot of two features, it makes the bell's outline an ellipse that can stretch and tilt. **Gaussian discriminant analysis** fits one of these bells to each class and then uses Bayes' rule to pick the class. With $d$ features, $\mu$ is now a list of means and $\Sigma$ is the covariance matrix, and the density is
 
@@ -97,7 +97,7 @@ This has the same form as the one-feature version, with $\Sigma$ in place of $\s
 
 The boundary is where both classes are equally likely. To find it, we can subtract the logs of their densities. Each log has a squared term in it, which is where a curve would come from. When both classes use the same covariance, those squared terms are identical and cancel, so the boundary is a straight line, as in the left panel. That version is called **linear discriminant analysis**, or LDA. Give each class its own covariance and the boundary can bend, as it does on the right. People call that one quadratic discriminant analysis, or QDA.
 
-In [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation), the straight line gets 93.9% of the flowers right and the curved one 95.5%. On 100 flowers that's a difference of one or two, which could easily be luck. QDA has more numbers to estimate, which makes it the riskier choice when data is short. And either one can go wrong when the values don't look like a bell at all, as with incomes, where a few people earn far more than everybody else.
+In [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation), the straight line gets 93.9% of the flowers right and the curved one 95.5%. On 100 flowers that's a difference of one or two, which could easily be luck. QDA has more numbers to estimate, which makes it the riskier choice when data is short. And either one can go wrong when the values don't look like a bell at all. Incomes are one example, since a few people earn far more than everybody else.
 
 ## The independence assumption
 
@@ -105,7 +105,7 @@ In [cross validation](/tutorials/machine-learning-basics/generalization/#cross-v
 <p data-answer="/tutorials/machine-learning-basics/naive-bayes/#the-independence-assumption" data-from="The assumption says that once you know" data-to="the reason the method is called naive">What does naive Bayes assume, and why is that called naive?</p>
 </aside>
 
-Describing how every feature moves with every other one gets expensive fast. With 100 features, a covariance matrix has 5,050 different numbers in it, and each class may need its own. Yes-or-no features are worse. Twenty of them can combine in over a million ways, and a full description needs a probability for each combination. Most of those you'd never see even once in the training data.
+Describing how every feature moves with every other one gets expensive fast. For example, with 100 features, a covariance matrix has 5,050 different numbers in it, and each class may need its own. Yes-or-no features are worse. Twenty of them, for instance, can combine in over a million ways, and a full description needs a probability for each combination. Most of those you'd never see even once in the training data.
 
 Naive Bayes gets out of this by assuming that, within a class, the features are **independent**, which means that knowing one tells you nothing about the others. The probability of the whole example is then a product with one factor per feature.
 
@@ -115,7 +115,7 @@ $$
 
 The symbol $\prod$ means "multiply all of these", the way $\sum$ means "add". Now twenty yes-or-no features need 20 probabilities per class in place of a million. For 100 measurements, you store 100 means and 100 standard deviations. Each feature is handled alone, so training takes a single pass through the data.
 
-The words "within a class" matter. Over all your mail, "free" and "prize" clearly go together, because both are common in spam. That's allowed. The assumption says that once you know an email is spam, seeing "free" tells you nothing more about whether "prize" is in there too. That's still false, of course, since spammers write "free prize" as a phrase. It's the reason the method is called **naive**.
+The words "within a class" matter. For example, over all your mail, "free" and "prize" clearly go together, because both are common in spam. That's allowed. The assumption says that once you know an email is spam, seeing "free" tells you nothing more about whether "prize" is in there too. That's still false, of course, since spammers write "free prize" as a phrase. It's the reason the method is called **naive**.
 
 Flowers break the assumption too. Within each species, longer sepals come with longer petals, with a correlation of 0.75 for versicolor and 0.86 for virginica. (On an iris, the sepals are the three large outer parts that look like petals, and a correlation of 1 would put every flower exactly on a line.)
 
@@ -127,9 +127,9 @@ Naive Bayes can't tilt its ellipses, because a tilt would mean that the two feat
 
 Naive Bayes has long been a common choice for text. A vocabulary can have tens of thousands of words, and any one email uses only a few of them, so a model that has to learn how words combine quickly runs out of examples. Giving each word its own probability is about as much as a small collection can support.
 
-The **multinomial** version treats an email as a bag of words. It ignores the order and keeps the counts. To describe spam, pour all the spam emails together and measure what share of the words each one makes up. If "free" is 2% of all the words in spam, then $P(\text{free} \mid \text{spam}) = 0.02$. An email's probability is the product over its words, and a word that appears three times is multiplied in three times.
+The **multinomial** version treats an email as a bag of words. It ignores the order and keeps the counts. To describe spam, pour all the spam emails together and measure what share of the words each one makes up. For example, if "free" is 2% of all the words in spam, then $P(\text{free} \mid \text{spam}) = 0.02$. An email's probability is the product over its words, and a word that appears three times is multiplied in three times.
 
-The **Bernoulli** version only asks whether each word appears. For every word in the vocabulary, it stores the share of spam emails that contain it. Words that are missing count as evidence as well. If most of your normal mail contains your name, an email without it looks a little more like spam. Short messages often suit this version. With longer ones, how often a word appears usually tells you something, so the multinomial one tends to do better.
+The **Bernoulli** version only asks whether each word appears. For every word in the vocabulary, it stores the share of spam emails that contain it. Words that are missing count as evidence as well. For example, if most of your normal mail contains your name, an email without it looks a little more like spam. Short messages often suit this version. With longer ones, how often a word appears usually tells you something, so the multinomial one tends to do better.
 
 Both versions multiply a lot of small numbers, and computers handle that badly. For example, a hundred words with probability 0.0001 each should give $10^{-400}$, but ordinary floating-point numbers can't go that low and the result is stored as 0. If every class gets 0, there's nothing left to compare. Logarithms fix this, just as they did for [cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy). The product turns into a sum, and the class with the largest sum is still the winner.
 
@@ -159,7 +159,7 @@ $$
 
 The bottom grows by $\alpha V$ because we've added $\alpha$ for each of the $V$ words, and that keeps the probabilities adding up to 1. With $\alpha = 1$ this is often called Laplace smoothing. In a large vocabulary that can be too much, because all those pretend words start to outnumber the real ones. People often try smaller values and choose one on [validation data](/tutorials/machine-learning-basics/generalization/#validation-sets). The Bernoulli model counts emails instead of words. It adds $\alpha$ to the number of emails that contain the word and divides by the number of emails plus $2\alpha$, because each word has two outcomes, present or absent.
 
-Smoothing matters most for rare words, because adding 1 to a count of 5,000 changes almost nothing, while going from 0 to 1 turns "impossible" into "unlikely". A word that appears in neither class is usually just skipped, because the training data can't say which class it points to.
+Smoothing matters most for rare words. For example, adding 1 to a count of 5,000 changes almost nothing, while going from 0 to 1 turns "impossible" into "unlikely". A word that appears in neither class is usually just skipped, because the training data can't say which class it points to.
 
 Everything a small filter needs to know fits in one table. We made up ten training emails with a vocabulary of five words. Four of the emails are spam and six are normal, so the priors are 0.4 and 0.6. The table counts how often each word appears.
 
@@ -286,5 +286,3 @@ If you have enough labeled data, logistic regression is usually the better bet, 
 - Smoothing keeps a word we haven't seen yet from forcing the whole probability to zero.
 - Related features get counted as separate evidence. Expect a decent ranking and probabilities that are too close to 0 or 1.
 - Strong assumptions help most when data is scarce. As it grows, logistic regression usually catches up and passes naive Bayes.
-
-Logistic regression and naive Bayes both let every training example shape the boundary, including the easy ones far away from it. In the next chapter, the boundary depends only on the examples that are close to it or on the wrong side.

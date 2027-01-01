@@ -13,7 +13,7 @@ Many organizations already have years of recorded decisions and their results, s
 
 ## Imitation or RL
 
-If the log holds rewards as well as actions, we should be able to do better than copying it. A dataset can contain good parts of bad attempts. One driver knows a fast way to the bridge and then gets lost. Another starts badly and finishes well from the bridge onward. Nobody in the log drove the best full route, and all of its pieces are there.
+If the log holds rewards as well as actions, we should be able to do better than copying it. A dataset can contain good parts of bad attempts. For example, one driver knows a fast way to the bridge and then gets lost. Another starts badly and finishes well from the bridge onward. Nobody in the log drove the best full route, and all of its pieces are there.
 
 Combining parts of different attempts is called **stitching**. Value functions make it possible. The value of reaching the bridge is learned from the drivers who finished well, and bootstrapping passes it back to the one who got there fast.
 
@@ -47,7 +47,7 @@ $$
 
 where $D$ is the dataset, $\mu_\theta(s)$ is the actor's single action as in the section on [deterministic policy gradients](/tutorials/rl-fundamentals/continuous-control/#deterministic-policy-gradients), and $\lambda$ balances improvement against imitation. This $\lambda$ has nothing to do with the one in GAE. Despite being a small change to an existing method, it did about as well as much more complicated ones when it came out.
 
-Staying close to the data helps less when the data is poor, since imitating a bad driver limits how good you can get.
+Staying close to the data helps less when the data is poor. For example, imitating a bad driver limits how good you can get.
 
 ## Weighted imitation
 

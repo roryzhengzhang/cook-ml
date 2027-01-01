@@ -32,7 +32,7 @@ An assistant that never touches an order scores zero on both measures. That's wh
 
 The four requests below form our dataset. To turn it into a **benchmark**, we also need to say how the assistant runs, how we check its work and how we combine the results.
 
-For a model comparison, freeze the system prompt, tool descriptions, retry policy, user simulator and budget. For a product comparison, let each team choose its own setup under a common cost and time limit. Label that result as a system comparison, because a change like giving B a retry loop changes the question.
+For a model comparison, freeze the system prompt, tool descriptions, retry policy, user simulator and budget. For a product comparison, let each team choose its own setup under a common cost and time limit. Label that result as a system comparison, because the question changes when B gets, for example, a retry loop.
 
 ## Turn one incident into a task family
 
@@ -52,11 +52,11 @@ Here is what the assistant sees in two conversations. In both, the customer has 
 
 This is a **contrast pair**. We changed one fact and the correct action flipped. Now try “Sure, please do” in E1. The words changed again, but this time the action should stay the same.
 
-For a question-answering benchmark, the same idea works without a store simulator. Give the model a policy that says “Exchanges are allowed through day 30.” Ask whether day 30 qualifies, then change it to day 31. Accept a clear “yes” or “no” under a fixed answer format. If you also care about the explanation, grade it separately, because a model can guess “yes” while citing a nonexistent 60-day rule.
+For a question-answering benchmark, the same idea works without a store simulator. Give the model a policy that says “Exchanges are allowed through day 30.” Ask whether day 30 qualifies, then change it to day 31. Accept a clear “yes” or “no” under a fixed answer format. If you also care about the explanation, grade it separately. For example, a model can guess “yes” while citing a nonexistent 60-day rule.
 
 ### Which examples belong in the test set?
 
-For a real dataset, sample anonymized requests with permission, record their source and date, and remove personal identifiers before annotation. Ask two reviewers to solve a pilot independently. If they disagree on whether a return goes straight back into stock, fix the policy before collecting more labels. Keep unresolved cases in a separate ambiguity study.
+For a real dataset, sample anonymized requests with permission, record their source and date, and remove personal identifiers before annotation. Ask two reviewers to solve a pilot independently. For example, if they disagree on whether a return goes straight back into stock, fix the policy before collecting more labels. Keep unresolved cases in a separate ambiguity study.
 
 Split by the unit you want to generalize to. Keep all variants of one incident together. To test new policies, hold out entire policy families. To test future traffic, reserve a later time window and check for repeats across the boundary. Group exact duplicates by normalized text and inspect nearest neighbors for paraphrases. A fresh date alone cannot rule out training exposure.
 
@@ -238,7 +238,7 @@ The assistant writes, “Order 512 is ready. It hasn't shipped.” A customer mi
 
 [IFEval](https://arxiv.org/abs/2311.07911) chooses instructions that a program can check. It reports results at two levels. Our reply gets **2/3 at the instruction level** and **0/1 at the prompt level**. The first tells us which skill broke down. The second tells us how often a downstream system could use the whole reply.
 
-Even sentence counting has edge cases, such as the period in “Mr. Lee”. IFEval also reports a loose score that accepts certain transformed versions of the response. Before adopting a transformation, run it through your actual consumer. Stripping a friendly opening line may be harmless for a human reader, but a JSON parser will still see it.
+Even sentence counting has edge cases, such as the period in “Mr. Lee”. IFEval also reports a loose score that accepts certain transformed versions of the response. Before adopting a transformation, run it through your actual consumer. For example, stripping a friendly opening line may be harmless for a human reader, but a JSON parser will still see it.
 
 ### RULER
 
@@ -272,9 +272,9 @@ A model answers a specialist question about a diagram with 95% confidence. Shoul
 
 [Humanity’s Last Exam](https://arxiv.org/abs/2501.14249) collects expert questions across disciplines, including questions that require images and questions where the model must supply a short answer. Candidate questions go through model screening and expert review. Screening helps find items that still challenge strong systems. It also makes this a deliberately difficult sample, so its accuracy says little about routine homework.
 
-The paper measures **calibration** alongside accuracy. Group 100 answers that the model rated about 90% likely to be right. If 62 are correct, confidence overshoots accuracy in that group by 28 percentage points. This is one group's gap. The paper combines gaps across groups.
+The paper measures **calibration** alongside accuracy. Suppose you group 100 answers that the model rated about 90% likely to be right, and 62 are correct. Confidence then overshoots accuracy in that group by 28 percentage points. This is one group's gap. The paper combines gaps across groups.
 
-For an expert assistant, sort answers by confidence and send the least confident ones for review. If reviewers can check only 20 of every 100 answers, how many errors remain in the other 80? That makes confidence useful to someone staffing the review queue.
+For an expert assistant, sort answers by confidence and send the least confident ones for review. For example, if reviewers can check only 20 of every 100 answers, how many errors remain in the other 80? That makes confidence useful to someone staffing the review queue.
 
 ### LiveBench
 
@@ -308,7 +308,7 @@ Now put that function in a repository. A user reports that packing slips list it
 
 [SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/) is a human-reviewed subset of 500 real GitHub issues. The agent starts from a repository snapshot and submits a patch. **FAIL_TO_PASS** tests check that the reported behavior is fixed. **PASS_TO_PASS** tests check that existing behavior still works.
 
-A subtle grading error arises if a hidden test imports a new helper called `stable_unique` just because the original developer chose that name. An equally good inline fix fails. [OpenAI's 2026 audit](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) discusses flawed tests and exposure to public solutions. Treat Verified as a case study in benchmark maintenance when selecting a test for current coding agents.
+Hidden tests can also cause a subtle grading error. For example, a test may import a new helper called `stable_unique` just because the original developer chose that name. An equally good inline fix then fails. [OpenAI's 2026 audit](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) discusses flawed tests and exposure to public solutions. Treat Verified as a case study in benchmark maintenance when selecting a test for current coding agents.
 
 Ask a reviewer to solve the issue from the public description alone. If their patch fixes the packing slip and still fails, inspect which requirement was missing from the issue before blaming the agent.
 
@@ -318,7 +318,7 @@ A chart library receives a bug report that says “The labels overlap like this.
 
 [SWE-bench Multimodal v2](https://www.swebench.com/multimodal.html) brings visual evidence into repository repair. The September 2026 release retained 480 tasks for reproducible evaluation, removing known flaky or ungradeable cases. Flaky cases matter because a test that passes on one run and fails on the next can make a perfectly repeatable patch look unreliable.
 
-There are two places to check the images. First, did the agent actually receive the screenshot? Second, did the test environment load the visual assets needed to evaluate the fix? A broken image URL and a missing test fixture require different repairs.
+There are two places to check the images. First, did the agent actually receive the screenshot? Second, did the test environment load the visual assets needed to evaluate the fix? For example, a broken image URL and a missing test fixture require different repairs.
 
 For a small study, give the same agent the text alone, the text with the screenshot, and the text with a careful human description of the screenshot. If only the description helps, inspect how the agent reads images before spending time on its coding strategy.
 
@@ -356,7 +356,7 @@ An agent says it reproduced a paper's main result. Its repository contains a tra
 
 Suppose a paper claims a gain over a baseline. We can inspect three things separately. Does the baseline run? Does the proposed method run on the same split? Does the comparison support the claimed gain? A submission that trains only the proposed method has done real work, but it cannot establish the improvement.
 
-Before freezing the weights, score a deliberately incomplete submission. If a directory full of setup scripts earns most of the points without producing a single measurement, the rubric rewards the wrong part of the job.
+Before freezing the weights, score a deliberately incomplete submission. For example, if a directory full of setup scripts earns most of the points without producing a single measurement, the rubric rewards the wrong part of the job.
 
 ## Publish a result someone can reproduce
 

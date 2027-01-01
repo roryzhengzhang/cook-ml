@@ -21,7 +21,7 @@ lastUpdated: 2026-12-03
 
 The pretraining corpus decides what the model can learn, so its breadth should match what the model is for. A corpus can be narrow when the model needs to learn one kind of writing. For instance, the [example story model](/tutorials/llm-fundamentals/#story-model) trains on [TinyStories](https://arxiv.org/abs/2305.07759). The dataset contains about 2.1 million short stories that GPT-3.5 and GPT-4 wrote using vocabulary familiar to a 3- to 4-year-old. Eldan and Li designed it so that even a small model could learn to write fluent stories.
 
-General-purpose models draw from many sources. Much of their text comes from web crawls. A crawler follows links and downloads pages, and Common Crawl makes those pages available in an open archive. Teams also select sources that teach particular skills, including public code, books, scientific papers and Wikipedia. [Llama 2](https://arxiv.org/abs/2307.09288) trained its 7B model on 2 trillion tokens of public text.
+General-purpose models draw from many sources. Much of their text comes from web crawls. A crawler follows links and downloads pages, and Common Crawl makes those pages available in an open archive. Teams also select sources that teach particular skills, including public code, books, scientific papers and Wikipedia. For example, [Llama 2](https://arxiv.org/abs/2307.09288) trained its 7B model on 2 trillion tokens of public text.
 
 Raw web pages need cleaning first. A **text extractor** pulls the main content from a page. Stripping menus, ads and footers keeps the same navigation text from showing up in thousands of articles. **Language identification** estimates which language a passage is written in, so a multilingual pipeline can apply different filters by language and count how many clean tokens each language contributes. For example, [FineWeb](https://arxiv.org/abs/2406.17557) extracts main text from HTML and uses a classifier to select English pages.
 
@@ -40,9 +40,9 @@ Exact copies are cheap to find. A hash function maps a document to a fixed-size 
 
 A **near duplicate** differs in small details, such as a timestamp. One changed character changes the whole hash, so near duplicates need a way to compare pieces of the text. A **shingle** is a short run of consecutive words. Taking a shingle at every starting position turns each document into a set of overlapping phrases.
 
-**Jaccard similarity** $J$ divides the number of shared shingles by the number of distinct shingles across both documents. It ranges from 0 for disjoint sets to 1 for identical sets. A pipeline might treat pairs above 0.8 as duplicates.
+**Jaccard similarity** $J$ divides the number of shared shingles by the number of distinct shingles across both documents. It ranges from 0 for disjoint sets to 1 for identical sets. For example, a pipeline might treat pairs above 0.8 as duplicates.
 
-Comparing shingle sets for every pair is too slow, since a billion documents give about $5\times10^{17}$ pairs. **MinHash** gives each document a short signature instead. Each of $k$ hash functions assigns a number to every shingle, and the document keeps only the smallest number for each function. Two documents agree on that minimum when the smallest value across their combined shingles comes from a shingle they share, which happens with probability $J$. The fraction of matching signature entries therefore estimates $J$. A further step called locality-sensitive hashing compares only documents whose signatures already agree on a block of entries, so most pairs are never checked.
+Comparing shingle sets for every pair is too slow. For example, a billion documents give about $5\times10^{17}$ pairs. **MinHash** gives each document a short signature instead. Each of $k$ hash functions assigns a number to every shingle, and the document keeps only the smallest number for each function. Two documents agree on that minimum when the smallest value across their combined shingles comes from a shingle they share, which happens with probability $J$. The fraction of matching signature entries therefore estimates $J$. A further step called locality-sensitive hashing compares only documents whose signatures already agree on a block of entries, so most pairs are never checked.
 
 ### Practice: A near duplicate check by hand
 
@@ -70,7 +70,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
 
 One changed word removes half the shingles of a short opening but barely touches a long document. For example, in a document with about a thousand shingles, the same change (one word sits in three shingles) leaves $J\approx0.994$, well above the cutoff.
 
-Deduplication leaves behind material such as cookie notices, keyword spam and garbled translations. A heuristic filter applies hand-written rules. [Gopher](https://arxiv.org/abs/2112.11446), for example, dropped documents with unusual lengths, unusual average word lengths or too few words containing a letter. A **quality classifier** learns to score documents from labeled examples instead. FineWeb trained one on a larger model's judgments of educational value and kept a 1.3 trillion token subset. Models trained on that subset scored higher on knowledge and reasoning benchmarks than models trained on unfiltered FineWeb.
+Deduplication leaves behind material such as cookie notices, keyword spam and garbled translations. A heuristic filter applies hand-written rules. [Gopher](https://arxiv.org/abs/2112.11446), for example, dropped documents with unusual lengths, unusual average word lengths or too few words containing a letter. A **quality classifier** learns to score documents from labeled examples instead. FineWeb, for instance, trained one on a larger model's judgments of educational value and kept a 1.3 trillion token subset. Models trained on that subset scored higher on knowledge and reasoning benchmarks than models trained on unfiltered FineWeb.
 
 Both kinds of filter have a threshold to tune. For example, a lower similarity cutoff catches more duplicates but also matches pages that only share a template. Similarly, a strict quality classifier can discard dialect or informal writing that its reference texts lacked. A team can sample rejected pages near the cutoff and compare validation results at the same token budget to check whether the stricter filter helped.
 
@@ -246,9 +246,9 @@ The rule stops working past the **critical batch size**, which [McCandlish et al
 <p data-answer="/tutorials/llm-fundamentals/pretraining-at-scale/#dropout" data-from="Many large pretraining runs use dropout of 0" data-to="uses zero in both phases">Why do many large pretraining runs use zero dropout?</p>
 </aside>
 
-The size of the corpus also changes which regularizers are worth using. **Dropout** randomly zeros some activations during training. With a dropout probability of 0.1, about one in ten activations is zeroed on each pass and the rest are multiplied by $1/0.9$ to preserve their expected value. Evaluation uses all activations at their usual scale.
+The size of the corpus also changes which regularizers are worth using. **Dropout** randomly zeros some activations during training. For example, with a dropout probability of 0.1, about one in ten activations is zeroed on each pass and the rest are multiplied by $1/0.9$ to preserve their expected value. Evaluation uses all activations at their usual scale.
 
-Many large pretraining runs use dropout of 0. A vast corpus seen once or a few times already exposes the model to varied examples, so the extra noise often provides little benefit. By contrast, a much smaller fine-tuning set may repeat across several passes, giving the model more opportunity to memorize it. [PaLM](https://arxiv.org/html/2204.02311#S5) followed this pattern, with zero dropout in pretraining and 0.1 in most fine-tuning runs. The example story model uses zero in both phases.
+Many large pretraining runs use dropout of 0. A vast corpus seen once or a few times already exposes the model to varied examples, so the extra noise often provides little benefit. By contrast, a much smaller fine-tuning set may repeat across several passes, giving the model more opportunity to memorize it. For example, [PaLM](https://arxiv.org/html/2204.02311#S5) used zero dropout in pretraining and 0.1 in most fine-tuning runs. The example story model uses zero in both phases.
 
 ## Mixed precision
 
@@ -286,11 +286,11 @@ This is why mixed precision keeps **master weights**, an fp32 copy of every weig
 
 Mixed precision sets how many bytes each number takes. The next question is how many numbers training keeps for each parameter. Each parameter needs its weight, its gradient and Adam's two averages $m$ and $v$. Those averages make up the **optimizer state**. The [example story model](/tutorials/llm-fundamentals/#story-model) stores all four in fp32, or $4+4+4+4=16$ bytes per parameter. That comes to about 176 MB for its 11 million parameters, four times the 44 MB of weights alone.
 
-Mixed precision does not shrink the total. In one common layout, bf16 weights and gradients cost 2 bytes each. The fp32 master weights and the two Adam averages cost 4 bytes each. That is $2+2+4+4+4=16$ bytes per parameter again. A 7B-class model with 6.74 billion parameters needs about 108 GB, more than one 80 GB H100 can hold.
+Mixed precision does not shrink the total. In one common layout, bf16 weights and gradients cost 2 bytes each. The fp32 master weights and the two Adam averages cost 4 bytes each. That is $2+2+4+4+4=16$ bytes per parameter again. For example, a 7B-class model with 6.74 billion parameters needs about 108 GB, more than one 80 GB H100 can hold.
 
 ![Training memory](/images/llm-fundamentals/15e-training-memory.png)
 
-Large runs therefore split the work across many GPUs: data parallelism gives each GPU different rows of the batch, tensor parallelism splits each weight matrix across GPUs, pipeline parallelism gives each GPU a slice of the layers, and ZeRO shards the weights, gradients and optimizer state across the data-parallel GPUs, so 8 GPUs hold about 13.5 GB each of the 7B model's 108 GB. The [Parallelism](/tutorials/llm-deep-dive/distributed-training-and-parallelism/) Deep Dive covers each scheme.
+Large runs therefore split the work across many GPUs: data parallelism gives each GPU different rows of the batch, tensor parallelism splits each weight matrix across GPUs, pipeline parallelism gives each GPU a slice of the layers, and ZeRO shards the weights, gradients and optimizer state across the data-parallel GPUs. With ZeRO, for example, 8 GPUs hold about 13.5 GB each of the 7B model's 108 GB. The [Parallelism](/tutorials/llm-deep-dive/distributed-training-and-parallelism/) Deep Dive covers each scheme.
 
 The 16 bytes per parameter leave out **activations**, the intermediate values saved from the forward pass for backpropagation. They grow with the number of rows in flight and with their length. For example, the story model's output logits alone take $512\times4{,}096\times4$ bytes, about 8.4 MB, per row in fp32. At 7B scale, the formula from [Korthikanti et al.](https://arxiv.org/abs/2205.05198) gives about 18 GB of 16-bit activations for one 4,096-token window. That figure assumes the attention score matrices are not stored. FlashAttention or selective recomputation rebuilds them during the backward pass instead. Storing them for all 32 heads in all 32 blocks would add about 86 GB, for roughly 104 GB in all.
 
@@ -319,9 +319,9 @@ $$
 
 Here $g$ is the full gradient vector, $\lVert g\rVert$ is its length and $c$ is the clipping threshold. The [example story model](/tutorials/llm-fundamentals/#story-model) and Llama 2 both use $c=1$.
 
-For a two-parameter model with gradient $(3,4)$, the norm is $\sqrt{9+16}=5$. Multiplying by $1/5$ gives $(0.6,0.8)$, with the same direction and length 1. By contrast, a gradient of $(0.3,0.4)$ already has length 0.5 and passes through. With Adam, clipping also limits how much one wild batch can change the running estimates.
+For example, a two-parameter model with gradient $(3,4)$ has the norm $\sqrt{9+16}=5$. Multiplying by $1/5$ gives $(0.6,0.8)$, with the same direction and length 1. By contrast, a gradient of $(0.3,0.4)$ already has length 0.5 and passes through. With Adam, clipping also limits how much one wild batch can change the running estimates.
 
-If a spike persists, training can resume from a **checkpoint**, a saved copy of the weights, [optimizer state](/tutorials/llm-deep-dive/distributed-training-and-parallelism/#training-memory) and data position. The [PaLM](https://arxiv.org/abs/2204.02311) team restarted about 100 steps before each spike and skipped roughly 200 to 500 batches. The spikes did not return, which suggests the batch and the state of the weights mattered together.
+If a spike persists, training can resume from a **checkpoint**, a saved copy of the weights, [optimizer state](/tutorials/llm-deep-dive/distributed-training-and-parallelism/#training-memory) and data position. For example, the [PaLM](https://arxiv.org/abs/2204.02311) team restarted about 100 steps before each spike and skipped roughly 200 to 500 batches. The spikes did not return, which suggests the batch and the state of the weights mattered together.
 
 Other fixes target instability before it reaches the loss curve. A lower peak learning rate limits step size. [Z-loss](/tutorials/llm-deep-dive/numerics-and-training-stability/#logit-growth) adds a small penalty on the log of the softmax normalizer, which keeps the output logits from drifting upward. **Query-key normalization** (QK-norm) applies a normalization such as RMSNorm to each query and key vector before their dot product, so attention scores cannot grow without bound.
 
@@ -352,7 +352,7 @@ $$
 \text{time} = \frac{C}{G\,F\,u}
 $$
 
-Here $G$ is the number of GPUs, $F$ is each GPU's peak FLOPs per second and $u$ is the MFU. A 7B model with 6.74 billion parameters trained on 2 trillion tokens needs $C\approx6\times6.74\times10^{9}\times2\times10^{12}\approx8.1\times10^{22}$ FLOPs. On 1,024 H100s at $989\times10^{12}$ dense bf16 FLOPs per second each, with 40 percent MFU:
+Here $G$ is the number of GPUs, $F$ is each GPU's peak FLOPs per second and $u$ is the MFU. For example, a 7B model with 6.74 billion parameters trained on 2 trillion tokens needs $C\approx6\times6.74\times10^{9}\times2\times10^{12}\approx8.1\times10^{22}$ FLOPs. On 1,024 H100s at $989\times10^{12}$ dense bf16 FLOPs per second each, with 40 percent MFU:
 
 $$
 \text{time} \approx \frac{8.1\times10^{22}}{1{,}024\times989\times10^{12}\times0.40} \approx 2.0\times10^{5}\ \text{s} \approx 2.3\ \text{days}
@@ -369,13 +369,13 @@ Real runs land in this range. For example, Llama 2 reported 184,320 A100 GPU-hou
 
 The budget fixes $C$ but not how to split it. At a fixed budget, a larger model leaves room for fewer training tokens. A **scaling law** estimates the loss for each combination of model size and token count. The **compute-optimal** combination gives the lowest predicted loss at that budget.
 
-[Chinchilla](https://arxiv.org/abs/2203.15556) trained hundreds of models to completion and found that model size and training tokens should grow together. The optimal $N$ and $D$ both scale roughly as $C^{0.5}$, so ten times more compute buys about 3.2 times more parameters and 3.2 times more tokens. That keeps the ratio near a rule of thumb of 20 tokens per parameter.
+[Chinchilla](https://arxiv.org/abs/2203.15556) trained hundreds of models to completion and found that model size and training tokens should grow together. The optimal $N$ and $D$ both scale roughly as $C^{0.5}$. For example, ten times more compute buys about 3.2 times more parameters and 3.2 times more tokens. Growing both together keeps the ratio near a rule of thumb of 20 tokens per parameter.
 
 Earlier, [Kaplan et al.](https://arxiv.org/abs/2001.08361) had concluded that most extra compute should go into a larger model, with $N$ growing about as $C^{0.73}$. Their runs shared one learning-rate schedule whatever their length, so runs with fewer tokens were measured before their rate had fully decayed, which skewed the fit toward larger models.
 
 Using the 20-to-1 ratio gives $D=20N$, so $C\approx6ND$ becomes $C\approx120N^2$. At the story model's budget, the rule suggests about 5 million parameters and 100 million tokens. The actual story run used 11 million parameters at about 4 tokens per parameter. TinyStories would need its own runs to measure where its optimum lies.
 
-An **iso-FLOP curve** holds compute fixed and varies $N$, with $D=C/(6N)$. At the budget of a 7B model on 2 trillion tokens, a fitted Chinchilla loss curve reaches its lowest loss near 26 billion parameters and 510 billion tokens. The 7B model's predicted loss is only 0.027 nats per token higher.
+An **iso-FLOP curve** holds compute fixed and varies $N$, with $D=C/(6N)$. For example, at the budget of a 7B model on 2 trillion tokens, a fitted Chinchilla loss curve reaches its lowest loss near 26 billion parameters and 510 billion tokens. The 7B model's predicted loss is only 0.027 nats per token higher.
 
 ![Iso flop curve](/images/llm-fundamentals/15e-iso-flop-curve.png)
 

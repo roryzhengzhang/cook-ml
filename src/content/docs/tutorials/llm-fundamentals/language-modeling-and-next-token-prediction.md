@@ -49,7 +49,7 @@ The subscript $\theta$ denotes the model’s parameters, and $\prod$ multiplies 
 
 Generation uses the same growing prefix. After the model chooses a token, it appends it and predicts again with that token in view. This is called **autoregressive** generation.
 
-A long sequence can contain hundreds of factors, and their product can get surprisingly small. If each observed token in a 1,000-token document gets probability 0.1, the product is $10^{-1000}$, which rounds to zero in 32-bit floating point. Taking the natural logarithm gives us the **log probability**, which replaces the product with a sum that we can store.
+A long sequence can contain hundreds of factors, and their product can get surprisingly small. For example, if each observed token in a 1,000-token document gets probability 0.1, the product is $10^{-1000}$, which rounds to zero in 32-bit floating point. Taking the natural logarithm gives us the **log probability**, which replaces the product with a sum that we can store.
 
 $$
 \ln(0.2 \times 0.1 \times 0.3) = \ln 0.2 + \ln 0.1 + \ln 0.3 \approx -5.116.
@@ -83,7 +83,7 @@ Raw counts give a continuation zero probability if it never followed the current
 
 ![After “dog”, the raw counts give “sat” 100% probability and the other five tokens 0%. Adding one count per token raises the total count from 1 to 7. “Sat” gets 2/7 and each of “ran”, “the”, “cat”, “dog”, and the period gets 1/7.](/images/llm-fundamentals/15a-add-one-smoothing.png)
 
-Adding a full count to every token can swamp the real counts when the vocabulary is large, so practical models add less (the project’s bigram baseline adds 0.1) or borrow probability from shorter contexts. Smoothing removes the zeros, but it cannot fix a deeper limit. Each context is a separate row of counts, so seeing “the cat ran” many times teaches the table nothing about “the dog ran”, even though cats and dogs behave alike in stories.
+Adding a full count to every token can swamp the real counts when the vocabulary is large, so practical models add less (the project’s bigram baseline adds 0.1) or borrow probability from shorter contexts. Smoothing removes the zeros, but it cannot fix a deeper limit. Each context is a separate row of counts. For example, seeing “the cat ran” many times teaches the table nothing about “the dog ran”, even though cats and dogs behave alike in stories.
 
 ## Neural language models
 
@@ -93,7 +93,7 @@ Adding a full count to every token can swamp the real counts when the vocabulary
 
 A **neural language model** learns representations of tokens and the contexts they appear in. What the model learns about one token can help it make predictions from another that appears in similar contexts. That lets it make informed predictions about combinations it never saw during training. The Transformer models in later chapters can also read the whole prefix rather than only the last few tokens.
 
-The model looks up each token’s **embedding**, a learned vector of numbers. For instance, the [example story model](/tutorials/llm-fundamentals/#story-model) gives each of its 4,096 tokens a 384-dimensional vector. The lookup gives “cat” the same starting vector in “the cat” and “the black cat”, while the surrounding words can change how the model interprets it. The [Tokenization](/tutorials/llm-fundamentals/tokenization-and-embeddings/) chapter explains how these vectors are stored and learned.
+The model looks up each token’s **embedding**, a learned vector of numbers. For instance, the [example story model](/tutorials/llm-fundamentals/#story-model) gives each of its 4,096 tokens a 384-dimensional vector. The lookup ignores the context. For example, “cat” gets the same starting vector in “the cat” and “the black cat”, while the surrounding words can change how the model interprets it. The [Tokenization](/tutorials/llm-fundamentals/tokenization-and-embeddings/) chapter explains how these vectors are stored and learned.
 
 The [Transformer blocks](/tutorials/llm-fundamentals/the-transformer-block-and-model-anatomy/) combine information from the prefix into a **hidden state** $h_t$ for the prediction position. The **output head** compares that state with an output vector $u_w$ for each possible token $w$. The comparison is a dot product, $h_t \cdot u_w$, which multiplies matching coordinates and adds them. The example story model reuses the embedding vectors as its output vectors, a design called [weight tying](/tutorials/llm-fundamentals/tokenization-and-embeddings/#weight-tying).
 
@@ -124,7 +124,7 @@ $$
 
 The numerator is the weight for candidate $w$, and the denominator counts the weight of every candidate $v$, so the shares add up to 1. In this example, “ran” gets about 0.224, “is” gets 0.136, and “the” gets 0.030.
 
-Exponentiating very large logits can overflow and make softmax numerically unstable. The usual fix is to subtract the largest logit from every logit before exponentiating. For logits of 1,000 and 1,001, the shifted values are −1 and 0, so both exponentials are at most 1. The shift scales every weight by the same factor, which cancels when we divide by their sum. The larger logit still gets a probability of about 0.731.
+Exponentiating very large logits can overflow and make softmax numerically unstable. The usual fix is to subtract the largest logit from every logit before exponentiating. For example, with logits of 1,000 and 1,001, the shifted values are −1 and 0, so both exponentials are at most 1. The shift scales every weight by the same factor, which cancels when we divide by their sum. The larger logit still gets a probability of about 0.731.
 
 The same shift lets the model compute a log probability directly. With $m$ as the largest logit, it never has to round a tiny probability to zero before taking its log.
 
@@ -218,7 +218,7 @@ In [the figure](#fig-bits-per-byte), Model A spends 12.0 nats on six tokens and 
 <p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#mode-covering-and-mode-seeking" data-from="Maximum likelihood minimizes forward KL" data-to="This is mode seeking.">Forward or reverse KL: which covers modes and which seeks them?</p>
 </aside>
 
-Perplexity tells us how well a model fits text. The next question is what training on this loss actually makes the model learn. If the training text says “the cat sat”, a model that gives “sat” a 60% chance after “the cat” does better on it than one that gives it 30%. **Maximum likelihood** training extends that comparison to the whole training corpus and picks the parameters that give it the highest probability.
+Perplexity tells us how well a model fits text. The next question is what training on this loss actually makes the model learn. Suppose the training text says “the cat sat”. A model that gives “sat” a 60% chance after “the cat” does better on it than one that gives it 30%. **Maximum likelihood** training extends that comparison to the whole training corpus and picks the parameters that give it the highest probability.
 
 By the chain rule, the log of that probability is a sum of per-token log probabilities. The average loss is that sum with its sign flipped, divided by the number of tokens. Any change that raises the probability of the training text therefore lowers the loss, so minimizing cross entropy with one-hot targets is maximum likelihood.
 

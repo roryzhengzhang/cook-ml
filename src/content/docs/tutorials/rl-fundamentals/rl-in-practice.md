@@ -96,7 +96,7 @@ We trained each agent for 60,000 steps and scored it by its average over the las
 
 With three seeds each, half of all comparisons show a gap of more than 20% between two copies of the same algorithm. In about half of those, the copy we happen to call the new method comes out ahead, and we could report a "20% improvement" that doesn't exist. A paper called [Deep Reinforcement Learning that Matters](https://arxiv.org/abs/1709.06560) raised this problem, and [later work](https://arxiv.org/abs/2108.13264) recommends reporting intervals and robust averages.
 
-In practice this means running as many seeds as you can afford, showing all of them or an interval, and never reporting the best one. Both methods in a comparison deserve the same tuning effort, because a new method tuned for a week will beat a baseline left on its default settings. That says nothing about the method.
+In practice this means running as many seeds as you can afford, showing all of them or an interval, and never reporting the best one. Both methods in a comparison deserve the same tuning effort. For example, a new method tuned for a week will beat a baseline left on its default settings. That says nothing about the method.
 
 A **bootstrap interval** is a simple way to show the uncertainty. The name has nothing to do with the bootstrapping in TD learning. To compute one, we draw a new set of runs from the ones we have, with repeats allowed, take the mean, and do this many times. The range that holds the middle 95% of those means is the interval.
 
@@ -118,11 +118,11 @@ We picked five of the 40 scores, from the lowest to the highest, to have somethi
 
 The score during training isn't the score you want. It includes exploration, and it's measured on the situations the agent practiced in. Evaluate separately, with exploration off if the final policy won't explore, and on starting conditions it hasn't seen.
 
-An average also hides the failures that matter most, so a delivery robot that succeeds 98% of the time and drives into a pond the other 2% isn't a 98% success. Look at the worst cases and at each kind of situation on its own.
+An average also hides the failures that matter most. For example, a delivery robot that succeeds 98% of the time and drives into a pond the other 2% isn't a 98% success. Look at the worst cases and at each kind of situation on its own.
 
 Moving to the real system works best in stages. Let the policy make suggestions while the current system stays in control, and compare the two. Then give it limited authority with hard safety limits outside the policy, such as a speed cap enforced by separate code. A penalty in the reward only discourages a behavior. A limit in the code prevents it.
 
-The world will keep changing after that, as customers react to new prices and parts wear down. Keep logging states, actions, the probability of each action and the outcomes. Those logs show when performance drifts, and they're the dataset for the next version.
+The world will keep changing after that. For example, customers react to new prices and parts wear down. Keep logging states, actions, the probability of each action and the outcomes. Those logs show when performance drifts, and they're the dataset for the next version.
 
 ## Where to go next
 

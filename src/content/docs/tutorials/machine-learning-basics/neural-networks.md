@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 A model can only work with the features it's given. In most of the methods so far, a person had to decide what those features should be, and when a straight line didn't fit, that same person had to think of a square or a product to add.
 
-That gets hard when the raw input is a photo or a sentence. A single pixel says almost nothing about what's in a picture. The useful features are combinations of many pixels, and nobody can write all of them down.
+That gets hard when the raw input is a photo or a sentence. In a photo, for example, a single pixel says almost nothing about what's in the picture. The useful features are combinations of many pixels, and nobody can write all of them down.
 
 A neural network learns the combinations along with the final prediction. It stacks simple models so that the outputs of one become the features of the next, then adjusts all of them together to lower one loss. In return it needs more data and more computing, and there are more settings to get right. On a modest table of data, [boosted trees](/tutorials/machine-learning-basics/trees-and-ensembles/#gradient-boosting) are often just as accurate and much less work.
 
@@ -167,11 +167,11 @@ print([g.item() for g in grads])   # [-9.0, -3.0, -12.0, -6.0]
 <p data-answer="/tutorials/machine-learning-basics/neural-networks/#the-training-loop" data-from="Plain gradient descent can be slow" data-to="its own step size.">How does Adam differ from plain gradient descent?</p>
 </aside>
 
-Knowing the slopes gets us one step, and a useful network may need thousands. Each one takes a mini-batch forward, computes the loss, runs backpropagation and updates the weights. Going once through all the training data is an **epoch**. With 1,000 examples in batches of 50, that's 20 steps.
+Knowing the slopes gets us one step, and a useful network may need thousands. Each one takes a mini-batch forward, computes the loss, runs backpropagation and updates the weights. Going once through all the training data is an **epoch**. For example, with 1,000 examples in batches of 50, that's 20 steps.
 
 In linear and logistic regression, every low spot of the loss is as low as it gets, so gradient descent can't get stuck in a poor one. A network's loss has many low spots of different depths, and where you end up depends on the random starting weights. In large networks, most of those places tend to be about equally good. Small networks get stuck in poor ones more often. Either way, try several random seeds before you trust a small improvement.
 
-Plain gradient descent can be slow, because it forgets everything between steps. If the loss is shaped like a long, narrow valley, the slope mostly points across it, so the weights bounce around and creep forward. **Momentum** makes use of the earlier gradients too. It keeps a running total of them, called the velocity $v$, in which older gradients count less and less. Each step then moves along $v$:
+Plain gradient descent can be slow, because it forgets everything between steps. For example, if the loss is shaped like a long, narrow valley, the slope mostly points across it, so the weights bounce around and creep forward. **Momentum** makes use of the earlier gradients too. It keeps a running total of them, called the velocity $v$, in which older gradients count less and less. Each step then moves along $v$:
 
 $$
 v \leftarrow \beta v + g \qquad w \leftarrow w - \eta v
@@ -185,7 +185,7 @@ $$
 w \leftarrow w - \eta\,\frac{\hat{m}}{\sqrt{\hat{s}} + \epsilon}
 $$
 
-Here $\hat{m}$ is the running average of the gradient and $\hat{s}$ that of its square. Both averages start at zero, which makes them too small in the first steps, and the hats mean they've been corrected for that. The tiny $\epsilon$ prevents division by zero. A weight whose gradients stay around 0.001 then moves about as fast as one whose gradients are around 1.
+Here $\hat{m}$ is the running average of the gradient and $\hat{s}$ that of its square. Both averages start at zero, which makes them too small in the first steps, and the hats mean they've been corrected for that. The tiny $\epsilon$ prevents division by zero. For example, a weight whose gradients stay around 0.001 then moves about as fast as one whose gradients are around 1.
 
 We trained the digit network on 1,000 of the [small scans](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5. The table shows cross entropy on 400 validation images, averaged over five random starts.
 
@@ -214,7 +214,7 @@ $$
 \sigma = \sqrt{2 / n_{\text{in}}}
 $$
 
-This is called **He initialization**. With 100 inputs it gives 0.14. To see the difference, we built untrained networks with 20 hidden layers of 100 units and measured the gradient on 200 digits. For each layer, its size is the square root of the sum of its squared entries.
+This is called **He initialization**. With 100 inputs, for example, it gives 0.14. To see the difference, we built untrained networks with 20 hidden layers of 100 units and measured the gradient on 200 digits. For each layer, its size is the square root of the sum of its squared entries.
 
 | Activation | Starting $\sigma$ | First hidden layer | Last hidden layer |
 | --- | --- | --- | --- |
@@ -269,7 +269,7 @@ Dropout hardly helped here, while stopping early did best. Both of the top two h
 <p data-answer="/tutorials/machine-learning-basics/neural-networks/#convolutional-networks" data-from="A layer that connects every pixel" data-to="however large the image is.">Why use a convolutional layer for images instead of an ordinary one?</p>
 </aside>
 
-A layer that connects every pixel to every unit ignores the fact that the input is a picture. Every position has its own weights, so an edge learned in one corner has to be learned all over again in the others.
+A layer that connects every pixel to every unit ignores the fact that the input is a picture. Every position has its own weights. For example, an edge learned in one corner has to be learned all over again in the others.
 
 A **convolutional layer** fixes that by using one small set of weights at every position. The set is called a **filter**. A 3 × 3 filter looks at a 3 × 3 patch of the image, multiplies the nine pixels by its nine weights, adds them up with an intercept, then slides over by one pixel and does it again. For the patch whose top left pixel is in row $i$ and column $j$, the output is
 
@@ -285,7 +285,7 @@ $$
 \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
 $$
 
-On a patch whose rows are all 0, 0, 9, it gives $3 \cdot 9 = 27$. On a patch that's 9 everywhere, the left and right columns cancel and it gives zero.
+For example, on a patch whose rows are all 0, 0, 9, it gives $3 \cdot 9 = 27$. On a patch that's 9 everywhere, the left and right columns cancel and it gives zero.
 
 ![Two hand-written filters on a handwritten 7](/images/machine-learning-basics/18k-filters-on-a-digit.png)
 
@@ -293,7 +293,7 @@ The figure shows a handwritten 7 and the feature maps of two filters. Purple is 
 
 We wrote these two filters ourselves. In a real network the filter weights start out random and are learned like any others. Each layer has many filters, and each filter reads all the feature maps of the layer before. The first layers tend to pick up edges and spots, and later ones combine them into larger shapes.
 
-Sharing saves a lot of weights. Going from 64 pixels to a 6 × 6 map takes 2,340 parameters in an ordinary layer, because each of the 36 outputs needs 64 weights and an intercept. One filter needs 10, nine weights and an intercept, however large the image is.
+Sharing saves a lot of weights. For example, going from 64 pixels to a 6 × 6 map takes 2,340 parameters in an ordinary layer, because each of the 36 outputs needs 64 weights and an intercept. One filter needs 10, nine weights and an intercept, however large the image is.
 
 After a convolution, **pooling** shrinks the map. Max pooling splits it into small blocks, often 2 × 2, and keeps only the largest value in each. That says whether a pattern turned up in the block but not exactly where, so small shifts matter less.
 
@@ -307,7 +307,7 @@ We trained three small networks on the same 1,000 digits, then tested them on 39
 
 On an image only eight pixels wide, one pixel is a big move, and the ordinary network drops from 97% to 44%. The second network's output layer has separate weights for each position in the pooled maps, so a pattern that moves to a new position meets different weights. The third keeps just the strongest response anywhere in each final map, so it holds up best, and it still loses 18 points. Adding shifted copies of the images to the training data, called **data augmentation**, usually closes more of the gap.
 
-Convolution works well when nearby inputs belong together and the same pattern can appear anywhere, as in images and sound. The columns of a customer table have no such order.
+Convolution works well when nearby inputs belong together and the same pattern can appear anywhere, as in images and sound. The columns of a customer table, for example, have no such order.
 
 ## Key takeaways
 

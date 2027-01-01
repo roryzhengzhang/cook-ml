@@ -39,7 +39,7 @@ $$
 Q \leftarrow Q + \frac{1}{N}\,(r - Q)
 $$
 
-The bracket is the gap between what happened and what we expected. The estimate moves part of the way toward the new reward, and the steps shrink as evidence piles up. Three meals rated 4, 2 and 5 take the estimate from 4 to 3 to 3.67, which is the plain average of the three.
+The bracket is the gap between what happened and what we expected. The estimate moves part of the way toward the new reward, and the steps shrink as evidence piles up. For example, three meals rated 4, 2 and 5 take the estimate from 4 to 3 to 3.67, which is the plain average of the three.
 
 <aside class="cm-iq" aria-label="Check yourself">
 <p data-answer="/tutorials/rl-fundamentals/multi-armed-bandits/#action-values" data-from="Restaurants change their chefs" data-to="fades away over time.">Why would an agent keep using a fixed step size when 1/N gives the exact average?</p>
@@ -55,15 +55,15 @@ Almost every learning rule in the next several chapters has this shape. An old e
 
 ## Epsilon-greedy
 
-Estimates alone don't say how to choose. The obvious rule is to take the arm with the highest estimate, which is called acting **greedily**. Its weakness is that an unlucky first impression can last forever. If the best restaurant serves you one bad meal, its estimate drops below the others, and a greedy agent never goes back to find out it was a fluke.
+Estimates alone don't say how to choose. The obvious rule is to take the arm with the highest estimate, which is called acting **greedily**. Its weakness is that an unlucky first impression can last forever. For example, if the best restaurant serves you one bad meal, its estimate drops below the others, and a greedy agent never goes back to find out it was a fluke.
 
 **Exploration** means choosing something other than the current favorite in order to learn. **Exploitation** means cashing in on what you already believe. The simplest way to mix them is **epsilon-greedy**. With a small probability $\varepsilon$ the agent picks an arm at random, and the rest of the time it is greedy.
 
-The method is crude but often good enough in practice. Its exploring never gets any smarter, though. With $\varepsilon = 0.1$ it still spends one pick in ten on a random arm after a thousand rounds, including arms it has every reason to think are terrible. Lowering $\varepsilon$ over time helps, but someone has to choose how fast.
+The method is crude but often good enough in practice. Its exploring never gets any smarter, though. With $\varepsilon = 0.1$, for instance, it still spends one pick in ten on a random arm after a thousand rounds, including arms it has every reason to think are terrible. Lowering $\varepsilon$ over time helps, but someone has to choose how fast.
 
 ## Upper confidence bounds
 
-Exploration is worth most where we know least. An arm tried twice could easily be much better than its average suggests. One tried five hundred times could not. A good rule should treat those two differently even when their averages match.
+Exploration is worth most where we know least. For example, an arm tried twice could easily be much better than its average suggests. One tried five hundred times could not. A good rule should treat those two differently even when their averages match.
 
 **Upper confidence bound** methods, or UCB, do this by adding a bonus for uncertainty. At round $t$ the agent picks the arm with the highest
 

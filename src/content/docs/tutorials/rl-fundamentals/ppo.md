@@ -136,7 +136,7 @@ PPO has a reputation for working out of the box, but it still has settings that 
 
 Useful signs of trouble are a KL divergence that jumps, a large share of clipped samples, and an entropy that drops to zero early.
 
-PPO is still on-policy. It suits problems where experience is cheap, such as fast simulators that run thousands of copies in parallel. With a real robot that gets a few hours of practice, throwing away every batch is hard to justify.
+PPO is still on-policy. It suits problems where experience is cheap, such as fast simulators that run thousands of copies in parallel. Throwing away every batch is hard to justify when practice is scarce, such as on a real robot that gets a few hours of it.
 
 ## Key takeaways
 

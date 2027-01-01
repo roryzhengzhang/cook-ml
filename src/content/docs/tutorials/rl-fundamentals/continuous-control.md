@@ -7,9 +7,9 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Real machines give feedback slowly and wear out, so a robot arm that practices for a whole day may collect only a hundred thousand steps. PPO would learn from each one for a few passes and then throw it away. Methods that learn from every step many times over are the natural fit, and [replay buffers](/tutorials/rl-fundamentals/deep-q-networks/#replay-buffers) already showed how to do that.
+Real machines give feedback slowly and wear out. For example, a robot arm that practices for a whole day may collect only a hundred thousand steps. PPO would learn from each one for a few passes and then throw it away. Methods that learn from every step many times over are the natural fit, and [replay buffers](/tutorials/rl-fundamentals/deep-q-networks/#replay-buffers) already showed how to do that.
 
-DQN can't be applied directly, though. It picks the action with the highest value by checking all of them, and a robot's motor can turn at any speed. This chapter keeps the replay buffer and the Q-function and brings back the actor. Its job now is to find the best action so that we never have to search for it.
+DQN can't be applied directly, though. It picks the action with the highest value by checking all of them, and some actions can't be listed, such as the speed of a robot's motor. This chapter keeps the replay buffer and the Q-function and brings back the actor. Its job now is to find the best action so that we never have to search for it.
 
 ## Values for off-policy data
 

@@ -31,7 +31,7 @@ The weights and the intercept are the model's **parameters**, the numbers that g
 
 With one feature, the model is a straight line, and the weight is its slope.
 
-The assumption can be wrong, of course. If the first 300 square feet of an apartment matter far more than the next 300, no single rate per square foot will be right everywhere.
+The assumption can be wrong, of course. For example, if the first 300 square feet of an apartment matter far more than the next 300, no single rate per square foot will be right everywhere.
 
 ## Least squares
 
@@ -41,7 +41,7 @@ The assumption can be wrong, of course. If the first 300 square feet of an apart
 
 Real data almost never falls exactly on a line, so every line we could draw will miss some of the points. We need a way to score each line, so that we can pick the one that fits best.
 
-The miss on one example is its **residual**, the true label minus the prediction, $y - \hat{y}$. It's positive when the label is above the line and negative when it's below. If an apartment rents for \$2,000 and the line says \$1,900, the residual is \$100. If we simply added them up, a miss of +100 and a miss of −100 would cancel, and a terrible line could look perfect. Squaring prevents that, and it gives us the [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions) from chapter 2.
+The miss on one example is its **residual**, the true label minus the prediction, $y - \hat{y}$. It's positive when the label is above the line and negative when it's below. For example, if an apartment rents for \$2,000 and the line says \$1,900, the residual is \$100. If we simply added them up, a miss of +100 and a miss of −100 would cancel, and a terrible line could look perfect. Squaring prevents that, and it gives us the [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions) from chapter 2.
 
 **Least squares** picks the weights and intercept with the smallest total squared error over the training set:
 
@@ -77,7 +77,7 @@ The line through the first two points, on the left, gets both of them right and 
 <p data-answer="/tutorials/machine-learning-basics/linear-regression/#several-features" data-from="The normal equation breaks down" data-to="than rows to learn from.">When does the normal equation have no single answer?</p>
 </aside>
 
-One feature rarely explains a label well. With more of them, the weights have to be worked out together, because features overlap. If larger apartments also tend to be older, the weight for size depends on how much of the difference we've already put down to age.
+One feature rarely explains a label well. With more of them, the weights have to be worked out together, because features overlap. For example, if larger apartments also tend to be older, the weight for size depends on how much of the difference we've already put down to age.
 
 Separate formulas for each weight would be a mess, so we use matrices. Let $X$ hold the features, with one row per example and one column per feature. We also add a column of ones, so the intercept can be treated as one more weight. Then $Xw$ is the whole list of predictions, and $y - Xw$ is the list of residuals.
 
@@ -109,7 +109,7 @@ print(round(b + w_size * 750 + w_age * 5))          # 2135
 
 The apartments are the six from the section on [features and labels](/tutorials/machine-learning-basics/learning-from-data/#features-and-labels). Their table has shrunk to three numbers. The model starts at \$660, adds about \$2.07 per square foot, and takes off about \$15 for each year of age. For the 750-square-foot, 5-year-old apartment it predicts about \$2,135. Nearest neighbors said \$1,900 after scaling, and six rows are too few to say which guess is better.
 
-The normal equation breaks down when one column can be built from the others. Suppose the table lists size in square feet and again in square meters. You could move weight from one column to the other without changing a single prediction, so there are endless best answers and the equation can't choose. The same thing happens when there are more weights to find than rows to learn from. Library functions such as `np.linalg.lstsq` still return an answer in these cases, but they can't tell you which of two identical columns deserves the credit. Cost is a limit too, since $X^\top X$ has ten billion entries when there are 100,000 features.
+The normal equation breaks down when one column can be built from the others. Suppose the table lists size in square feet and again in square meters. You could move weight from one column to the other without changing a single prediction, so there are endless best answers and the equation can't choose. The same thing happens when there are more weights to find than rows to learn from. Library functions such as `np.linalg.lstsq` still return an answer in these cases, but they can't tell you which of two identical columns deserves the credit. Cost is a limit too. For example, $X^\top X$ has ten billion entries when there are 100,000 features.
 
 ## Gradient descent
 
@@ -149,7 +149,7 @@ A rate of 0.01 heads the right way but is still far from 1.5 after six steps. Wi
 
 ### Mini-batches
 
-Each step so far has used every training example. With ten million rows, that's a lot of work for one small move. A **mini-batch** is a small random set of rows, and we can estimate the slope from it instead. The estimate is a bit off, but we get to take many more steps for the same work.
+Each step so far has used every training example. With ten million rows, for example, that's a lot of work for one small move. A **mini-batch** is a small random set of rows, and we can estimate the slope from it instead. The estimate is a bit off, but we get to take many more steps for the same work.
 
 ### Scaling and speed
 
@@ -171,7 +171,7 @@ Scaling doesn't change the predictions we end up with here, since the weights ad
 
 A weighted sum needs numbers to multiply, and plenty of useful features are words, such as neighborhoods and car brands. You can't multiply a name by a weight.
 
-It's tempting to number the categories. If downtown is 1, riverside is 2 and hillside is 3, though, the model has to treat hillside as three times whatever downtown is. We made up that order, but the model has no way to know that.
+It's tempting to number the categories. But suppose downtown is 1, riverside is 2 and hillside is 3. The model then has to treat hillside as three times whatever downtown is. We made up that order, but the model has no way to know that.
 
 **One-hot encoding** gives each category its own column instead. The column holds a 1 for rows in that category and a 0 everywhere else.
 
@@ -181,7 +181,7 @@ It's tempting to number the categories. If downtown is 1, riverside is 2 and hil
 | Riverside | 0 | 1 | 0 |
 | Hillside | 0 | 0 | 1 |
 
-Now each neighborhood can have its own weight. That causes a problem if the model also has an intercept, though. Every apartment is in exactly one neighborhood, so in every row the three columns add up to 1, which is the same as the intercept's column of ones. We're back to a column that can be built from the others. You could add 100 to the intercept and take 100 off each neighborhood weight without changing any prediction.
+Now each neighborhood can have its own weight. That causes a problem if the model also has an intercept, though. Every apartment is in exactly one neighborhood, so in every row the three columns add up to 1, which is the same as the intercept's column of ones. We're back to a column that can be built from the others. For example, you could add 100 to the intercept and take 100 off each neighborhood weight without changing any prediction.
 
 The usual fix is to drop one column and let that category be the reference. Suppose rents average \$2,400 downtown, \$1,900 in riverside and \$1,600 in hillside, and neighborhood is the only feature. With downtown dropped, least squares gives an intercept of 2,400, a riverside weight of −500 and a hillside weight of −800. Each weight is now a difference from downtown.
 
@@ -221,19 +221,27 @@ You have to think of these columns yourself. Squares also get out of hand outsid
 
 ## Regression metrics
 
-<aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/linear-regression/#regression-metrics" data-from="Training R² is even less trustworthy" data-to="the first model scored 0.55">Why can R² on the training data be misleading?</p>
-</aside>
+Once a model is fitted, someone will ask how good it is. The answer should be a number that's easy to read and reflects the mistakes they care about. Three metrics are especially common, and each one answers a slightly different question.
 
-Once a model is fitted, someone will ask how good it is. The answer should be a number that's easy to read and reflects the mistakes they care about.
+### Mean absolute error
 
-The **mean absolute error**, or MAE, is the average size of a miss. The **root mean squared error**, or RMSE, is the square root of the mean squared error. Taking the root brings it back to the units of the label, but large misses still count for more.
+The **mean absolute error**, or MAE, is the average distance between the predictions and the labels.
 
 $$
-\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} \left| y^{(i)} - \hat{y}^{(i)} \right| \qquad \text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2}
+\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} \left| y^{(i)} - \hat{y}^{(i)} \right|
 $$
 
-Suppose two apps each predict five deliveries. The first is off by 4 minutes every time. The second is off by 1 minute four times and by 16 minutes once.
+It's the easiest metric to explain, because it's in the same units as the label. For example, an MAE of 4 minutes means a delivery estimate is off by 4 minutes on average. An average can hide a few very large misses, though.
+
+### Root mean squared error
+
+The **root mean squared error**, or RMSE, is the square root of the [mean squared error](#least-squares). Squaring gives large misses extra weight, and taking the root brings the result back to the units of the label.
+
+$$
+\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2}
+$$
+
+To see how it differs from MAE, suppose two apps each predict five deliveries. The first is off by 4 minutes every time. The second is off by 1 minute four times and by 16 minutes once.
 
 | | MAE | RMSE |
 | --- | --- | --- |
@@ -242,7 +250,13 @@ Suppose two apps each predict five deliveries. The first is off by 4 minutes eve
 
 MAE can't tell these two apart, which is a problem if a 16-minute miss means cold food and a refund. RMSE can, because squaring makes the 16 count for far more than the 1s. On the other hand, a few freak cases can make up most of the RMSE and make a model look bad on ordinary days. Reporting both helps, since an RMSE far above the MAE means a few misses are much larger than the rest.
 
-Neither number means much without knowing how hard the problem is. **R²** compares the model with [the mean baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines):
+### R squared
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#r-squared" data-from="Training R² is even less trustworthy" data-to="the first model scored 0.55">Why can R² on the training data be misleading?</p>
+</aside>
+
+MAE and RMSE don't mean much without knowing how hard the problem is. **R squared**, written R², compares the model with [the mean baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines):
 
 $$
 R^2 = 1 - \frac{\sum_i \left(y^{(i)} - \hat{y}^{(i)}\right)^2}{\sum_i \left(y^{(i)} - \bar{y}\right)^2}
@@ -252,7 +266,9 @@ The bottom is the squared error you'd get by always predicting the mean, so the 
 
 R² has no units, so people like to compare it across projects, and that often misleads. Say a rent model has an RMSE of \$120. Across a whole city, where rents have a standard deviation of \$500, that's an R² of $1 - 120^2/500^2$, or 0.94. In one neighborhood where they vary by only \$150, the same \$120 gives $1 - 120^2/150^2 = 0.36$.
 
-Training R² is even less trustworthy, because adding a column can never lower it. Least squares could always give the new column a weight of zero and keep the old fit, so it only uses the column when that reduces the training error. We made 30 rows with one useful feature and got a training R² of 0.55. Then we added 20 columns of random numbers, and it rose to 0.93. On 2,000 new rows, the first model scored 0.55 and the padded one −0.32. Whichever metric you pick, report it on [a test set](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
+Training R² is even less trustworthy, because adding a column can never lower it. Least squares could always give the new column a weight of zero and keep the old fit, so it only uses the column when that reduces the training error. We made 30 rows with one useful feature and got a training R² of 0.55. Then we added 20 columns of random numbers, and it rose to 0.93. On 2,000 new rows, the first model scored 0.55 and the padded one −0.32.
+
+### Comparison of metrics
 
 Here are the three metrics side by side.
 
@@ -261,6 +277,8 @@ Here are the three metrics side by side.
 | MAE | Same as the label | The average size of a miss | It can hide a few very large misses |
 | RMSE | Same as the label | The typical miss, with large ones counting more | A few freak cases can dominate it |
 | R² | None | How much better the model is than always predicting the mean | It depends on how spread out the labels are |
+
+Whichever metric you pick, report it on [a test set](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
 
 ## Residual analysis
 
@@ -284,7 +302,7 @@ People often fit a linear model because they want to know what each feature is w
 
 A coefficient describes how the prediction changes when one feature goes up by one and the other features in the model stay the same. In the model of six rents, size has a coefficient of 2.07. Among apartments of the same age, one more square foot goes with about \$2.07 more rent. Leave age out and the coefficient drops to 1.82, because the larger apartments in that table happen to be a little older, and older ones are cheaper.
 
-Units matter as well. Measure size in square meters and the coefficient becomes about ten times larger, though nothing about apartments has changed. So you can't rank features by their raw coefficients. If you standardize the features first, each coefficient tells you how much the rent changes when that feature goes up by one standard deviation, which is a fairer comparison.
+Units matter as well. For example, if you measure size in square meters, the coefficient becomes about ten times larger, though nothing about apartments has changed. So you can't rank features by their raw coefficients. If you standardize the features first, each coefficient tells you how much the rent changes when that feature goes up by one standard deviation, which is a fairer comparison.
 
 ### Correlated features
 
@@ -317,5 +335,3 @@ The cleanest evidence comes from an experiment, where you change the feature you
 - MAE is the average miss, and RMSE gives large misses extra weight. R² compares the model with always predicting the mean, so it depends on how spread out the labels are.
 - Residual plots show problems that a score hides, such as a missed curve, errors that grow with the prediction, or a single bad row.
 - A coefficient assumes the other features stay put. Correlated features make it unstable, and it can't show cause by itself.
-
-Adding squares and products makes a model more flexible, and its training error can only stay the same or go down. The next chapter looks at when that extra flexibility helps on new data and when it starts to hurt.

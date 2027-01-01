@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 Many problems ask for a yes-or-no answer, such as whether a payment is fraud or whether a patient has a disease. A program that answers only "yes" or "no" leaves something out, though, because it doesn't say how sure it is.
 
-That matters as soon as somebody has to act on the answer, because you'd treat a 51% chance of fraud very differently from a 99% chance. A bare "fraud" makes the two look the same. With a probability, you can decide for yourself how much certainty a decision needs.
+That matters as soon as somebody has to act on the answer. For example, you'd treat a 51% chance of fraud very differently from a 99% chance. A bare "fraud" makes the two look the same. With a probability, you can decide for yourself how much certainty a decision needs.
 
 **Logistic regression** predicts that probability. The word "regression" in the name is misleading, since people use it for classification. It starts from the same weighted sum as linear regression and adds one step at the end, so most of what you know about weights and gradient descent still applies.
 
@@ -81,7 +81,7 @@ $$
 \text{odds} = \frac{p}{1 - p}
 $$
 
-People use odds when they bet. An 80% chance of winning is odds of $0.8 / 0.2 = 4$, or "4 to 1". An even chance has odds of 1.
+People use odds when they bet. For example, an 80% chance of winning is odds of $0.8 / 0.2 = 4$, or "4 to 1". An even chance has odds of 1.
 
 If you solve the sigmoid formula for $z$, you get
 
@@ -106,7 +106,7 @@ In terms of probability, though, the same extra hour adds very different amounts
 
 News stories mix these up all the time. "Doubles the odds" sounds like "doubles the chance", and for rare events the two are almost the same. Odds of 1 to 99, for instance, mean a 1% chance, and doubling them gives just under 2%. Starting from an even chance, doubling the odds only gets you to 67%.
 
-The cautions about [reading coefficients](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation) carry over. With several features, $e^w$ describes one of them changing while the others stay put, and it says nothing about cause. Maybe the students who study more also go to more lectures.
+The cautions about [reading coefficients](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation) carry over. With several features, $e^w$ describes one of them changing while the others stay put, and it says nothing about cause. For example, the students who study more may also go to more lectures.
 
 ## Maximum likelihood
 
@@ -175,7 +175,7 @@ The surer the model was of a wrong answer, the larger the loss. Say a student pa
 
 ![Two losses for a student who passed](/images/machine-learning-basics/18d-cost-of-a-wrong-probability.png)
 
-Squared error on the same probabilities never goes above 1, and it has a worse problem during training. Gradient descent needs a slope to follow. On the flat ends of the sigmoid, changing the score hardly changes the probability, so squared error hardly changes either. If a model gives a 1% chance to a student who passed, the prediction is badly wrong, yet gradient descent barely changes the weights. In the right panel of the figure, the slope of squared error fades away on the left, where the mistakes are worst. With cross entropy it stays close to 1.
+Squared error on the same probabilities never goes above 1, and it has a worse problem during training. Gradient descent needs a slope to follow. On the flat ends of the sigmoid, changing the score hardly changes the probability, so squared error hardly changes either. For example, if a model gives a 1% chance to a student who passed, the prediction is badly wrong, yet gradient descent barely changes the weights. In the right panel of the figure, the slope of squared error fades away on the left, where the mistakes are worst. With cross entropy it stays close to 1.
 
 The reason shows up when we work out the slope. Take a student who passed, so $L = -\log p$. Its derivative with respect to $p$ is $-1/p$. The derivative of the sigmoid is $p(1 - p)$. The chain rule multiplies them.
 
@@ -267,7 +267,7 @@ A different threshold slides the line sideways without turning it, because the w
 
 We looked at test results here to show the effect. When you choose a threshold for real, do it on [validation data](/tutorials/machine-learning-basics/generalization/#validation-sets), the same way you'd choose any other setting.
 
-A straight boundary won't suit every problem. If one class sits in the middle and the other surrounds it, no line will separate them. Adding squares and products as [nonlinear features](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features) lets the boundary curve, though you have to guess which ones to add.
+A straight boundary won't suit every problem. For example, if one class sits in the middle and the other surrounds it, no line will separate them. Adding squares and products as [nonlinear features](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features) lets the boundary curve, though you have to guess which ones to add.
 
 ## Softmax regression
 
@@ -299,7 +299,7 @@ Ink on a purple pixel raises the score for that digit, and ink on a red one lowe
 
 Five of the 14 mistakes were eights, and three of those were read as ones. The model was at least less sure of itself when it was wrong. Its top probability was typically about 52% on the mistakes and 96% on the digits it got right.
 
-Treating every pixel as a separate feature has a cost too. If a digit shifts two pixels to the right, its ink lands on different weights, so the scores can change completely. It works here because the images are small and neatly centered.
+Treating every pixel as a separate feature has a cost too. For example, if a digit shifts two pixels to the right, its ink lands on different weights, so the scores can change completely. It works here because the images are small and neatly centered.
 
 <details class="cm-collapse" id="generalized-linear-models">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Generalized linear models</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -312,7 +312,7 @@ Linear and logistic regression follow the same steps, and those steps work for o
 | Yes or no | $\sigma(z)$ | Bernoulli, a single coin flip | Logistic regression |
 | A count | $e^z$ | Poisson | Poisson regression |
 
-Counts show why this is useful. The number of bikes rented in an hour can't be negative, though a plain line may well predict it. Since $e^z$ is always positive, Poisson regression avoids this. A weight of 0.1 then multiplies the expected count by $e^{0.1} \approx 1.11$, so each step up in that feature means about 11% more rentals.
+Counts show why this is useful. The number of bikes rented in an hour, for example, can't be negative, though a plain line may well predict it. Since $e^z$ is always positive, Poisson regression avoids this. A weight of 0.1 then multiplies the expected count by $e^{0.1} \approx 1.11$, so each step up in that feature means about 11% more rentals.
 
 The distribution is an assumption, and it can be a bad one. Poisson expects the variance of the counts to equal their average, and real counts are often much more spread out than that.
 
@@ -326,5 +326,3 @@ The distribution is an assumption, and it can be a bad one. Poisson expects the 
 - Confident mistakes are very expensive under cross entropy. Its gradient is the error $p - y$ times the feature, which stays large while the model is badly wrong.
 - The decision boundary is straight because the score is linear. You can move it after training by changing the threshold, trading misses for false alarms.
 - Softmax gives every class its own score and turns the scores into probabilities that add up to 1.
-
-Lowering the threshold in the cancer example traded 11 misses for 35 more false alarms. The next chapter is about measuring trades like that one and deciding which are worth making.

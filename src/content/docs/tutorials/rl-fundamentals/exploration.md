@@ -35,7 +35,7 @@ $$
 r^+(s, a) = r(s, a) + \frac{c}{\sqrt{N(s, a)}}
 $$
 
-Here $N(s, a)$ counts how often the action was tried in that state, and $c$ sets the size of the bonus. An action tried many times adds almost nothing, and one never tried is treated as the best thing possible. Because the bonus is a reward, it enters the value function and is passed back from later states to earlier ones. An unexplored region ten steps away raises the value of the first step toward it, so the agent can plan toward it.
+Here $N(s, a)$ counts how often the action was tried in that state, and $c$ sets the size of the bonus. An action tried many times adds almost nothing, and one never tried is treated as the best thing possible. Because the bonus is a reward, it enters the value function and is passed back from later states to earlier ones. For example, an unexplored region ten steps away raises the value of the first step toward it, so the agent can plan toward it.
 
 That is what the better agent in the figure does. It records the transitions it has seen and runs [value iteration](/tutorials/rl-fundamentals/dynamic-programming/#value-iteration) on them with the bonus included. Once every action has been tried enough, the bonuses fade and only the real reward is left.
 
@@ -88,7 +88,7 @@ Any bonus also changes the objective. An agent with too large a bonus may prefer
 
 [Thompson sampling](/tutorials/rl-fundamentals/multi-armed-bandits/#thompson-sampling) extends to sequential problems in an appealing way. The agent keeps a distribution over how the world might work, or over possible Q-functions. At the start of each episode it draws one and acts as if it were true for the whole episode.
 
-Sticking with one guess is what makes this different from adding noise at each step. If the sampled Q-function says there's something good at the end of the corridor, the agent walks all the way there and finds out. Independent noise at each step would change its mind halfway.
+Sticking with one guess is what makes this different from adding noise at each step. For example, if the sampled Q-function says there's something good at the end of the corridor, the agent walks all the way there and finds out. Independent noise at each step would change its mind halfway.
 
 Exact posteriors are out of reach for neural networks. [Bootstrapped DQN](https://arxiv.org/abs/1602.04621) approximates one with several output layers, called heads, each trained on a different random part of the data. One head is picked at random at the start of each episode and is in charge until it ends. The name comes from the statistical bootstrap, which resamples data, and has nothing to do with bootstrapping from the next state's value.
 

@@ -17,7 +17,7 @@ This chapter covers four methods, each with its own definition of a group. We'll
 
 A table with thousands of rows is too much to take in one row at a time. If the rows fall into a handful of groups, you can describe each group instead, and maybe treat each one differently. For example, a store might send one offer to its regulars and another to people who come twice a year and spend a lot. Biologists use the same idea to sort thousands of cells into types.
 
-What makes this odd is that there is no right answer to check. Ask one person to sort a store's customers and you might get bargain hunters and big spenders. Someone else would split them into weekday and weekend shoppers. Both are sensible, and which one is better depends on what you plan to do with the groups.
+What makes this odd is that there is no right answer to check. For example, ask one person to sort a store's customers and you might get bargain hunters and big spenders. Someone else would split them into weekday and weekend shoppers. Both are sensible, and which one is better depends on what you plan to do with the groups.
 
 A clustering method groups customers only by the columns we hand it, so by choosing the features we also decide what counts as similar. In this chapter we'll use two features, the number of visits per month and the average amount spent per visit. We made up 120 customers for this, and since we built them from four kinds of shopper, we'll know when a method gets it wrong. With real data you usually can't check.
 
@@ -119,7 +119,7 @@ Dividing by the larger of the two keeps the score between −1 and 1. A score ne
 
 Averaged over all 120 customers, the silhouette peaks at four clusters with 0.70. Like K-means, it prefers compact, round groups, and it will mark down a long thin cluster that is perfectly real. It also can't score $k = 1$, since there is no other cluster to compare with, so it never gets to say that there's only one group.
 
-Neither number takes into account what the clusters are for. If a store has the staff to run three campaigns, three slightly rougher groups may be the better choice.
+Neither number takes into account what the clusters are for. For example, if a store has the staff to run three campaigns, three slightly rougher groups may be the better choice.
 
 ## Gaussian mixtures
 
@@ -182,7 +182,7 @@ Leaving the widths completely free causes a problem. A curve can center itself o
 
 ## Hierarchical clustering
 
-Sometimes you want to see groups at several levels at once, the way a country splits into regions and then into towns. K-means gives you one level. Ask it for five clusters instead of four and it starts over, and the new groups don't have to fit inside the old ones.
+Sometimes you want to see groups at several levels at once, the way a country splits into regions and then into towns. K-means gives you one level. For example, if you ask it for five clusters instead of four, it starts over, and the new groups don't have to fit inside the old ones.
 
 **Hierarchical clustering** builds all the levels in one pass. Every point starts as its own cluster. Then the two closest clusters merge, over and over, until only one is left.
 
@@ -198,7 +198,7 @@ $$
 
 where $|A|$ is the number of points in $A$.
 
-The choice can change the answer. Picture six towns along a straight road, at kilometers 0, 2, 4.2, 7, 12 and 13, and call them A to F. Under either rule, E and F merge first at 1 km, then A and B at 2 km. What happens to C depends on the linkage. Its nearest town in the A and B cluster is B, 2.2 km away, and that's the only distance single linkage looks at, so C joins them. Complete linkage measures all the way to A, which is 4.2 km. C is only 2.8 km from D, so those two pair up instead.
+The choice can change the answer. For example, picture six towns along a straight road, at kilometers 0, 2, 4.2, 7, 12 and 13, and call them A to F. Under either rule, E and F merge first at 1 km, then A and B at 2 km. What happens to C depends on the linkage. Its nearest town in the A and B cluster is B, 2.2 km away, and that's the only distance single linkage looks at, so C joins them. Complete linkage measures all the way to A, which is 4.2 km. C is only 2.8 km from D, so those two pair up instead.
 
 ![Merge trees for six towns on one road](/images/machine-learning-basics/18i-dendrograms.png)
 
@@ -206,7 +206,7 @@ The figure shows the order of the merges as a tree, called a **dendrogram**, wit
 
 Single linkage can follow long, winding shapes, but it also tends to chain. A few stray points between two groups act as stepping stones, and the groups get joined. Complete linkage gives tighter clusters and can cut up a long one. Another popular rule, **Ward linkage**, merges whichever pair raises the K-means total $J$ the least.
 
-All of this gets expensive on big tables. The standard approach uses the distance between every pair of points, and 100,000 rows have about 5 billion pairs. That's 40 gigabytes at 8 bytes each. Early merges are never undone either, so one poor merge near the bottom affects everything above it.
+All of this gets expensive on big tables. The standard approach uses the distance between every pair of points. For example, 100,000 rows have about 5 billion pairs. That's 40 gigabytes at 8 bytes each. Early merges are never undone either, so one poor merge near the bottom affects everything above it.
 
 ## DBSCAN
 
@@ -249,7 +249,7 @@ That was the last of the four methods. Here is how they differ.
 <p data-answer="/tutorials/machine-learning-basics/clustering/#cluster-evaluation" data-from="If the groups are real, a slightly different sample" data-to="clearly better than those.">How can you tell whether the clusters you found are real?</p>
 </aside>
 
-Most clustering methods will give you groups whether or not there are any. K-means returns as many as you ask for, whatever the data looks like. DBSCAN can call everything noise, but with a large enough radius it will find a cluster in almost anything. So we need some reason to take the groups seriously.
+Most clustering methods will give you groups whether or not there are any. K-means, for example, returns as many as you ask for, whatever the data looks like. DBSCAN can call everything noise, but with a large enough radius it will find a cluster in almost anything. So we need some reason to take the groups seriously.
 
 One check is **stability**. If the groups are real, a slightly different sample of customers should lead to roughly the same ones. We took two random subsets with 80% of the customers in each, ran K-means on both, and used each set of centers to label all 120. Cluster numbers are arbitrary, so you can't compare the labels directly. Instead, look at pairs of customers and ask whether the two runs agree on putting them together or apart. The **adjusted Rand index** turns this into a score. It is 1 for a perfect match and about 0 for the amount of agreement you'd get by luck. Over 100 repeats, four clusters averaged 1.00. With three it was only 0.61, since the runs kept disagreeing about which groups to lump together. Five still scored 0.91, though, even with a real group cut in two.
 
@@ -262,7 +262,7 @@ Stability can even look good when there are no groups at all. We gave K-means 12
 
 A stability of 0.84 would look respectable in a report. K-means tends to cut a square into quarters, and it does so in much the same way every time, even though nothing was there to find. That's why it helps to run your whole procedure on structureless data of the same size. Your real scores should be clearly better than those. Ours are, which isn't surprising for data we built out of four groups.
 
-Plots help too, as does trying a second method. If K-means and hierarchical clustering mostly agree, the groups probably don't come from the quirks of one algorithm.
+Plots help too, as does trying a second method. For example, if K-means and hierarchical clustering mostly agree, the groups probably don't come from the quirks of one algorithm.
 
 After all that, you still have to ask whether the clusters are useful. Look at a few members of each and see whether you can describe the group in a sentence. Check whether the groups differ on something you left out of the features, such as how many customers came back the next year. If the store would treat all four groups the same way, then finding them hasn't changed anything, however good the silhouette is. And a name like "loyal customers" is your interpretation. All the method saw was two columns of numbers.
 
@@ -275,5 +275,3 @@ After all that, you still have to ask whether the clusters are useful. Look at a
 - Gaussian mixtures give each point a share in every cluster and let clusters differ in width. Hierarchical clustering records every merge, so you can choose the level of detail afterward.
 - DBSCAN grows clusters through crowded regions. It handles odd shapes and stray points well, as long as one radius fits all the data.
 - K-means will find clusters even in data that has none, and most other methods can too. Compare your scores with what the same method gets on structureless data before you believe them.
-
-Our customers had only two features, so we could plot them and see the groups for ourselves. Most tables have far more columns than that. To look at those, we first have to squeeze the columns down to a few.

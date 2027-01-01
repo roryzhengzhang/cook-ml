@@ -41,7 +41,7 @@ We then checked every fit against 1,000 new readings from random times of day.
 | 8 | 0.95 | 1.72 |
 | 12 | 0.76 | 2.57 |
 
-These are [root mean squared errors](/tutorials/machine-learning-basics/linear-regression/#regression-metrics) in degrees Celsius. Training error falls all the way down the table. Test error drops and then climbs again.
+These are [root mean squared errors](/tutorials/machine-learning-basics/linear-regression/#root-mean-squared-error) in degrees Celsius. Training error falls all the way down the table. Test error drops and then climbs again.
 
 The line misses the afternoon peak because no line can rise and then fall. This is **underfitting**, which means the model is too simple to follow the pattern. Underfitting shows up even in the training error, which at 2.32 is well above the 1.5 degrees of noise in the readings.
 
@@ -54,7 +54,7 @@ Degree 4 does best here. Its test error of 1.69 can't get much lower, because ev
 
 The flexibility we've been talking about is often called **capacity**. Counting weights is a rough way to measure it, and the **VC dimension** is a more careful one for models that sort points into two classes. It's the largest number of points that can be arranged so that the model can match every possible labeling of them.
 
-Put a few points on a plane and label each one plus or minus. Can some straight line separate the pluses from the minuses? With three points that aren't in a row, the answer is yes for all eight ways of labeling them. Four points always have at least one labeling that no line can handle. If they form a square, giving opposite corners the same label does it. So the VC dimension of lines in the plane is 3. For a linear classifier with $d$ features and an intercept, it's $d + 1$.
+Put a few points on a plane and label each one plus or minus. Can some straight line separate the pluses from the minuses? With three points that aren't in a row, the answer is yes for all eight ways of labeling them. Four points always have at least one labeling that no line can handle. For example, if they form a square, giving opposite corners the same label does it. So the VC dimension of lines in the plane is 3. For a linear classifier with $d$ features and an intercept, it's $d + 1$.
 
 If a model can match any labeling of your training set, a perfect training score is no evidence that it has found a pattern. With high probability, and ignoring logarithmic factors, the gap between training and true error is at most on the order of $\sqrt{d_{\text{VC}} / n}$, where $d_{\text{VC}}$ is the VC dimension. More capacity allows a bigger gap and more data shrinks it. The guarantee is very loose, though. For large neural networks it often says nothing useful, even when they generalize well.
 
@@ -183,7 +183,7 @@ Each fold should stand in for the new cases you'll face later, and for some data
 
 ![Three ways to form validation folds](/images/machine-learning-basics/18c-validation-folds.png)
 
-In classification, a rare category can go missing from a fold. If 5 patients out of 100 have a disease, a random fold of 20 has almost a one in three chance of containing none of them. **Stratified** folds fix this by giving each fold the same share of every category.
+In classification, a rare category can go missing from a fold. For example, if 5 patients out of 100 have a disease, a random fold of 20 has almost a one in three chance of containing none of them. **Stratified** folds fix this by giving each fold the same share of every category.
 
 Repeated measurements cause a problem that's easier to overlook. Several scans from one patient, for example, look alike, so with some in training and the rest in validation, the model can score well by recognizing the patient. A new patient won't give it that help. **Grouped** folds keep everything from one patient on the same side.
 
@@ -213,7 +213,7 @@ Here is the degree-12 model again on the same 24 readings, with three settings o
 
 A tiny penalty gets rid of the wild weights, and test error falls almost to the level of degree 4. At 10 the penalty is too strong and the model underfits. It still has all the powers it needs to follow the curve, but using them costs too much. The penalty has given it bias. What we want is a little of that bias in return for a big cut in variance.
 
-Scale the features before adding a penalty, because a weight's size depends on its feature's units. If you switch a length from meters to millimeters, its weight gets a thousand times smaller and the penalty hardly touches it. The intercept $b$ is left out of the penalty, since it only sets the overall level.
+Scale the features before adding a penalty, because a weight's size depends on its feature's units. For example, if you switch a length from meters to millimeters, its weight gets a thousand times smaller and the penalty hardly touches it. The intercept $b$ is left out of the penalty, since it only sets the overall level.
 
 Ridge has a formula much like [the normal equation](/tutorials/machine-learning-basics/linear-regression/#several-features). If we first subtract the mean from every column of $X$ and from the labels $y$, the best weights are
 
@@ -270,7 +270,7 @@ We have to choose $\lambda$ somehow, and training error is no help, because it's
 
 The simplest method is **grid search**. You list a few values for each hyperparameter and try every combination. For penalties, step by factors of ten, like 0.01, 0.1, 1 and 10, since going from 1 to 2 rarely matters while going from 0.01 to 1 might.
 
-Grids get expensive fast. Five values each for four hyperparameters already make 625 combinations. They're also wasteful when only one setting really matters, since a three-by-three grid trains nine models but tests just three values of it. **Random search** draws each combination at random, so nine runs try nine different values. If you only want something in the best 5% of all combinations, 60 random tries will hit at least one about 95% of the time, because the chance that all 60 miss is $0.95^{60}$, or about 5%. If you searched the wrong range, though, even the best 5% may be poor.
+Grids get expensive fast. For example, five values each for four hyperparameters already make 625 combinations. They're also wasteful when only one setting really matters. For instance, a three-by-three grid trains nine models but tests just three values of that setting. **Random search** draws each combination at random, so nine runs try nine different values. If you only want something in the best 5% of all combinations, 60 random tries will hit at least one about 95% of the time, because the chance that all 60 miss is $0.95^{60}$, or about 5%. If you searched the wrong range, though, even the best 5% may be poor.
 
 For models trained by [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent), the number of steps is a hyperparameter too, and it can be tuned during a single run. With **early stopping**, you check the validation error as you go and keep the weights from the best point. Starting from zero, the weights need many steps to grow large, so stopping early holds them back in much the same way as ridge.
 
@@ -299,5 +299,3 @@ The rule that prevents this is to split first. Anything computed from data, whet
 - A ridge penalty pulls the weights toward zero as a group but rarely removes any. Lasso's push doesn't fade near zero, so some weights end up at exactly zero. Scale the features before using either.
 - Hyperparameters such as $\lambda$ are set before training and compared on validation data. Every extra candidate is another chance for a lucky score, so expect the winner's validation score to look a little too good.
 - Split first, then compute everything else from the training part. Watch for columns that wouldn't exist yet when the prediction is needed.
-
-So far our linear models have predicted amounts. For a yes-or-no question we'd rather have a probability, and the same weighted sum can give us one with a small addition.

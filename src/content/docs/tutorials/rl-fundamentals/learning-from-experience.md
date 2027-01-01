@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-We rarely know the probabilities that govern a problem. What we usually have is experience, or at least the ability to go and get some. It's the same with driving, where you don't know the odds of being stuck in traffic on a given road and still have a decent sense of how long the trip takes.
+We rarely know the probabilities that govern a problem. What we usually have is experience, or at least the ability to go and get some. When you drive, for example, you don't know the odds of being stuck in traffic on a given road, and you still have a decent sense of how long the trip takes.
 
 This chapter estimates the value of a fixed policy from episodes alone. We don't try to improve the policy yet. Keeping it fixed lets us concentrate on a question that comes back in every deep RL algorithm. Should an estimate wait for the real outcome, or can it learn from another estimate?
 
@@ -25,7 +25,7 @@ Returns are noisy, though. Each one adds up every random event from now until th
 
 ## Temporal difference learning
 
-People don't wait for the end before changing their minds. If a 30-minute trip runs into a closed road after ten minutes, you revise your arrival time right there. You haven't arrived yet, so there is no final outcome to learn from. You are updating an old guess with a newer and better informed one.
+People don't wait for the end before changing their minds. For example, if a 30-minute trip runs into a closed road after ten minutes, you revise your arrival time right there. You haven't arrived yet, so there is no final outcome to learn from. You are updating an old guess with a newer and better informed one.
 
 **Temporal difference** learning, or TD, works this way. After a single step, it uses the reward just received plus the current estimate for the next state as its target.
 

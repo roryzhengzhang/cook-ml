@@ -31,11 +31,11 @@ Every box in the tree is a **node**, and the one at the top, where everybody sta
 
 The right panel of the figure shows the same tree as a map of income and debt. Every question cuts the map along a straight line parallel to one axis, so the leaves are rectangles. Debt only comes up for people in the middle income range. To get that from a linear model, somebody would have had to think of the combination first.
 
-The tree never adds dollars to percentages. It only asks which side of a cutoff a value falls on. Measuring income in cents, or taking its logarithm, moves the cutoff and leaves the same training examples on each side. That's why trees don't need [feature scaling](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling).
+The tree never adds dollars to percentages. It only asks which side of a cutoff a value falls on. For example, measuring income in cents, or taking its logarithm, moves the cutoff and leaves the same training examples on each side. That's why trees don't need [feature scaling](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling).
 
 Categories can work too, with questions such as "is this person self-employed?" Some libraries, including scikit-learn, want them turned into numbers first, often with [one-hot encoding](/tutorials/machine-learning-basics/linear-regression/#categorical-features).
 
-Rectangles are a poor fit for some patterns. If the true boundary runs diagonally, the tree has to imitate it with a staircase, which takes a lot of questions. Trees also can't follow a trend past the data they've seen. So if you ask a house price tree about a mansion twice as large as any house in its table, it gives the average of whichever leaf the mansion lands in.
+Rectangles are a poor fit for some patterns. For example, if the true boundary runs diagonally, the tree has to imitate it with a staircase, which takes a lot of questions. Trees also can't follow a trend past the data they've seen. For instance, if you ask a house price tree about a mansion twice as large as any house in its table, it gives the average of whichever leaf the mansion lands in.
 
 ## Split criteria
 
@@ -133,7 +133,7 @@ $$
 \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2.
 $$
 
-More trees shrink the second part and do nothing to the first. With $\sigma^2 = 1$ and $\rho = 0.5$, ten trees bring the variance down to 0.55. A hundred get it to 0.505, and it never goes below 0.5. If the trees are all fooled by the same few rows, adding more of them won't outvote the mistake.
+More trees shrink the second part and do nothing to the first. For example, with $\sigma^2 = 1$ and $\rho = 0.5$, ten trees bring the variance down to 0.55. A hundred get it to 0.505, and it never goes below 0.5. If the trees are all fooled by the same few rows, adding more of them won't outvote the mistake.
 
 Averaging doesn't reduce bias either. If every tree misses in the same direction, the average misses in that direction too. That's why bagging uses deep trees, which have low bias and plenty of variance to remove. You do lose the ability to read the model, since nobody can go through hundreds of trees.
 
@@ -162,7 +162,7 @@ Taken one at a time, the forest's trees are clearly worse. They disagree more ab
 
 The curves flatten out after 100 trees or so. Extra trees don't make a forest overfit more, because every tree is grown independently in the same way and adding one only makes the average steadier. They do cost time, so you pick a number large enough for the error to settle.
 
-The bootstrap also lets us estimate the error on new data without setting any rows aside. One draw misses a given row with probability $1 - 1/n$, so all $n$ draws miss it with probability $(1 - 1/n)^n$, which is about 37% for a large table. Each tree therefore never sees about 37% of the rows, and we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same limits as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the [grouped or time-ordered splits](/tutorials/machine-learning-basics/generalization/#cross-validation) from chapter 4.
+The bootstrap also lets us estimate the error on new data without setting any rows aside. One draw misses a given row with probability $1 - 1/n$, so all $n$ draws miss it with probability $(1 - 1/n)^n$, which is about 37% for a large table. Each tree therefore never sees about 37% of the rows, and we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same limits as an ordinary random split. For example, if one patient has several rows, or the job is to predict the future, you still need the [grouped or time-ordered splits](/tutorials/machine-learning-basics/generalization/#cross-validation) from chapter 4.
 
 ## Gradient boosting
 
@@ -209,7 +209,7 @@ price = np.array([200.0, 220.0, 300.0, 480.0])      # thousands of dollars
 print(boost(size, price, rounds=2, lr=0.5))         # [240. 240. 300. 420.]
 ```
 
-The typical miss, measured as [RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics), starts at about \$110,000. It falls to \$64,000 after the first tree and \$37,000 after the second.
+The typical miss, measured as [RMSE](/tutorials/machine-learning-basics/linear-regression/#root-mean-squared-error), starts at about \$110,000. It falls to \$64,000 after the first tree and \$37,000 after the second.
 
 The code returns predictions for the training houses only. To price a new one you'd store the stumps and add them up.
 
@@ -243,7 +243,7 @@ The prices include random noise with a standard deviation of 30, so 33 is close 
 
 [Early stopping](/tutorials/machine-learning-basics/generalization/#hyperparameter-search) does this in a single training run. Watch the error on a validation set while trees are being added, and stop once it hasn't improved for a while, say 50 trees.
 
-Tree depth controls how many features can work together. A stump looks at one feature, so a sum of stumps can't make the effect of debt depend on income. Depths of 3 to 8 are common. That's shallow next to the trees in a forest, because here it's the sequence that brings down the bias. Training each tree on a random part of the rows or columns often helps too, because the trees then don't all fit the same noise.
+Tree depth controls how many features can work together. A stump looks at one feature, so a sum of stumps can't let one feature change the effect of another. For example, it can't make the effect of debt depend on income. Depths of 3 to 8 are common. That's shallow next to the trees in a forest, because here it's the sequence that brings down the bias. Training each tree on a random part of the rows or columns often helps too, because the trees then don't all fit the same noise.
 
 If you want something decent with little tuning, a random forest is the safer start. Boosting often ends up more accurate on tables, but it's easier to get wrong.
 
@@ -268,11 +268,11 @@ $$
 \frac{\text{sum of the residuals in the leaf}}{\text{number of examples in the leaf} + \lambda}.
 $$
 
-Here $\lambda$ is the strength of the penalty. With $\lambda = 1$, a leaf holding one house with a residual of 180 would output 90 instead of 180. XGBoost also handles missing values by learning which way to send them at each split.
+Here $\lambda$ is the strength of the penalty. For example, with $\lambda = 1$, a leaf holding one house with a residual of 180 would output 90 instead of 180. XGBoost also handles missing values by learning which way to send them at each split.
 
 **LightGBM** was designed for speed on large tables. Many tree builders grow a whole level at a time, while LightGBM always splits the leaf that lowers the loss most. This often reaches a low error with fewer leaves, but on a small table it can overfit.
 
-**CatBoost** concentrates on categories. A city column with thousands of values makes one-hot encoding awkward, and a tempting shortcut is to replace each city with its average label. That lets a row's own label slip into its features, which is a form of [data leakage](/tutorials/machine-learning-basics/generalization/#data-leakage). CatBoost puts the rows in a random order and computes each row's average from the rows before it.
+**CatBoost** concentrates on categories. For example, a city column with thousands of values makes one-hot encoding awkward, and a tempting shortcut is to replace each city with its average label. That lets a row's own label slip into its features, which is a form of [data leakage](/tutorials/machine-learning-basics/generalization/#data-leakage). CatBoost puts the rows in a random order and computes each row's average from the rows before it.
 
 </details>
 
@@ -296,7 +296,7 @@ Impurity importance gives the application number 19% of the credit. Every row ha
 
 Permutation importance can mislead you too, when two columns say nearly the same thing. We added monthly pay, which is almost exactly yearly income divided by 12. Before that, shuffling income cost the forest 26.5 points of accuracy. Now it costs 9.0, because the forest can still read the other column. Shuffle both together and the loss is 27.4. It helps to look for strongly correlated features first and shuffle them as a group.
 
-Neither score says what would happen if you changed something in the world. A high score for income means this model uses income to predict. Whether a raise would make somebody repay their loan is a question about causes, and, as with [regression coefficients](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation), the model alone can't settle it.
+Neither score says what would happen if you changed something in the world. For example, a high score for income means this model uses income to predict. Whether a raise would make somebody repay their loan is a question about causes, and, as with [regression coefficients](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation), the model alone can't settle it.
 
 ## Key takeaways
 
@@ -306,5 +306,3 @@ Neither score says what would happen if you changed something in the world. A hi
 - Bagging averages deep trees grown on bootstrap samples. The correlation between the trees limits how far the variance can fall, and random forests lower it by hiding some features at every split.
 - In gradient boosting, small trees are added one after another to fix the remaining errors. Too many of them will overfit, so use a validation set to decide when to stop.
 - Be careful with importance scores. Noise columns often get credit for the impurity they lowered in training. Shuffling on new data fixes that, but a column with a near copy will look less important than it is. Neither score tells you about causes.
-
-So far every example has come with an answer to learn from. In the next chapter the labels are gone, and we look for groups in the data without them.

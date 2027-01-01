@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Waiting for a whole episode to play out is an expensive way to judge one action. So much happens afterward that the action's own effect is hard to see. It's often possible to judge sooner, just as a coach comments on a pass without waiting for the end of the season. Coaches know roughly how promising each position is, and they can tell at once whether the pass made things better.
+Waiting for a whole episode to play out is an expensive way to judge one action. So much happens afterward that the action's own effect is hard to see. It's often possible to judge sooner. For example, a coach comments on a pass without waiting for the end of the season. Coaches know roughly how promising each position is, and they can tell at once whether the pass made things better.
 
 Actor-critic methods give the policy that kind of coach. One network acts, and a second learns to judge. The judge is a value function trained as in [Learning From Experience](/tutorials/rl-fundamentals/learning-from-experience/). It makes the policy gradient much less noisy, but it brings its own mistakes along.
 

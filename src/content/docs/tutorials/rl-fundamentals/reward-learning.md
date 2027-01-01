@@ -52,11 +52,11 @@ $$
 
 Here $R_\psi$ is the reward network. Training raises its output on the demonstrated trajectories and lowers it on those that the current policy produces, until the two look equally good. That means solving an RL problem again and again inside the training loop, which makes the method expensive.
 
-The reason to go to this trouble is transfer. A copied action is useless on a different road. A recovered goal has a chance of telling the agent what to do there, as long as the reward captured the goal and not a habit of that one road.
+The reason to go to this trouble is transfer. For example, a copied action is useless on a different road. A recovered goal has a chance of telling the agent what to do there, as long as the reward captured the goal and not a habit of that one road.
 
 ## Learning from preferences
 
-Asking someone to rate a robot's motion from 1 to 10 gives inconsistent numbers. Asking which of two motions is better gives much cleaner answers, and the person doesn't need to be able to do the task. [Learning from preferences](https://arxiv.org/abs/1706.03741) trains a reward model on such comparisons.
+People compare more reliably than they score. For example, asking someone to rate a robot's motion from 1 to 10 gives inconsistent numbers. Asking which of two motions is better gives much cleaner answers, and the person doesn't need to be able to do the task. [Learning from preferences](https://arxiv.org/abs/1706.03741) trains a reward model on such comparisons.
 
 The link between rewards and choices is the **Bradley-Terry model**. The chance that someone prefers $A$ to $B$ depends on the difference between their rewards, passed through a sigmoid.
 
@@ -64,7 +64,7 @@ $$
 P(A \succ B) = \frac{1}{1 + e^{-(R(A) - R(B))}}
 $$
 
-With equal rewards the choice is a coin flip. A difference of 1 gives 73%, and a difference of 2 gives 88%. Training minimizes the [cross entropy](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#cross-entropy-loss) between this prediction and the recorded choices, $-\log P(\text{preferred} \succ \text{rejected})$.
+For example, with equal rewards the choice is a coin flip. A difference of 1 gives 73%, and a difference of 2 gives 88%. Training minimizes the [cross entropy](/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#cross-entropy-loss) between this prediction and the recorded choices, $-\log P(\text{preferred} \succ \text{rejected})$.
 
 ### Practice: Loss on one comparison
 

@@ -9,7 +9,7 @@ lastUpdated: 2026-12-31
 
 Most models need a complete table of numbers, and real data rarely arrives that way. It has blanks, typing mistakes, numbers that mean "unknown", and a category column with four spellings of the same city. A model will either refuse to run on that or, worse, run and learn the wrong pattern from it.
 
-Each repair also changes what the model learns. If you replace a blank with the average, you're telling the model that this person is average. Deleting a strange row means the model never finds out that such cases exist.
+Each repair also changes what the model learns. For example, if you replace a blank with the average, you're telling the model that this person is average. Deleting a strange row means the model never finds out that such cases exist.
 
 We'll go through the problems roughly in the order you meet them in a new table, and finish with how to apply all the repairs without letting the test data leak in.
 
@@ -17,9 +17,9 @@ We'll go through the problems roughly in the order you meet them in a new table,
 
 A model takes every number at face value, and many numbers in a table don't mean what they seem to. An hour spent looking before training can save days of wondering about odd results.
 
-Start with what one row stands for. In a hospital table it might be a patient, a visit or a single blood test, and the answer decides how you [split the data](/tutorials/machine-learning-basics/generalization/#cross-validation). Look for rows that appear twice, because a copy in the training set and another in the test set gives the model an answer it has already seen.
+Start with what one row stands for. For example, in a hospital table it might be a patient, a visit or a single blood test, and the answer decides how you [split the data](/tutorials/machine-learning-basics/generalization/#cross-validation). Look for rows that appear twice, because a copy in the training set and another in the test set gives the model an answer it has already seen.
 
-Then look at each column by itself. The smallest and largest values catch a lot, such as an age of 999 or a temperature of −999. Numbers like these often mean "not recorded", and a model will treat them as a very old person or an impossibly cold day. If half the heights are around 1.75 and the other half around 175, two sources used different units. The most common values are worth a look too, since a spike at January 1, 1970 is usually a blank date that a computer filled in.
+Then look at each column by itself. The smallest and largest values catch a lot, such as an age of 999 or a temperature of −999. Numbers like these often mean "not recorded", and a model will treat them as a very old person or an impossibly cold day. For instance, if half the heights are around 1.75 and the other half around 175, two sources used different units. The most common values are worth a look too. A spike at January 1, 1970, for example, is usually a blank date that a computer filled in.
 
 Finally, ask when each column gets filled in. A column completed only after the outcome is known can give the answer away, and it will still be empty when the model has to predict. This is [leakage](/tutorials/machine-learning-basics/generalization/#data-leakage), and no amount of cleaning will make such a column usable.
 
@@ -31,7 +31,7 @@ Finally, ask when each column gets filled in. A column completed only after the 
 
 Most models calculate with every cell, for example by multiplying it by a weight. A blank has no value to calculate with, so something has to go in the cell. What belongs there depends on why it's empty, and the table won't tell you that.
 
-Sometimes a value is lost by pure accident, like a dropped test tube. The rows that are left are then a fair sample, just a smaller one. Whether a value is missing can also depend on something else you recorded. If younger customers skip a question more often and you know everyone's age, age can help fill in the gaps.
+Sometimes a value is lost by pure accident, like a dropped test tube. The rows that are left are then a fair sample, just a smaller one. Whether a value is missing can also depend on something else you recorded. Suppose younger customers skip a question more often and you know everyone's age. Then age can help fill in the gaps.
 
 The awkward case is when the blank depends on the missing value itself. For example, people with high incomes may be less willing to write them down, so the largest values are the ones most likely to be gone. No calculation on the remaining column can show you this. You have to know something about how the data was collected.
 
@@ -102,7 +102,7 @@ Here are 5,000 made-up accounts with a median of about 2,900 followers and a max
 
 On the original scale, 87% of the accounts sit in the lowest tenth of the range. After scaling by the range, a nearest neighbor model would see almost no difference between an account with 500 followers and one with 5,000. It's also not helpful to call the tail outliers. The quartile rule would flag 8% of these accounts, and there's nothing wrong with any of them.
 
-Taking the logarithm turns equal ratios into equal distances. Going from 100 to 1,000 followers is now the same step as going from 1,000 to 10,000, which is often closer to how we think about such numbers. A weight in a linear model then describes what happens when the feature is multiplied by some amount, such as doubled, where before it described one more follower.
+Taking the logarithm turns equal ratios into equal distances. For example, going from 100 to 1,000 followers is now the same step as going from 1,000 to 10,000, which is often closer to how we think about such numbers. A weight in a linear model then describes what happens when the feature is multiplied by some amount, such as doubled, where before it described one more follower.
 
 The logarithm of zero doesn't exist, so for counts people use $\log(1 + x)$. Negative values, such as an overdrawn bank balance, have no logarithm either. One way around that is to take the logarithm of the size of the number and put the minus sign back afterward, as in $-\log(1 + |x|)$. And a feature that already has a straight-line effect on the label is better left alone, since bending it makes the line fit worse.
 
@@ -114,7 +114,7 @@ The logarithm of zero doesn't exist, so for counts people use $\log(1 + x)$. Neg
 
 [One-hot encoding](/tutorials/machine-learning-basics/linear-regression/#categorical-features) gives each category a column, which works for five neighborhoods and becomes unwieldy for 20,000 postal codes. Most of those columns would be nearly empty. Merging rare codes into "other" throws away what we know about them.
 
-**Target encoding** replaces each category with one number, the average label of its training rows, so a postal code becomes the average rent there. Thousands of columns shrink to one that still tells the model which areas are expensive.
+**Target encoding** replaces each category with one number, the average label of its training rows. For example, a postal code becomes the average rent there. Thousands of columns shrink to one that still tells the model which areas are expensive.
 
 Small categories need protection, because an average over two rows is mostly noise. The usual fix mixes it with the overall average $\bar{y}$.
 
@@ -126,7 +126,7 @@ Here $n_c$ is the number of rows in the category, $\bar{y}_c$ is their average, 
 
 A category with only a few rows ends up close to the overall average. One with thousands of rows barely moves.
 
-Smoothing doesn't fix a second problem. Each row's own label is part of the average that the row receives. In a code with only four rows, a quarter of the average comes from the row's own label, so the model is partly reading the answer. New rows don't come with that help.
+Smoothing doesn't fix a second problem. Each row's own label is part of the average that the row receives. For example, in a code with only four rows, a quarter of the average comes from the row's own label, so the model is partly reading the answer. New rows don't come with that help.
 
 We made up 2,000 rows with 500 random codes and random labels, so that the codes meant nothing.
 
@@ -203,7 +203,7 @@ The new row's blank is filled with 30, the median of the training rows, and its 
 
 Put the whole pipeline inside [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation), so that every round learns its own fill values from its own training folds. Choices such as mean or median can then be compared like any other [hyperparameter](/tutorials/machine-learning-basics/generalization/#hyperparameter-search).
 
-The same object should run after launch. When one team prepares the training data and another rewrites the steps for the live system, small differences creep in. One side might fill blanks with the median and the other with zero. Nothing crashes, but the model gets inputs unlike the ones it was trained on. This is called **training-serving skew**.
+The same object should run after launch. When one team prepares the training data and another rewrites the steps for the live system, small differences creep in. For example, one side might fill blanks with the median and the other with zero. Nothing crashes, but the model gets inputs unlike the ones it was trained on. This is called **training-serving skew**.
 
 How much preparation you need also depends on the model. Anything built on distances or weighted sums wants scaled and complete columns. In a tree, each question only compares one feature with a cutoff, so scale and long tails make little difference. Some versions handle blanks by themselves.
 
@@ -216,5 +216,3 @@ How much preparation you need also depends on the model. Anything built on dista
 - Target encoding squeezes many categories into one column. Compute each row's value from other rows, and smooth the small categories.
 - When logistic regression fits the data well, class weights act much like a lower threshold. They rarely improve the ranking, and they distort the probabilities.
 - Every fill value, limit and average is learned from the training rows only and then reused as it is.
-
-In the next chapter we go back to models. Logistic regression learned a boundary between classes, while naive Bayes starts by describing the classes themselves.
