@@ -11,7 +11,7 @@ Some problems are hard to solve by writing down rules. Most of us can read a mes
 
 This tutorial covers the core ideas of a first machine learning course. It explains how a model learns from data, how to tell whether it learned anything useful, and how the common methods differ. That second question gets a lot of attention here, because a model can look great on the data it was trained on and still fail on anything new.
 
-We start with a little probability, then make some simple predictions and see how to test them. From there we go through the classic methods, including linear models, decision trees and clustering, and look at when each one is a good choice. The last chapter is about neural networks, which are also where [LLM Fundamentals](/tutorials/llm-fundamentals/) picks up.
+We start with a little probability, then make some simple predictions and see how to test them. From there we go through the classic methods, including linear models, decision trees and clustering, and look at when each one is a good choice. The last chapter is about neural networks, which are also where [Deep Learning Fundamentals](/tutorials/deep-learning-fundamentals/) and [LLM Fundamentals](/tutorials/llm-fundamentals/) pick up.
 
 ## Chapters
 

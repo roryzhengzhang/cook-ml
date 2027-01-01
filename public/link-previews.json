@@ -1,4 +1,9 @@
 {
+ "http://incompleteideas.net/book/the-book-2nd.html": {
+  "site": "incompleteideas.net",
+  "title": "Sutton & Barto Book: Reinforcement Learning: An Introduction",
+  "description": ""
+ },
  "https://aclanthology.org/2024.emnlp-main.649/": {
   "site": "ACL Anthology",
   "title": "Fishing for Magikarp: Automatically Detecting Under-trained Tokens in Large Language Models",
@@ -17,17 +22,115 @@
   "description": "We’re introducing Llama 4 Scout and Llama 4 Maverick, the first open-weight natively multimodal models with unprecedented context support and our first built using a mixture-of-experts (MoE) architecture.",
   "image": "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.2365-6/488639590_2182781778834283_7341615399691839509_n.png?_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=e280be&_nc_ohc=YTdfbrYqiEoQ7kNvwFquoQn&_nc_oc=AdrXIB-0NcnP55rwf3IQ-JqAthkK264G7ObT8DvKVMjSsI_9JCK_x4tSpHBp-Gsk6deLwwnIpGQzXyG79C5AtqMO&_nc_zt=14&_nc_ht=scontent-sjc6-1.xx&_nc_gid=MlOxsqICiyKlQt8V7lrQSA&_nc_ss=7c289&oh=00_AQQSTr8PDw_ReNm4qS-n7MpS5cbWwuqWg9-93Pt_9QYh8A&oe=6B1620E0"
  },
- "https://ai.meta.com/blog/meta-llama-3-1/": {
-  "site": "Meta AI",
-  "title": "Introducing Llama 3.1: Our most capable models to date",
-  "description": "Bringing open intelligence to all, our latest models expand context length, add support across eight languages, and include Meta Llama 3.1 405B— the first frontier-level open source AI model.",
-  "image": "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.2365-6/452380335_1646136526224716_2406884886416151566_n.png?_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=e280be&_nc_ohc=zQ0VbxHh21kQ7kNvwG7AMaJ&_nc_oc=AdrXOK22USe-948WIRAUT57ZbkC3QFFVVqmQnYmnhiTyMNB-FJF4eVOK3J0BogxBHaWhr3pP9VacM7uIWSLnHgXX&_nc_zt=14&_nc_ht=scontent-sjc6-1.xx&_nc_gid=T0YKMF3xjyQgId-vzT5gmA&_nc_ss=7c289&oh=00_AQQKhrblbHfQ-EoLhsLKleAM_D3rnUFynOFLEAwfzrXBMQ&oe=6B163346"
- },
  "https://ai.meta.com/blog/meta-llama-3/": {
   "site": "Meta AI",
   "title": "Introducing Meta Llama 3: The most capable openly available LLM to date",
   "description": "Today, we’re introducing Meta Llama 3, the next generation of our state-of-the-art open source large language model. In the coming months, we expect to share new capabilities, additional model sizes, and more.",
   "image": "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.2365-6/438904118_1185694632845028_8008633574873659221_n.jpg?_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=e280be&_nc_ohc=a8V2XBCGB3sQ7kNvwF4ab-o&_nc_oc=Adq6jQNTrF_XpzP0EOfxl2tHyHwDYU2mpZSLE37blaa6U7hzLxUlxoJj3uqmRDG4UZtcMW5JOdHUZ_3r79GUQuml&_nc_zt=14&_nc_ht=scontent-sjc6-1.xx&_nc_gid=hDFSvgC3k5TwLme1Scj0iw&_nc_ss=7c289&oh=00_AQQ3-wAVVHBIcQt8rMSbMZxCc0ZLhey1Q2U1eaGyNB3n5A&oe=6B162400"
+ },
+ "https://arena.ai/blog/lmarena-is-now-arena/": {
+  "site": "Arena AI",
+  "title": "LMArena is now Arena - Arena.ai",
+  "description": "What began as a PhD research experiment to compare AI language models has grown over time into something broader, shaped by the people who use it.",
+  "image": "https://cdn.sanity.io/images/ybjf12mv/migration/f0c6dd510ea70ff6c63529d7aefa82e5cff72c59-1836x1005.jpg?rect=0,21,1836,964&w=1200&h=630&fit=crop"
+ },
+ "https://arxiv.org/abs/1011.0686": {
+  "site": "arXiv",
+  "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning",
+  "authors": "Stephane Ross, Geoffrey J. Gordon, J. Andrew Bagnell",
+  "date": "2010-11",
+  "description": "Sequential prediction problems such as imitation learning, where future observations depend on previous predictions (actions), violate the common i.i.d. assumptions made in statistical learning. This leads to poor performance in theory and often in practice. Some recent approaches provide stronger guarantees in this setting, but remain somewhat unsatisfactory as they train either non-stationary or stochastic…"
+ },
+ "https://arxiv.org/abs/1301.3781": {
+  "site": "arXiv",
+  "title": "Efficient Estimation of Word Representations in Vector Space",
+  "authors": "Tomas Mikolov, Kai Chen, Greg Corrado et al.",
+  "date": "2013-01",
+  "description": "We propose two novel model architectures for computing continuous vector representations of words from very large data sets. The quality of these representations is measured in a word similarity task, and the results are compared to the previously best performing techniques based on different types of neural networks. We observe large improvements in accuracy at much lower computational cost, i.e. it takes less…"
+ },
+ "https://arxiv.org/abs/1311.2524": {
+  "site": "arXiv",
+  "title": "Rich feature hierarchies for accurate object detection and semantic segmentation",
+  "authors": "Ross Girshick, Jeff Donahue, Trevor Darrell et al.",
+  "date": "2013-11",
+  "description": "Object detection performance, as measured on the canonical PASCAL VOC dataset, has plateaued in the last few years. The best-performing methods are complex ensemble systems that typically combine multiple low-level image features with high-level context. In this paper, we propose a simple and scalable detection algorithm that improves mean average precision (mAP) by more than 30% relative to the previous best…"
+ },
+ "https://arxiv.org/abs/1312.5602": {
+  "site": "arXiv",
+  "title": "Playing Atari with Deep Reinforcement Learning",
+  "authors": "Volodymyr Mnih, Koray Kavukcuoglu, David Silver et al.",
+  "date": "2013-12",
+  "description": "We present the first deep learning model to successfully learn control policies directly from high-dimensional sensory input using reinforcement learning. The model is a convolutional neural network, trained with a variant of Q-learning, whose input is raw pixels and whose output is a value function estimating future rewards. We apply our method to seven Atari 2600 games from the Arcade Learning Environment, with…"
+ },
+ "https://arxiv.org/abs/1312.6114": {
+  "site": "arXiv",
+  "title": "Auto-Encoding Variational Bayes",
+  "authors": "Diederik P Kingma, Max Welling",
+  "date": "2013-12",
+  "description": "How can we perform efficient inference and learning in directed probabilistic models, in the presence of continuous latent variables with intractable posterior distributions, and large datasets? We introduce a stochastic variational inference and learning algorithm that scales to large datasets and, under some mild differentiability conditions, even works in the intractable case. Our contributions are two-fold.…"
+ },
+ "https://arxiv.org/abs/1406.1078": {
+  "site": "arXiv",
+  "title": "Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation",
+  "authors": "Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre et al.",
+  "date": "2014-06",
+  "description": "In this paper, we propose a novel neural network model called RNN Encoder-Decoder that consists of two recurrent neural networks (RNN). One RNN encodes a sequence of symbols into a fixed-length vector representation, and the other decodes the representation into another sequence of symbols. The encoder and decoder of the proposed model are jointly trained to maximize the conditional probability of a target sequence…"
+ },
+ "https://arxiv.org/abs/1406.2661": {
+  "site": "arXiv",
+  "title": "Generative Adversarial Networks",
+  "authors": "Ian J. Goodfellow, Jean Pouget-Abadie, Mehdi Mirza et al.",
+  "date": "2014-06",
+  "description": "We propose a new framework for estimating generative models via an adversarial process, in which we simultaneously train two models: a generative model G that captures the data distribution, and a discriminative model D that estimates the probability that a sample came from the training data rather than G. The training procedure for G is to maximize the probability of D making a mistake. This framework corresponds…"
+ },
+ "https://arxiv.org/abs/1409.0473": {
+  "site": "arXiv",
+  "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+  "authors": "Dzmitry Bahdanau, Kyunghyun Cho, Yoshua Bengio",
+  "date": "2014-09",
+  "description": "Neural machine translation is a recently proposed approach to machine translation. Unlike the traditional statistical machine translation, the neural machine translation aims at building a single neural network that can be jointly tuned to maximize the translation performance. The models proposed recently for neural machine translation often belong to a family of encoder-decoders and consists of an encoder that…"
+ },
+ "https://arxiv.org/abs/1409.1556": {
+  "site": "arXiv",
+  "title": "Very Deep Convolutional Networks for Large-Scale Image Recognition",
+  "authors": "Karen Simonyan, Andrew Zisserman",
+  "date": "2014-09",
+  "description": "In this work we investigate the effect of the convolutional network depth on its accuracy in the large-scale image recognition setting. Our main contribution is a thorough evaluation of networks of increasing depth using an architecture with very small (3x3) convolution filters, which shows that a significant improvement on the prior-art configurations can be achieved by pushing the depth to 16-19 weight layers.…"
+ },
+ "https://arxiv.org/abs/1409.3215": {
+  "site": "arXiv",
+  "title": "Sequence to Sequence Learning with Neural Networks",
+  "authors": "Ilya Sutskever, Oriol Vinyals, Quoc V. Le",
+  "date": "2014-09",
+  "description": "Deep Neural Networks (DNNs) are powerful models that have achieved excellent performance on difficult learning tasks. Although DNNs work well whenever large labeled training sets are available, they cannot be used to map sequences to sequences. In this paper, we present a general end-to-end approach to sequence learning that makes minimal assumptions on the sequence structure. Our method uses a multilayered Long…"
+ },
+ "https://arxiv.org/abs/1409.4842": {
+  "site": "arXiv",
+  "title": "Going Deeper with Convolutions",
+  "authors": "Christian Szegedy, Wei Liu, Yangqing Jia et al.",
+  "date": "2014-09",
+  "description": "We propose a deep convolutional neural network architecture codenamed \"Inception\", which was responsible for setting the new state of the art for classification and detection in the ImageNet Large-Scale Visual Recognition Challenge 2014 (ILSVRC 2014). The main hallmark of this architecture is the improved utilization of the computing resources inside the network. This was achieved by a carefully crafted design that…"
+ },
+ "https://arxiv.org/abs/1411.1792": {
+  "site": "arXiv",
+  "title": "How transferable are features in deep neural networks?",
+  "authors": "Jason Yosinski, Jeff Clune, Yoshua Bengio et al.",
+  "date": "2014-11",
+  "description": "Many deep neural networks trained on natural images exhibit a curious phenomenon in common: on the first layer they learn features similar to Gabor filters and color blobs. Such first-layer features appear not to be specific to a particular dataset or task, but general in that they are applicable to many datasets and tasks. Features must eventually transition from general to specific by the last layer of the…"
+ },
+ "https://arxiv.org/abs/1411.4038": {
+  "site": "arXiv",
+  "title": "Fully Convolutional Networks for Semantic Segmentation",
+  "authors": "Jonathan Long, Evan Shelhamer, Trevor Darrell",
+  "date": "2014-11",
+  "description": "Convolutional networks are powerful visual models that yield hierarchies of features. We show that convolutional networks by themselves, trained end-to-end, pixels-to-pixels, exceed the state-of-the-art in semantic segmentation. Our key insight is to build \"fully convolutional\" networks that take input of arbitrary size and produce correspondingly-sized output with efficient inference and learning. We define and…"
+ },
+ "https://arxiv.org/abs/1412.6572": {
+  "site": "arXiv",
+  "title": "Explaining and Harnessing Adversarial Examples",
+  "authors": "Ian J. Goodfellow, Jonathon Shlens, Christian Szegedy",
+  "date": "2014-12",
+  "description": "Several machine learning models, including neural networks, consistently misclassify adversarial examples---inputs formed by applying small but intentionally worst-case perturbations to examples from the dataset, such that the perturbed input results in the model outputting an incorrect answer with high confidence. Early attempts at explaining this phenomenon focused on nonlinearity and overfitting. We argue…"
  },
  "https://arxiv.org/abs/1412.6980": {
   "site": "arXiv",
@@ -36,12 +139,54 @@
   "date": "2014-12",
   "description": "We introduce Adam, an algorithm for first-order gradient-based optimization of stochastic objective functions, based on adaptive estimates of lower-order moments. The method is straightforward to implement, is computationally efficient, has little memory requirements, is invariant to diagonal rescaling of the gradients, and is well suited for problems that are large in terms of data and/or parameters. The method is…"
  },
+ "https://arxiv.org/abs/1502.03167": {
+  "site": "arXiv",
+  "title": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+  "authors": "Sergey Ioffe, Christian Szegedy",
+  "date": "2015-02",
+  "description": "Training Deep Neural Networks is complicated by the fact that the distribution of each layer's inputs changes during training, as the parameters of the previous layers change. This slows down the training by requiring lower learning rates and careful parameter initialization, and makes it notoriously hard to train models with saturating nonlinearities. We refer to this phenomenon as internal covariate shift, and…"
+ },
+ "https://arxiv.org/abs/1502.05477": {
+  "site": "arXiv",
+  "title": "Trust Region Policy Optimization",
+  "authors": "John Schulman, Sergey Levine, Philipp Moritz et al.",
+  "date": "2015-02",
+  "description": "We describe an iterative procedure for optimizing policies, with guaranteed monotonic improvement. By making several approximations to the theoretically-justified procedure, we develop a practical algorithm, called Trust Region Policy Optimization (TRPO). This algorithm is similar to natural policy gradient methods and is effective for optimizing large nonlinear policies such as neural networks. Our experiments…"
+ },
  "https://arxiv.org/abs/1503.02531": {
   "site": "arXiv",
   "title": "Distilling the Knowledge in a Neural Network",
   "authors": "Geoffrey Hinton, Oriol Vinyals, Jeff Dean",
   "date": "2015-03",
   "description": "A very simple way to improve the performance of almost any machine learning algorithm is to train many different models on the same data and then to average their predictions. Unfortunately, making predictions using a whole ensemble of models is cumbersome and may be too computationally expensive to allow deployment to a large number of users, especially if the individual models are large neural nets. Caruana and…"
+ },
+ "https://arxiv.org/abs/1504.08083": {
+  "site": "arXiv",
+  "title": "Fast R-CNN",
+  "authors": "Ross Girshick",
+  "date": "2015-04",
+  "description": "This paper proposes a Fast Region-based Convolutional Network method (Fast R-CNN) for object detection. Fast R-CNN builds on previous work to efficiently classify object proposals using deep convolutional networks. Compared to previous work, Fast R-CNN employs several innovations to improve training and testing speed while also increasing detection accuracy. Fast R-CNN trains the very deep VGG16 network 9x faster…"
+ },
+ "https://arxiv.org/abs/1505.04597": {
+  "site": "arXiv",
+  "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+  "authors": "Olaf Ronneberger, Philipp Fischer, Thomas Brox",
+  "date": "2015-05",
+  "description": "There is large consent that successful training of deep networks requires many thousand annotated training samples. In this paper, we present a network and training strategy that relies on the strong use of data augmentation to use the available annotated samples more efficiently. The architecture consists of a contracting path to capture context and a symmetric expanding path that enables precise localization. We…"
+ },
+ "https://arxiv.org/abs/1506.01186": {
+  "site": "arXiv",
+  "title": "Cyclical Learning Rates for Training Neural Networks",
+  "authors": "Leslie N. Smith",
+  "date": "2015-06",
+  "description": "It is known that the learning rate is the most important hyper-parameter to tune for training deep neural networks. This paper describes a new method for setting the learning rate, named cyclical learning rates, which practically eliminates the need to experimentally find the best values and schedule for the global learning rates. Instead of monotonically decreasing the learning rate, this method lets the learning…"
+ },
+ "https://arxiv.org/abs/1506.01497": {
+  "site": "arXiv",
+  "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+  "authors": "Shaoqing Ren, Kaiming He, Ross Girshick et al.",
+  "date": "2015-06",
+  "description": "State-of-the-art object detection networks depend on region proposal algorithms to hypothesize object locations. Advances like SPPnet and Fast R-CNN have reduced the running time of these detection networks, exposing region proposal computation as a bottleneck. In this work, we introduce a Region Proposal Network (RPN) that shares full-image convolutional features with the detection network, thus enabling nearly…"
  },
  "https://arxiv.org/abs/1506.02438": {
   "site": "arXiv",
@@ -50,19 +195,33 @@
   "date": "2015-06",
   "description": "Policy gradient methods are an appealing approach in reinforcement learning because they directly optimize the cumulative reward and can straightforwardly be used with nonlinear function approximators such as neural networks. The two main challenges are the large number of samples typically required, and the difficulty of obtaining stable and steady improvement despite the nonstationarity of the incoming data. We…"
  },
- "https://arxiv.org/abs/1506.03099": {
+ "https://arxiv.org/abs/1506.02640": {
   "site": "arXiv",
-  "title": "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks",
-  "authors": "Samy Bengio, Oriol Vinyals, Navdeep Jaitly et al.",
+  "title": "You Only Look Once: Unified, Real-Time Object Detection",
+  "authors": "Joseph Redmon, Santosh Divvala, Ross Girshick et al.",
   "date": "2015-06",
-  "description": "Recurrent Neural Networks can be trained to produce sequences of tokens given some input, as exemplified by recent results in machine translation and image captioning. The current approach to training them consists of maximizing the likelihood of each token in the sequence given the current (recurrent) state and the previous token. At inference, the unknown previous token is then replaced by a token generated by…"
+  "description": "We present YOLO, a new approach to object detection. Prior work on object detection repurposes classifiers to perform detection. Instead, we frame object detection as a regression problem to spatially separated bounding boxes and associated class probabilities. A single neural network predicts bounding boxes and class probabilities directly from full images in one evaluation. Since the whole detection pipeline is a…"
  },
- "https://arxiv.org/abs/1508.07909": {
+ "https://arxiv.org/abs/1509.02971": {
   "site": "arXiv",
-  "title": "Neural Machine Translation of Rare Words with Subword Units",
-  "authors": "Rico Sennrich, Barry Haddow, Alexandra Birch",
-  "date": "2015-08",
-  "description": "Neural machine translation (NMT) models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem. Previous work addresses the translation of out-of-vocabulary words by backing off to a dictionary. In this paper, we introduce a simpler and more effective approach, making the NMT model capable of open-vocabulary translation by encoding rare and unknown words as sequences of subword…"
+  "title": "Continuous control with deep reinforcement learning",
+  "authors": "Timothy P. Lillicrap, Jonathan J. Hunt, Alexander Pritzel et al.",
+  "date": "2015-09",
+  "description": "We adapt the ideas underlying the success of Deep Q-Learning to the continuous action domain. We present an actor-critic, model-free algorithm based on the deterministic policy gradient that can operate over continuous action spaces. Using the same learning algorithm, network architecture and hyper-parameters, our algorithm robustly solves more than 20 simulated physics tasks, including classic problems such as…"
+ },
+ "https://arxiv.org/abs/1509.06461": {
+  "site": "arXiv",
+  "title": "Deep Reinforcement Learning with Double Q-learning",
+  "authors": "Hado van Hasselt, Arthur Guez, David Silver",
+  "date": "2015-09",
+  "description": "The popular Q-learning algorithm is known to overestimate action values under certain conditions. It was not previously known whether, in practice, such overestimations are common, whether they harm performance, and whether they can generally be prevented. In this paper, we answer all these questions affirmatively. In particular, we first show that the recent DQN algorithm, which combines Q-learning with a deep…"
+ },
+ "https://arxiv.org/abs/1511.05952": {
+  "site": "arXiv",
+  "title": "Prioritized Experience Replay",
+  "authors": "Tom Schaul, John Quan, Ioannis Antonoglou et al.",
+  "date": "2015-11",
+  "description": "Experience replay lets online reinforcement learning agents remember and reuse experiences from the past. In prior work, experience transitions were uniformly sampled from a replay memory. However, this approach simply replays transitions at the same frequency that they were originally experienced, regardless of their significance. In this paper we develop a framework for prioritizing experience, so as to replay…"
  },
  "https://arxiv.org/abs/1512.03385": {
   "site": "arXiv",
@@ -70,6 +229,20 @@
   "authors": "Kaiming He, Xiangyu Zhang, Shaoqing Ren et al.",
   "date": "2015-12",
   "description": "Deeper neural networks are more difficult to train. We present a residual learning framework to ease the training of networks that are substantially deeper than those used previously. We explicitly reformulate the layers as learning residual functions with reference to the layer inputs, instead of learning unreferenced functions. We provide comprehensive empirical evidence showing that these residual networks are…"
+ },
+ "https://arxiv.org/abs/1602.04485": {
+  "site": "arXiv",
+  "title": "Benefits of depth in neural networks",
+  "authors": "Matus Telgarsky",
+  "date": "2016-02",
+  "description": "For any positive integer $k$, there exist neural networks with $Θ(k^3)$ layers, $Θ(1)$ nodes per layer, and $Θ(1)$ distinct parameters which can not be approximated by networks with $\\mathcal{O}(k)$ layers unless they are exponentially large --- they must possess $Ω(2^k)$ nodes. This result is proved here for a class of nodes termed \"semi-algebraic gates\" which includes the common choices of ReLU, maximum,…"
+ },
+ "https://arxiv.org/abs/1602.04621": {
+  "site": "arXiv",
+  "title": "Deep Exploration via Bootstrapped DQN",
+  "authors": "Ian Osband, Charles Blundell, Alexander Pritzel et al.",
+  "date": "2016-02",
+  "description": "Efficient exploration in complex environments remains a major challenge for reinforcement learning. We propose bootstrapped DQN, a simple algorithm that explores in a computationally and statistically efficient manner through use of randomized value functions. Unlike dithering strategies such as epsilon-greedy exploration, bootstrapped DQN carries out temporally-extended (or deep) exploration; this can lead to…"
  },
  "https://arxiv.org/abs/1603.09320": {
   "site": "arXiv",
@@ -84,6 +257,20 @@
   "authors": "Tianqi Chen, Bing Xu, Chiyuan Zhang et al.",
   "date": "2016-04",
   "description": "We propose a systematic approach to reduce the memory consumption of deep neural network training. Specifically, we design an algorithm that costs O(sqrt(n)) memory to train a n layer network, with only the computational cost of an extra forward pass per mini-batch. As many of the state-of-the-art models hit the upper bound of the GPU memory, our algorithm allows deeper and more complex models to be explored, and…"
+ },
+ "https://arxiv.org/abs/1606.01868": {
+  "site": "arXiv",
+  "title": "Unifying Count-Based Exploration and Intrinsic Motivation",
+  "authors": "Marc G. Bellemare, Sriram Srinivasan, Georg Ostrovski et al.",
+  "date": "2016-06",
+  "description": "We consider an agent's uncertainty about its environment and the problem of generalizing this uncertainty across observations. Specifically, we focus on the problem of exploration in non-tabular reinforcement learning. Drawing inspiration from the intrinsic motivation literature, we use density models to measure uncertainty, and propose a novel algorithm for deriving a pseudo-count from an arbitrary density model.…"
+ },
+ "https://arxiv.org/abs/1606.03476": {
+  "site": "arXiv",
+  "title": "Generative Adversarial Imitation Learning",
+  "authors": "Jonathan Ho, Stefano Ermon",
+  "date": "2016-06",
+  "description": "Consider learning a policy from example expert behavior, without interaction with the expert or access to reinforcement signal. One approach is to recover the expert's cost function with inverse reinforcement learning, then extract a policy from that cost function with reinforcement learning. This approach is indirect and can be slow. We propose a new general framework for directly extracting a policy from data, as…"
  },
  "https://arxiv.org/abs/1606.08415": {
   "site": "arXiv",
@@ -113,6 +300,55 @@
   "date": "2016-08",
   "description": "We study the topmost weight matrix of neural network language models. We show that this matrix constitutes a valid word embedding. When training language models, we recommend tying the input embedding and this output embedding. We analyze the resulting update rules and show that the tied embedding evolves in a more similar way to the output embedding than to the input embedding in the untied model. We also offer a…"
  },
+ "https://arxiv.org/abs/1608.06993": {
+  "site": "arXiv",
+  "title": "Densely Connected Convolutional Networks",
+  "authors": "Gao Huang, Zhuang Liu, Laurens van der Maaten et al.",
+  "date": "2016-08",
+  "description": "Recent work has shown that convolutional networks can be substantially deeper, more accurate, and efficient to train if they contain shorter connections between layers close to the input and those close to the output. In this paper, we embrace this observation and introduce the Dense Convolutional Network (DenseNet), which connects each layer to every other layer in a feed-forward fashion. Whereas traditional…"
+ },
+ "https://arxiv.org/abs/1609.02907": {
+  "site": "arXiv",
+  "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+  "authors": "Thomas N. Kipf, Max Welling",
+  "date": "2016-09",
+  "description": "We present a scalable approach for semi-supervised learning on graph-structured data that is based on an efficient variant of convolutional neural networks which operate directly on graphs. We motivate the choice of our convolutional architecture via a localized first-order approximation of spectral graph convolutions. Our model scales linearly in the number of graph edges and learns hidden layer representations…"
+ },
+ "https://arxiv.org/abs/1610.02391": {
+  "site": "arXiv",
+  "title": "Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization",
+  "authors": "Ramprasaath R. Selvaraju, Michael Cogswell, Abhishek Das et al.",
+  "date": "2016-10",
+  "description": "We propose a technique for producing \"visual explanations\" for decisions from a large class of CNN-based models, making them more transparent. Our approach - Gradient-weighted Class Activation Mapping (Grad-CAM), uses the gradients of any target concept, flowing into the final convolutional layer to produce a coarse localization map highlighting important regions in the image for predicting the concept. Grad-CAM is…"
+ },
+ "https://arxiv.org/abs/1611.02779": {
+  "site": "arXiv",
+  "title": "RL$^2$: Fast Reinforcement Learning via Slow Reinforcement Learning",
+  "authors": "Yan Duan, John Schulman, Xi Chen et al.",
+  "date": "2016-11",
+  "description": "Deep reinforcement learning (deep RL) has been successful in learning sophisticated behaviors automatically; however, the learning process requires a huge number of trials. In contrast, animals can learn new tasks in just a few trials, benefiting from their prior knowledge about the world. This paper seeks to bridge this gap. Rather than designing a \"fast\" reinforcement learning algorithm, we propose to represent…"
+ },
+ "https://arxiv.org/abs/1611.03530": {
+  "site": "arXiv",
+  "title": "Understanding deep learning requires rethinking generalization",
+  "authors": "Chiyuan Zhang, Samy Bengio, Moritz Hardt et al.",
+  "date": "2016-11",
+  "description": "Despite their massive size, successful deep artificial neural networks can exhibit a remarkably small difference between training and test performance. Conventional wisdom attributes small generalization error either to properties of the model family, or to the regularization techniques used during training. Through extensive systematic experiments, we show how these traditional approaches fail to explain why large…"
+ },
+ "https://arxiv.org/abs/1611.07004": {
+  "site": "arXiv",
+  "title": "Image-to-Image Translation with Conditional Adversarial Networks",
+  "authors": "Phillip Isola, Jun-Yan Zhu, Tinghui Zhou et al.",
+  "date": "2016-11",
+  "description": "We investigate conditional adversarial networks as a general-purpose solution to image-to-image translation problems. These networks not only learn the mapping from input image to output image, but also learn a loss function to train this mapping. This makes it possible to apply the same generic approach to problems that traditionally would require very different loss formulations. We demonstrate that this approach…"
+ },
+ "https://arxiv.org/abs/1612.01474": {
+  "site": "arXiv",
+  "title": "Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles",
+  "authors": "Balaji Lakshminarayanan, Alexander Pritzel, Charles Blundell",
+  "date": "2016-12",
+  "description": "Deep neural networks (NNs) are powerful black box predictors that have recently achieved impressive performance on a wide spectrum of tasks. Quantifying predictive uncertainty in NNs is a challenging and yet unsolved problem. Bayesian NNs, which learn a distribution over weights, are currently the state-of-the-art for estimating predictive uncertainty; however these require significant modifications to the training…"
+ },
  "https://arxiv.org/abs/1612.08083": {
   "site": "arXiv",
   "title": "Language Modeling with Gated Convolutional Networks",
@@ -120,12 +356,75 @@
   "date": "2016-12",
   "description": "The pre-dominant approach to language modeling to date is based on recurrent neural networks. Their success on this task is often linked to their ability to capture unbounded context. In this paper we develop a finite context approach through stacked convolutions, which can be more efficient since they allow parallelization over sequential tokens. We propose a novel simplified gating mechanism that outperforms Oord…"
  },
+ "https://arxiv.org/abs/1701.04128": {
+  "site": "arXiv",
+  "title": "Understanding the Effective Receptive Field in Deep Convolutional Neural Networks",
+  "authors": "Wenjie Luo, Yujia Li, Raquel Urtasun et al.",
+  "date": "2017-01",
+  "description": "We study characteristics of receptive fields of units in deep convolutional networks. The receptive field size is a crucial issue in many visual tasks, as the output must respond to large enough areas in the image to capture information about large objects. We introduce the notion of an effective receptive field, and show that it both has a Gaussian distribution and only occupies a fraction of the full theoretical…"
+ },
  "https://arxiv.org/abs/1701.06538": {
   "site": "arXiv",
   "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
   "authors": "Noam Shazeer, Azalia Mirhoseini, Krzysztof Maziarz et al.",
   "date": "2017-01",
   "description": "The capacity of a neural network to absorb information is limited by its number of parameters. Conditional computation, where parts of the network are active on a per-example basis, has been proposed in theory as a way of dramatically increasing model capacity without a proportional increase in computation. In practice, however, there are significant algorithmic and performance challenges. In this work, we address…"
+ },
+ "https://arxiv.org/abs/1701.07875": {
+  "site": "arXiv",
+  "title": "Wasserstein GAN",
+  "authors": "Martin Arjovsky, Soumith Chintala, Léon Bottou",
+  "date": "2017-01",
+  "description": "We introduce a new algorithm named WGAN, an alternative to traditional GAN training. In this new model, we show that we can improve the stability of learning, get rid of problems like mode collapse, and provide meaningful learning curves useful for debugging and hyperparameter searches. Furthermore, we show that the corresponding optimization problem is sound, and provide extensive theoretical work highlighting the…"
+ },
+ "https://arxiv.org/abs/1703.01365": {
+  "site": "arXiv",
+  "title": "Axiomatic Attribution for Deep Networks",
+  "authors": "Mukund Sundararajan, Ankur Taly, Qiqi Yan",
+  "date": "2017-03",
+  "description": "We study the problem of attributing the prediction of a deep network to its input features, a problem previously studied by several other works. We identify two fundamental axioms---Sensitivity and Implementation Invariance that attribution methods ought to satisfy. We show that they are not satisfied by most known attribution methods, which we consider to be a fundamental weakness of those methods. We use the…"
+ },
+ "https://arxiv.org/abs/1703.06870": {
+  "site": "arXiv",
+  "title": "Mask R-CNN",
+  "authors": "Kaiming He, Georgia Gkioxari, Piotr Dollár et al.",
+  "date": "2017-03",
+  "description": "We present a conceptually simple, flexible, and general framework for object instance segmentation. Our approach efficiently detects objects in an image while simultaneously generating a high-quality segmentation mask for each instance. The method, called Mask R-CNN, extends Faster R-CNN by adding a branch for predicting an object mask in parallel with the existing branch for bounding box recognition. Mask R-CNN is…"
+ },
+ "https://arxiv.org/abs/1703.06907": {
+  "site": "arXiv",
+  "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World",
+  "authors": "Josh Tobin, Rachel Fong, Alex Ray et al.",
+  "date": "2017-03",
+  "description": "Bridging the 'reality gap' that separates simulated robotics from experiments on hardware could accelerate robotic research through improved data availability. This paper explores domain randomization, a simple technique for training models on simulated images that transfer to real images by randomizing rendering in the simulator. With enough variability in the simulator, the real world may appear to the model as…"
+ },
+ "https://arxiv.org/abs/1703.10593": {
+  "site": "arXiv",
+  "title": "Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks",
+  "authors": "Jun-Yan Zhu, Taesung Park, Phillip Isola et al.",
+  "date": "2017-03",
+  "description": "Image-to-image translation is a class of vision and graphics problems where the goal is to learn the mapping between an input image and an output image using a training set of aligned image pairs. However, for many tasks, paired training data will not be available. We present an approach for learning to translate an image from a source domain $X$ to a target domain $Y$ in the absence of paired examples. Our goal is…"
+ },
+ "https://arxiv.org/abs/1704.00028": {
+  "site": "arXiv",
+  "title": "Improved Training of Wasserstein GANs",
+  "authors": "Ishaan Gulrajani, Faruk Ahmed, Martin Arjovsky et al.",
+  "date": "2017-03",
+  "description": "Generative Adversarial Networks (GANs) are powerful generative models, but suffer from training instability. The recently proposed Wasserstein GAN (WGAN) makes progress toward stable training of GANs, but sometimes can still generate only low-quality samples or fail to converge. We find that these problems are often due to the use of weight clipping in WGAN to enforce a Lipschitz constraint on the critic, which can…"
+ },
+ "https://arxiv.org/abs/1704.04861": {
+  "site": "arXiv",
+  "title": "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications",
+  "authors": "Andrew G. Howard, Menglong Zhu, Bo Chen et al.",
+  "date": "2017-04",
+  "description": "We present a class of efficient models called MobileNets for mobile and embedded vision applications. MobileNets are based on a streamlined architecture that uses depth-wise separable convolutions to build light weight deep neural networks. We introduce two simple global hyper-parameters that efficiently trade off between latency and accuracy. These hyper-parameters allow the model builder to choose the right sized…"
+ },
+ "https://arxiv.org/abs/1706.02216": {
+  "site": "arXiv",
+  "title": "Inductive Representation Learning on Large Graphs",
+  "authors": "William L. Hamilton, Rex Ying, Jure Leskovec",
+  "date": "2017-06",
+  "description": "Low-dimensional embeddings of nodes in large graphs have proved extremely useful in a variety of prediction tasks, from content recommendation to identifying protein functions. However, most existing approaches require that all nodes in the graph are present during training of the embeddings; these previous approaches are inherently transductive and do not naturally generalize to unseen nodes. Here we present…"
  },
  "https://arxiv.org/abs/1706.02677": {
   "site": "arXiv",
@@ -148,12 +447,68 @@
   "date": "2017-06",
   "description": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two…"
  },
+ "https://arxiv.org/abs/1706.04599": {
+  "site": "arXiv",
+  "title": "On Calibration of Modern Neural Networks",
+  "authors": "Chuan Guo, Geoff Pleiss, Yu Sun et al.",
+  "date": "2017-06",
+  "description": "Confidence calibration -- the problem of predicting probability estimates representative of the true correctness likelihood -- is important for classification models in many applications. We discover that modern neural networks, unlike those from a decade ago, are poorly calibrated. Through extensive experiments, we observe that depth, width, weight decay, and Batch Normalization are important factors influencing…"
+ },
+ "https://arxiv.org/abs/1706.06083": {
+  "site": "arXiv",
+  "title": "Towards Deep Learning Models Resistant to Adversarial Attacks",
+  "authors": "Aleksander Madry, Aleksandar Makelov, Ludwig Schmidt et al.",
+  "date": "2017-06",
+  "description": "Recent work has demonstrated that deep neural networks are vulnerable to adversarial examples---inputs that are almost indistinguishable from natural data and yet classified incorrectly by the network. In fact, some of the latest findings suggest that the existence of adversarial attacks may be an inherent weakness of deep learning models. To address this problem, we study the adversarial robustness of neural…"
+ },
+ "https://arxiv.org/abs/1706.08500": {
+  "site": "arXiv",
+  "title": "GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium",
+  "authors": "Martin Heusel, Hubert Ramsauer, Thomas Unterthiner et al.",
+  "date": "2017-06",
+  "description": "Generative Adversarial Networks (GANs) excel at creating realistic images with complex models for which maximum likelihood is infeasible. However, the convergence of GAN training has still not been proved. We propose a two time-scale update rule (TTUR) for training GANs with stochastic gradient descent on arbitrary GAN loss functions. TTUR has an individual learning rate for both the discriminator and the…"
+ },
+ "https://arxiv.org/abs/1707.01495": {
+  "site": "arXiv",
+  "title": "Hindsight Experience Replay",
+  "authors": "Marcin Andrychowicz, Filip Wolski, Alex Ray et al.",
+  "date": "2017-07",
+  "description": "Dealing with sparse rewards is one of the biggest challenges in Reinforcement Learning (RL). We present a novel technique called Hindsight Experience Replay which allows sample-efficient learning from rewards which are sparse and binary and therefore avoid the need for complicated reward engineering. It can be combined with an arbitrary off-policy RL algorithm and may be seen as a form of implicit curriculum. We…"
+ },
  "https://arxiv.org/abs/1707.06347": {
   "site": "arXiv",
   "title": "Proximal Policy Optimization Algorithms",
   "authors": "John Schulman, Filip Wolski, Prafulla Dhariwal et al.",
   "date": "2017-07",
   "description": "We propose a new family of policy gradient methods for reinforcement learning, which alternate between sampling data through interaction with the environment, and optimizing a \"surrogate\" objective function using stochastic gradient ascent. Whereas standard policy gradient methods perform one gradient update per data sample, we propose a novel objective function that enables multiple epochs of minibatch updates.…"
+ },
+ "https://arxiv.org/abs/1707.06887": {
+  "site": "arXiv",
+  "title": "A Distributional Perspective on Reinforcement Learning",
+  "authors": "Marc G. Bellemare, Will Dabney, Rémi Munos",
+  "date": "2017-07",
+  "description": "In this paper we argue for the fundamental importance of the value distribution: the distribution of the random return received by a reinforcement learning agent. This is in contrast to the common approach to reinforcement learning which models the expectation of this return, or value. Although there is an established body of literature studying the value distribution, thus far it has always been used for a…"
+ },
+ "https://arxiv.org/abs/1708.02002": {
+  "site": "arXiv",
+  "title": "Focal Loss for Dense Object Detection",
+  "authors": "Tsung-Yi Lin, Priya Goyal, Ross Girshick et al.",
+  "date": "2017-08",
+  "description": "The highest accuracy object detectors to date are based on a two-stage approach popularized by R-CNN, where a classifier is applied to a sparse set of candidate object locations. In contrast, one-stage detectors that are applied over a regular, dense sampling of possible object locations have the potential to be faster and simpler, but have trailed the accuracy of two-stage detectors thus far. In this paper, we…"
+ },
+ "https://arxiv.org/abs/1709.06560": {
+  "site": "arXiv",
+  "title": "Deep Reinforcement Learning that Matters",
+  "authors": "Peter Henderson, Riashat Islam, Philip Bachman et al.",
+  "date": "2017-09",
+  "description": "In recent years, significant progress has been made in solving challenging problems across various domains using deep reinforcement learning (RL). Reproducing existing work and accurately judging the improvements offered by novel methods is vital to sustaining this progress. Unfortunately, reproducing results for state-of-the-art deep RL methods is seldom straightforward. In particular, non-determinism in standard…"
+ },
+ "https://arxiv.org/abs/1710.02298": {
+  "site": "arXiv",
+  "title": "Rainbow: Combining Improvements in Deep Reinforcement Learning",
+  "authors": "Matteo Hessel, Joseph Modayil, Hado van Hasselt et al.",
+  "date": "2017-10",
+  "description": "The deep reinforcement learning community has made several independent improvements to the DQN algorithm. However, it is unclear which of these extensions are complementary and can be fruitfully combined. This paper examines six extensions to the DQN algorithm and empirically studies their combination. Our experiments show that the combination provides state-of-the-art performance on the Atari 2600 benchmark, both…"
  },
  "https://arxiv.org/abs/1710.03740": {
   "site": "arXiv",
@@ -162,12 +517,68 @@
   "date": "2017-10",
   "description": "Deep neural networks have enabled progress in a wide variety of applications. Growing the size of the neural network typically results in improved accuracy. As model sizes grow, the memory and compute requirements for training these models also increases. We introduce a technique to train deep neural networks using half precision floating point numbers. In our technique, weights, activations and gradients are…"
  },
+ "https://arxiv.org/abs/1710.09412": {
+  "site": "arXiv",
+  "title": "mixup: Beyond Empirical Risk Minimization",
+  "authors": "Hongyi Zhang, Moustapha Cisse, Yann N. Dauphin et al.",
+  "date": "2017-10",
+  "description": "Large deep neural networks are powerful, but exhibit undesirable behaviors such as memorization and sensitivity to adversarial examples. In this work, we propose mixup, a simple learning principle to alleviate these issues. In essence, mixup trains a neural network on convex combinations of pairs of examples and their labels. By doing so, mixup regularizes the neural network to favor simple linear behavior…"
+ },
+ "https://arxiv.org/abs/1710.10903": {
+  "site": "arXiv",
+  "title": "Graph Attention Networks",
+  "authors": "Petar Veličković, Guillem Cucurull, Arantxa Casanova et al.",
+  "date": "2017-10",
+  "description": "We present graph attention networks (GATs), novel neural network architectures that operate on graph-structured data, leveraging masked self-attentional layers to address the shortcomings of prior methods based on graph convolutions or their approximations. By stacking layers in which nodes are able to attend over their neighborhoods' features, we enable (implicitly) specifying different weights to different nodes…"
+ },
+ "https://arxiv.org/abs/1711.00937": {
+  "site": "arXiv",
+  "title": "Neural Discrete Representation Learning",
+  "authors": "Aaron van den Oord, Oriol Vinyals, Koray Kavukcuoglu",
+  "date": "2017-11",
+  "description": "Learning useful representations without supervision remains a key challenge in machine learning. In this paper, we propose a simple yet powerful generative model that learns such discrete representations. Our model, the Vector Quantised-Variational AutoEncoder (VQ-VAE), differs from VAEs in two key ways: the encoder network outputs discrete, rather than continuous, codes; and the prior is learnt rather than static.…"
+ },
  "https://arxiv.org/abs/1711.05101": {
   "site": "arXiv",
   "title": "Decoupled Weight Decay Regularization",
   "authors": "Ilya Loshchilov, Frank Hutter",
   "date": "2017-11",
   "description": "L$_2$ regularization and weight decay regularization are equivalent for standard stochastic gradient descent (when rescaled by the learning rate), but as we demonstrate this is \\emph{not} the case for adaptive gradient algorithms, such as Adam. While common implementations of these algorithms employ L$_2$ regularization (often calling it \"weight decay\" in what may be misleading due to the inequivalence we expose),…"
+ },
+ "https://arxiv.org/abs/1712.01815": {
+  "site": "arXiv",
+  "title": "Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm",
+  "authors": "David Silver, Thomas Hubert, Julian Schrittwieser et al.",
+  "date": "2017-12",
+  "description": "The game of chess is the most widely-studied domain in the history of artificial intelligence. The strongest programs are based on a combination of sophisticated search techniques, domain-specific adaptations, and handcrafted evaluation functions that have been refined by human experts over several decades. In contrast, the AlphaGo Zero program recently achieved superhuman performance in the game of Go, by tabula…"
+ },
+ "https://arxiv.org/abs/1801.01290": {
+  "site": "arXiv",
+  "title": "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor",
+  "authors": "Tuomas Haarnoja, Aurick Zhou, Pieter Abbeel et al.",
+  "date": "2018-01",
+  "description": "Model-free deep reinforcement learning (RL) algorithms have been demonstrated on a range of challenging decision making and control tasks. However, these methods typically suffer from two major challenges: very high sample complexity and brittle convergence properties, which necessitate meticulous hyperparameter tuning. Both of these challenges severely limit the applicability of such methods to complex, real-world…"
+ },
+ "https://arxiv.org/abs/1801.04381": {
+  "site": "arXiv",
+  "title": "MobileNetV2: Inverted Residuals and Linear Bottlenecks",
+  "authors": "Mark Sandler, Andrew Howard, Menglong Zhu et al.",
+  "date": "2018-01",
+  "description": "In this paper we describe a new mobile architecture, MobileNetV2, that improves the state of the art performance of mobile models on multiple tasks and benchmarks as well as across a spectrum of different model sizes. We also describe efficient ways of applying these mobile models to object detection in a novel framework we call SSDLite. Additionally, we demonstrate how to build mobile semantic segmentation models…"
+ },
+ "https://arxiv.org/abs/1801.04406": {
+  "site": "arXiv",
+  "title": "Which Training Methods for GANs do actually Converge?",
+  "authors": "Lars Mescheder, Andreas Geiger, Sebastian Nowozin",
+  "date": "2018-01",
+  "description": "Recent work has shown local convergence of GAN training for absolutely continuous data and generator distributions. In this paper, we show that the requirement of absolute continuity is necessary: we describe a simple yet prototypical counterexample showing that in the more realistic case of distributions that are not absolutely continuous, unregularized GAN training is not always convergent. Furthermore, we…"
+ },
+ "https://arxiv.org/abs/1802.00420": {
+  "site": "arXiv",
+  "title": "Obfuscated Gradients Give a False Sense of Security: Circumventing Defenses to Adversarial Examples",
+  "authors": "Anish Athalye, Nicholas Carlini, David Wagner",
+  "date": "2018-02",
+  "description": "We identify obfuscated gradients, a kind of gradient masking, as a phenomenon that leads to a false sense of security in defenses against adversarial examples. While defenses that cause obfuscated gradients appear to defeat iterative optimization-based attacks, we find defenses relying on this effect can be circumvented. We describe characteristic behaviors of defenses exhibiting the effect, and for each of the…"
  },
  "https://arxiv.org/abs/1802.05799": {
   "site": "arXiv",
@@ -176,6 +587,13 @@
   "date": "2018-02",
   "description": "Training modern deep learning models requires large amounts of computation, often provided by GPUs. Scaling computation from one GPU to many can enable much faster training and research progress but entails two complications. First, the training library must support inter-GPU communication. Depending on the particular methods employed, this communication may entail anywhere from negligible to significant overhead.…"
  },
+ "https://arxiv.org/abs/1802.09477": {
+  "site": "arXiv",
+  "title": "Addressing Function Approximation Error in Actor-Critic Methods",
+  "authors": "Scott Fujimoto, Herke van Hoof, David Meger",
+  "date": "2018-02",
+  "description": "In value-based reinforcement learning methods such as deep Q-learning, function approximation errors are known to lead to overestimated value estimates and suboptimal policies. We show that this problem persists in an actor-critic setting and propose novel mechanisms to minimize its effects on both the actor and the critic. Our algorithm builds on Double Q-learning, by taking the minimum value between a pair of…"
+ },
  "https://arxiv.org/abs/1803.05407": {
   "site": "arXiv",
   "title": "Averaging Weights Leads to Wider Optima and Better Generalization",
@@ -183,12 +601,12 @@
   "date": "2018-03",
   "description": "Deep neural networks are typically trained by optimizing a loss function with an SGD variant, in conjunction with a decaying learning rate, until convergence. We show that simple averaging of multiple points along the trajectory of SGD, with a cyclical or constant learning rate, leads to better generalization than conventional training. We also show that this Stochastic Weight Averaging (SWA) procedure finds much…"
  },
- "https://arxiv.org/abs/1804.08838": {
+ "https://arxiv.org/abs/1804.10332": {
   "site": "arXiv",
-  "title": "Measuring the Intrinsic Dimension of Objective Landscapes",
-  "authors": "Chunyuan Li, Heerad Farkhoor, Rosanne Liu et al.",
+  "title": "Sim-to-Real: Learning Agile Locomotion For Quadruped Robots",
+  "authors": "Jie Tan, Tingnan Zhang, Erwin Coumans et al.",
   "date": "2018-04",
-  "description": "Many recently trained neural networks employ large numbers of parameters to achieve good performance. One may intuitively use the number of parameters required as a rough gauge of the difficulty of a problem. But how accurate are such notions? How many parameters are really needed? In this paper we attempt to answer this question by training networks not in their native parameter space, but instead in a smaller,…"
+  "description": "Designing agile locomotion for quadruped robots often requires extensive expertise and tedious manual tuning. In this paper, we present a system to automate this process by leveraging deep reinforcement learning techniques. Our system can learn quadruped locomotion from scratch using simple reward signals. In addition, users can provide an open loop reference to guide the learning process when more control over the…"
  },
  "https://arxiv.org/abs/1804.10959": {
   "site": "arXiv",
@@ -210,6 +628,20 @@
   "authors": "Angela Fan, Mike Lewis, Yann Dauphin",
   "date": "2018-05",
   "description": "We explore story generation: creative systems that can build coherent and fluent passages of text about a topic. We collect a large dataset of 300K human-written stories paired with writing prompts from an online forum. Our dataset enables hierarchical story generation, where the model first generates a premise, and then transforms it into a passage of text. We gain further improvements with a novel form of model…"
+ },
+ "https://arxiv.org/abs/1805.11604": {
+  "site": "arXiv",
+  "title": "How Does Batch Normalization Help Optimization?",
+  "authors": "Shibani Santurkar, Dimitris Tsipras, Andrew Ilyas et al.",
+  "date": "2018-05",
+  "description": "Batch Normalization (BatchNorm) is a widely adopted technique that enables faster and more stable training of deep neural networks (DNNs). Despite its pervasiveness, the exact reasons for BatchNorm's effectiveness are still poorly understood. The popular belief is that this effectiveness stems from controlling the change of the layers' input distributions during training to reduce the so-called \"internal covariate…"
+ },
+ "https://arxiv.org/abs/1805.12114": {
+  "site": "arXiv",
+  "title": "Deep Reinforcement Learning in a Handful of Trials using Probabilistic Dynamics Models",
+  "authors": "Kurtland Chua, Roberto Calandra, Rowan McAllister et al.",
+  "date": "2018-05",
+  "description": "Model-based reinforcement learning (RL) algorithms can attain excellent sample efficiency, but often lag behind the best model-free algorithms in terms of asymptotic performance. This is especially true with high-capacity parametric function approximators, such as deep networks. In this paper, we study how to bridge this gap, by employing uncertainty-aware dynamics models. We propose a new algorithm called…"
  },
  "https://arxiv.org/abs/1806.03377": {
   "site": "arXiv",
@@ -239,6 +671,20 @@
   "date": "2018-08",
   "description": "This paper describes SentencePiece, a language-independent subword tokenizer and detokenizer designed for Neural-based text processing, including Neural Machine Translation. It provides open-source C++ and Python implementations for subword units. While existing subword segmentation tools assume that the input is pre-tokenized into word sequences, SentencePiece can train subword models directly from raw sentences,…"
  },
+ "https://arxiv.org/abs/1810.00826": {
+  "site": "arXiv",
+  "title": "How Powerful are Graph Neural Networks?",
+  "authors": "Keyulu Xu, Weihua Hu, Jure Leskovec et al.",
+  "date": "2018-10",
+  "description": "Graph Neural Networks (GNNs) are an effective framework for representation learning of graphs. GNNs follow a neighborhood aggregation scheme, where the representation vector of a node is computed by recursively aggregating and transforming representation vectors of its neighboring nodes. Many GNN variants have been proposed and have achieved state-of-the-art results on both node and graph classification tasks.…"
+ },
+ "https://arxiv.org/abs/1810.03292": {
+  "site": "arXiv",
+  "title": "Sanity Checks for Saliency Maps",
+  "authors": "Julius Adebayo, Justin Gilmer, Michael Muelly et al.",
+  "date": "2018-10",
+  "description": "Saliency methods have emerged as a popular tool to highlight features in an input deemed relevant for the prediction of a learned model. Several saliency methods have been proposed, often guided by visual appeal on image data. In this work, we propose an actionable methodology to evaluate what kinds of explanations a given method can and cannot provide. We find that reliance, solely, on visual assessment can be…"
+ },
  "https://arxiv.org/abs/1810.04805": {
   "site": "arXiv",
   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
@@ -246,12 +692,33 @@
   "date": "2018-10",
   "description": "We introduce a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language representation models, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a result, the pre-trained BERT model can be fine-tuned with just one…"
  },
+ "https://arxiv.org/abs/1810.12894": {
+  "site": "arXiv",
+  "title": "Exploration by Random Network Distillation",
+  "authors": "Yuri Burda, Harrison Edwards, Amos Storkey et al.",
+  "date": "2018-10",
+  "description": "We introduce an exploration bonus for deep reinforcement learning methods that is easy to implement and adds minimal overhead to the computation performed. The bonus is the error of a neural network predicting features of the observations given by a fixed randomly initialized neural network. We also introduce a method to flexibly combine intrinsic and extrinsic rewards. We find that the random network distillation…"
+ },
  "https://arxiv.org/abs/1811.06965": {
   "site": "arXiv",
   "title": "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism",
   "authors": "Yanping Huang, Youlong Cheng, Ankur Bapna et al.",
   "date": "2018-11",
   "description": "Scaling up deep neural network capacity has been known as an effective approach to improving model quality for several different machine learning tasks. In many cases, increasing model capacity beyond the memory limit of a single accelerator has required developing special algorithms or infrastructure. These solutions are often architecture-specific and do not transfer to other tasks. To address the need for…"
+ },
+ "https://arxiv.org/abs/1812.04948": {
+  "site": "arXiv",
+  "title": "A Style-Based Generator Architecture for Generative Adversarial Networks",
+  "authors": "Tero Karras, Samuli Laine, Timo Aila",
+  "date": "2018-12",
+  "description": "We propose an alternative generator architecture for generative adversarial networks, borrowing from style transfer literature. The new architecture leads to an automatically learned, unsupervised separation of high-level attributes (e.g., pose and identity when trained on human faces) and stochastic variation in the generated images (e.g., freckles, hair), and it enables intuitive, scale-specific control of the…"
+ },
+ "https://arxiv.org/abs/1812.05905": {
+  "site": "arXiv",
+  "title": "Soft Actor-Critic Algorithms and Applications",
+  "authors": "Tuomas Haarnoja, Aurick Zhou, Kristian Hartikainen et al.",
+  "date": "2018-12",
+  "description": "Model-free deep reinforcement learning (RL) algorithms have been successfully applied to a range of challenging sequential decision making and control tasks. However, these methods typically suffer from two major challenges: high sample complexity and brittleness to hyperparameters. Both of these challenges limit the applicability of such methods to real-world domains. In this paper, we describe Soft Actor-Critic…"
  },
  "https://arxiv.org/abs/1812.06162": {
   "site": "arXiv",
@@ -274,6 +741,13 @@
   "date": "2019-02",
   "description": "Fine-tuning large pre-trained models is an effective transfer mechanism in NLP. However, in the presence of many downstream tasks, fine-tuning is parameter inefficient: an entire new model is required for every task. As an alternative, we propose transfer with adapter modules. Adapter modules yield a compact and extensible model; they add only a few trainable parameters per task, and new tasks can be added without…"
  },
+ "https://arxiv.org/abs/1902.07208": {
+  "site": "arXiv",
+  "title": "Transfusion: Understanding Transfer Learning for Medical Imaging",
+  "authors": "Maithra Raghu, Chiyuan Zhang, Jon Kleinberg et al.",
+  "date": "2019-02",
+  "description": "Transfer learning from natural image datasets, particularly ImageNet, using standard large models and corresponding pretrained weights has become a de-facto method for deep learning applications to medical imaging. However, there are fundamental differences in data sizes, features and task specifications between natural image classification and the target medical tasks, and there is little understanding of the…"
+ },
  "https://arxiv.org/abs/1902.10186": {
   "site": "arXiv",
   "title": "Attention is not Explanation",
@@ -288,12 +762,19 @@
   "date": "2019-04",
   "description": "Despite considerable advancements with deep neural language models, the enigma of neural text degeneration persists when these models are tested as text generators. The counter-intuitive empirical observation is that even though the use of likelihood as training objective leads to high quality models for a broad range of language understanding tasks, using likelihood as a decoding objective leads to text that is…"
  },
- "https://arxiv.org/abs/1904.10509": {
+ "https://arxiv.org/abs/1904.11486": {
   "site": "arXiv",
-  "title": "Generating Long Sequences with Sparse Transformers",
-  "authors": "Rewon Child, Scott Gray, Alec Radford et al.",
+  "title": "Making Convolutional Networks Shift-Invariant Again",
+  "authors": "Richard Zhang",
   "date": "2019-04",
-  "description": "Transformers are powerful sequence models, but require time and memory that grows quadratically with the sequence length. In this paper we introduce sparse factorizations of the attention matrix which reduce this to $O(n \\sqrt{n})$. We also introduce a) a variation on architecture and initialization to train deeper networks, b) the recomputation of attention matrices to save memory, and c) fast attention kernels…"
+  "description": "Modern convolutional networks are not shift-invariant, as small input shifts or translations can cause drastic changes in the output. Commonly used downsampling methods, such as max-pooling, strided-convolution, and average-pooling, ignore the sampling theorem. The well-known signal processing fix is anti-aliasing by low-pass filtering before downsampling. However, simply inserting this module into deep networks…"
+ },
+ "https://arxiv.org/abs/1905.11946": {
+  "site": "arXiv",
+  "title": "EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks",
+  "authors": "Mingxing Tan, Quoc V. Le",
+  "date": "2019-05",
+  "description": "Convolutional Neural Networks (ConvNets) are commonly developed at a fixed resource budget, and then scaled up for better accuracy if more resources are available. In this paper, we systematically study model scaling and identify that carefully balancing network depth, width, and resolution can lead to better performance. Based on this observation, we propose a new scaling method that uniformly scales all…"
  },
  "https://arxiv.org/abs/1905.12322": {
   "site": "arXiv",
@@ -302,12 +783,12 @@
   "date": "2019-05",
   "description": "This paper presents the first comprehensive empirical study demonstrating the efficacy of the Brain Floating Point (BFLOAT16) half-precision format for Deep Learning training across image classification, speech recognition, language modeling, generative networks and industrial recommendation systems. BFLOAT16 is attractive for Deep Learning training for two reasons: the range of values it can represent is the same…"
  },
- "https://arxiv.org/abs/1908.03265": {
+ "https://arxiv.org/abs/1906.08253": {
   "site": "arXiv",
-  "title": "On the Variance of the Adaptive Learning Rate and Beyond",
-  "authors": "Liyuan Liu, Haoming Jiang, Pengcheng He et al.",
-  "date": "2019-08",
-  "description": "The learning rate warmup heuristic achieves remarkable success in stabilizing training, accelerating convergence and improving generalization for adaptive stochastic optimization algorithms like RMSprop and Adam. Here, we study its mechanism in details. Pursuing the theory behind warmup, we identify a problem of the adaptive learning rate (i.e., it has problematically large variance in the early stage), suggest…"
+  "title": "When to Trust Your Model: Model-Based Policy Optimization",
+  "authors": "Michael Janner, Justin Fu, Marvin Zhang et al.",
+  "date": "2019-06",
+  "description": "Designing effective model-based reinforcement learning algorithms is difficult because the ease of data generation must be weighed against the bias of model-generated data. In this paper, we study the role of model usage in policy optimization both theoretically and empirically. We first formulate and analyze a model-based reinforcement learning algorithm with a guarantee of monotonic improvement at each step. In…"
  },
  "https://arxiv.org/abs/1908.10084": {
   "site": "arXiv",
@@ -344,6 +825,13 @@
   "date": "2019-09",
   "description": "Increasing model size when pretraining natural language representations often results in improved performance on downstream tasks. However, at some point further model increases become harder due to GPU/TPU memory limitations and longer training times. To address these problems, we present two parameter-reduction techniques to lower memory consumption and increase the training speed of BERT. Comprehensive empirical…"
  },
+ "https://arxiv.org/abs/1910.00177": {
+  "site": "arXiv",
+  "title": "Advantage-Weighted Regression: Simple and Scalable Off-Policy Reinforcement Learning",
+  "authors": "Xue Bin Peng, Aviral Kumar, Grace Zhang et al.",
+  "date": "2019-10",
+  "description": "In this paper, we aim to develop a simple and scalable reinforcement learning algorithm that uses standard supervised learning methods as subroutines. Our goal is an algorithm that utilizes only simple and convergent maximum likelihood loss functions, while also being able to leverage off-policy data. Our proposed approach, which we refer to as advantage-weighted regression (AWR), consists of two standard…"
+ },
  "https://arxiv.org/abs/1910.02054": {
   "site": "arXiv",
   "title": "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models",
@@ -372,12 +860,12 @@
   "date": "2019-10",
   "description": "Transfer learning, where a model is first pre-trained on a data-rich task before being fine-tuned on a downstream task, has emerged as a powerful technique in natural language processing (NLP). The effectiveness of transfer learning has given rise to a diversity of approaches, methodology, and practice. In this paper, we explore the landscape of transfer learning techniques for NLP by introducing a unified…"
  },
- "https://arxiv.org/abs/1911.00359": {
+ "https://arxiv.org/abs/1910.13267": {
   "site": "arXiv",
-  "title": "CCNet: Extracting High Quality Monolingual Datasets from Web Crawl Data",
-  "authors": "Guillaume Wenzek, Marie-Anne Lachaux, Alexis Conneau et al.",
-  "date": "2019-11",
-  "description": "Pre-training text representations have led to significant improvements in many areas of natural language processing. The quality of these models benefits greatly from the size of the pretraining corpora as long as its quality is preserved. In this paper, we describe an automatic pipeline to extract massive high-quality monolingual datasets from Common Crawl for a variety of languages. Our pipeline follows the data…"
+  "title": "BPE-Dropout: Simple and Effective Subword Regularization",
+  "authors": "Ivan Provilkov, Dmitrii Emelianenko, Elena Voita",
+  "date": "2019-10",
+  "description": "Subword segmentation is widely used to address the open vocabulary problem in machine translation. The dominant approach to subword segmentation is Byte Pair Encoding (BPE), which keeps the most frequent words intact while splitting the rare ones into multiple tokens. While multiple segmentations are possible even with the same vocabulary, BPE splits words into unique sequences; this may prevent a model from better…"
  },
  "https://arxiv.org/abs/1911.02150": {
   "site": "arXiv",
@@ -428,6 +916,13 @@
   "date": "2020-02",
   "description": "Gated Linear Units (arXiv:1612.08083) consist of the component-wise product of two linear projections, one of which is first passed through a sigmoid function. Variations on GLU are possible, using different nonlinear (or even linear) functions in place of sigmoid. We test these variants in the feed-forward sublayers of the Transformer (arXiv:1706.03762) sequence-to-sequence model, and find that some of them yield…"
  },
+ "https://arxiv.org/abs/2002.05709": {
+  "site": "arXiv",
+  "title": "A Simple Framework for Contrastive Learning of Visual Representations",
+  "authors": "Ting Chen, Simon Kornblith, Mohammad Norouzi et al.",
+  "date": "2020-02",
+  "description": "This paper presents SimCLR: a simple framework for contrastive learning of visual representations. We simplify recently proposed contrastive self-supervised learning algorithms without requiring specialized architectures or a memory bank. In order to understand what enables the contrastive prediction tasks to learn useful representations, we systematically study the major components of our framework. We show that…"
+ },
  "https://arxiv.org/abs/2004.04906": {
   "site": "arXiv",
   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
@@ -442,6 +937,13 @@
   "date": "2020-04",
   "description": "Transformer-based models are unable to process long sequences due to their self-attention operation, which scales quadratically with the sequence length. To address this limitation, we introduce the Longformer with an attention mechanism that scales linearly with sequence length, making it easy to process documents of thousands of tokens or longer. Longformer's attention mechanism is a drop-in replacement for the…"
  },
+ "https://arxiv.org/abs/2004.07780": {
+  "site": "arXiv",
+  "title": "Shortcut Learning in Deep Neural Networks",
+  "authors": "Robert Geirhos, Jörn-Henrik Jacobsen, Claudio Michaelis et al.",
+  "date": "2020-04",
+  "description": "Deep learning has triggered the current rise of artificial intelligence and is the workhorse of today's machine intelligence. Numerous success stories have rapidly spread all over science, industry and society, but its limitations have only recently come into focus. In this perspective we seek to distill how many of deep learning's problems can be seen as different symptoms of the same underlying problem: shortcut…"
+ },
  "https://arxiv.org/abs/2004.10964": {
   "site": "arXiv",
   "title": "Don't Stop Pretraining: Adapt Language Models to Domains and Tasks",
@@ -449,12 +951,12 @@
   "date": "2020-04",
   "description": "Language models pretrained on text from a wide variety of sources form the foundation of today's NLP. In light of the success of these broad-coverage models, we investigate whether it is still helpful to tailor a pretrained model to the domain of a target task. We present a study across four domains (biomedical and computer science publications, news, and reviews) and eight classification tasks, showing that a…"
  },
- "https://arxiv.org/abs/2005.00247": {
+ "https://arxiv.org/abs/2005.01643": {
   "site": "arXiv",
-  "title": "AdapterFusion: Non-Destructive Task Composition for Transfer Learning",
-  "authors": "Jonas Pfeiffer, Aishwarya Kamath, Andreas Rücklé et al.",
+  "title": "Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems",
+  "authors": "Sergey Levine, Aviral Kumar, George Tucker et al.",
   "date": "2020-05",
-  "description": "Sequential fine-tuning and multi-task learning are methods aiming to incorporate knowledge from multiple tasks; however, they suffer from catastrophic forgetting and difficulties in dataset balancing. To address these shortcomings, we propose AdapterFusion, a new two stage learning algorithm that leverages knowledge from multiple tasks. First, in the knowledge extraction stage we learn task specific parameters…"
+  "description": "In this tutorial article, we aim to provide the reader with the conceptual tools needed to get started on research on offline reinforcement learning algorithms: reinforcement learning algorithms that utilize previously collected data, without additional online data collection. Offline reinforcement learning algorithms hold tremendous promise for making it possible to turn large datasets into powerful decision…"
  },
  "https://arxiv.org/abs/2005.11401": {
   "site": "arXiv",
@@ -463,6 +965,13 @@
   "date": "2020-05",
   "description": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions…"
  },
+ "https://arxiv.org/abs/2005.12872": {
+  "site": "arXiv",
+  "title": "End-to-End Object Detection with Transformers",
+  "authors": "Nicolas Carion, Francisco Massa, Gabriel Synnaeve et al.",
+  "date": "2020-05",
+  "description": "We present a new method that views object detection as a direct set prediction problem. Our approach streamlines the detection pipeline, effectively removing the need for many hand-designed components like a non-maximum suppression procedure or anchor generation that explicitly encode our prior knowledge about the task. The main ingredients of the new framework, called DEtection TRansformer or DETR, are a set-based…"
+ },
  "https://arxiv.org/abs/2005.14165": {
   "site": "arXiv",
   "title": "Language Models are Few-Shot Learners",
@@ -470,12 +979,26 @@
   "date": "2020-05",
   "description": "Recent work has demonstrated substantial gains on many NLP tasks and benchmarks by pre-training on a large corpus of text followed by fine-tuning on a specific task. While typically task-agnostic in architecture, this method still requires task-specific fine-tuning datasets of thousands or tens of thousands of examples. By contrast, humans can generally perform a new language task from only a few examples or from…"
  },
- "https://arxiv.org/abs/2006.10739": {
+ "https://arxiv.org/abs/2006.04779": {
   "site": "arXiv",
-  "title": "Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains",
-  "authors": "Matthew Tancik, Pratul P. Srinivasan, Ben Mildenhall et al.",
+  "title": "Conservative Q-Learning for Offline Reinforcement Learning",
+  "authors": "Aviral Kumar, Aurick Zhou, George Tucker et al.",
   "date": "2020-06",
-  "description": "We show that passing input points through a simple Fourier feature mapping enables a multilayer perceptron (MLP) to learn high-frequency functions in low-dimensional problem domains. These results shed light on recent advances in computer vision and graphics that achieve state-of-the-art results by using MLPs to represent complex 3D objects and scenes. Using tools from the neural tangent kernel (NTK) literature, we…"
+  "description": "Effectively leveraging large, previously collected datasets in reinforcement learning (RL) is a key challenge for large-scale real-world applications. Offline RL algorithms promise to learn effective policies from previously-collected, static datasets without further interaction. However, in practice, offline RL presents a major challenge, and standard off-policy RL methods can fail due to overestimation of values…"
+ },
+ "https://arxiv.org/abs/2006.07733": {
+  "site": "arXiv",
+  "title": "Bootstrap your own latent: A new approach to self-supervised Learning",
+  "authors": "Jean-Bastien Grill, Florian Strub, Florent Altché et al.",
+  "date": "2020-06",
+  "description": "We introduce Bootstrap Your Own Latent (BYOL), a new approach to self-supervised image representation learning. BYOL relies on two neural networks, referred to as online and target networks, that interact and learn from each other. From an augmented view of an image, we train the online network to predict the target network representation of the same image under a different augmented view. At the same time, we…"
+ },
+ "https://arxiv.org/abs/2006.11239": {
+  "site": "arXiv",
+  "title": "Denoising Diffusion Probabilistic Models",
+  "authors": "Jonathan Ho, Ajay Jain, Pieter Abbeel",
+  "date": "2020-06",
+  "description": "We present high quality image synthesis results using diffusion probabilistic models, a class of latent variable models inspired by considerations from nonequilibrium thermodynamics. Our best results are obtained by training on a weighted variational bound designed according to a novel connection between diffusion probabilistic models and denoising score matching with Langevin dynamics, and our models naturally…"
  },
  "https://arxiv.org/abs/2006.15704": {
   "site": "arXiv",
@@ -498,12 +1021,12 @@
   "date": "2020-06",
   "description": "Neural network scaling has been critical for improving the model quality in many real-world machine learning applications with vast amounts of training data and compute. Although this trend of scaling is affirmed to be a sure-fire approach for better model quality, there are challenges on the path such as the computation cost, ease of programming, and efficient implementation on parallel devices. GShard is a module…"
  },
- "https://arxiv.org/abs/2007.14062": {
+ "https://arxiv.org/abs/2008.02790": {
   "site": "arXiv",
-  "title": "Big Bird: Transformers for Longer Sequences",
-  "authors": "Manzil Zaheer, Guru Guruganesh, Avinava Dubey et al.",
-  "date": "2020-07",
-  "description": "Transformers-based models, such as BERT, have been one of the most successful deep learning models for NLP. Unfortunately, one of their core limitations is the quadratic dependency (mainly in terms of memory) on the sequence length due to their full attention mechanism. To remedy this, we propose, BigBird, a sparse attention mechanism that reduces this quadratic dependency to linear. We show that BigBird is a…"
+  "title": "Decoupling Exploration and Exploitation for Meta-Reinforcement Learning without Sacrifices",
+  "authors": "Evan Zheran Liu, Aditi Raghunathan, Percy Liang et al.",
+  "date": "2020-08",
+  "description": "The goal of meta-reinforcement learning (meta-RL) is to build agents that can quickly learn new tasks by leveraging prior experience on related tasks. Learning a new task often requires both exploring to gather task-relevant information and exploiting this information to solve the task. In principle, optimal exploration and exploitation can be learned end-to-end by simply maximizing task performance. However, such…"
  },
  "https://arxiv.org/abs/2009.03300": {
   "site": "arXiv",
@@ -511,6 +1034,27 @@
   "authors": "Dan Hendrycks, Collin Burns, Steven Basart et al.",
   "date": "2020-09",
   "description": "We propose a new test to measure a text model's multitask accuracy. The test covers 57 tasks including elementary mathematics, US history, computer science, law, and more. To attain high accuracy on this test, models must possess extensive world knowledge and problem solving ability. We find that while most recent models have near random-chance accuracy, the very largest GPT-3 model improves over random chance by…"
+ },
+ "https://arxiv.org/abs/2010.02502": {
+  "site": "arXiv",
+  "title": "Denoising Diffusion Implicit Models",
+  "authors": "Jiaming Song, Chenlin Meng, Stefano Ermon",
+  "date": "2020-10",
+  "description": "Denoising diffusion probabilistic models (DDPMs) have achieved high quality image generation without adversarial training, yet they require simulating a Markov chain for many steps to produce a sample. To accelerate sampling, we present denoising diffusion implicit models (DDIMs), a more efficient class of iterative implicit probabilistic models with the same training procedure as DDPMs. In DDPMs, the generative…"
+ },
+ "https://arxiv.org/abs/2010.11929": {
+  "site": "arXiv",
+  "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+  "authors": "Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov et al.",
+  "date": "2020-10",
+  "description": "While the Transformer architecture has become the de-facto standard for natural language processing tasks, its applications to computer vision remain limited. In vision, attention is either applied in conjunction with convolutional networks, or used to replace certain components of convolutional networks while keeping their overall structure in place. We show that this reliance on CNNs is not necessary and a pure…"
+ },
+ "https://arxiv.org/abs/2011.13456": {
+  "site": "arXiv",
+  "title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+  "authors": "Yang Song, Jascha Sohl-Dickstein, Diederik P. Kingma et al.",
+  "date": "2020-11",
+  "description": "Creating noise from data is easy; creating data from noise is generative modeling. We present a stochastic differential equation (SDE) that smoothly transforms a complex data distribution to a known prior distribution by slowly injecting noise, and a corresponding reverse-time SDE that transforms the prior distribution back into the data distribution by slowly removing the noise. Crucially, the reverse-time SDE…"
  },
  "https://arxiv.org/abs/2012.07805": {
   "site": "arXiv",
@@ -532,13 +1076,6 @@
   "authors": "Mor Geva, Roei Schuster, Jonathan Berant et al.",
   "date": "2020-12",
   "description": "Feed-forward layers constitute two-thirds of a transformer model's parameters, yet their role in the network remains under-explored. We show that feed-forward layers in transformer-based language models operate as key-value memories, where each key correlates with textual patterns in the training examples, and each value induces a distribution over the output vocabulary. Our experiments show that the learned…"
- },
- "https://arxiv.org/abs/2101.00027": {
-  "site": "arXiv",
-  "title": "The Pile: An 800GB Dataset of Diverse Text for Language Modeling",
-  "authors": "Leo Gao, Stella Biderman, Sid Black et al.",
-  "date": "2020-12",
-  "description": "Recent work has demonstrated that increased training dataset diversity improves general cross-domain knowledge and downstream generalization capability for large-scale language models. With this in mind, we present \\textit{the Pile}: an 825 GiB English text corpus targeted at training large-scale language models. The Pile is constructed from 22 diverse high-quality subsets -- both existing and newly constructed --…"
  },
  "https://arxiv.org/abs/2101.00190": {
   "site": "arXiv",
@@ -575,6 +1112,13 @@
   "date": "2021-02",
   "description": "We show the formal equivalence of linearised self-attention mechanisms and fast weight controllers from the early '90s, where a ``slow\" neural net learns by gradient descent to program the ``fast weights\" of another net through sequences of elementary programming instructions which are additive outer products of self-invented activation patterns (today called keys and values). Such Fast Weight Programmers (FWPs)…"
  },
+ "https://arxiv.org/abs/2103.00020": {
+  "site": "arXiv",
+  "title": "Learning Transferable Visual Models From Natural Language Supervision",
+  "authors": "Alec Radford, Jong Wook Kim, Chris Hallacy et al.",
+  "date": "2021-02",
+  "description": "State-of-the-art computer vision systems are trained to predict a fixed set of predetermined object categories. This restricted form of supervision limits their generality and usability since additional labeled data is needed to specify any other visual concept. Learning directly from raw text about images is a promising alternative which leverages a much broader source of supervision. We demonstrate that the…"
+ },
  "https://arxiv.org/abs/2104.04473": {
   "site": "arXiv",
   "title": "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM",
@@ -602,6 +1146,20 @@
   "authors": "Jianlin Su, Yu Lu, Shengfeng Pan et al.",
   "date": "2021-04",
   "description": "Position encoding recently has shown effective in the transformer architecture. It enables valuable supervision for dependency modeling between elements at different positions of the sequence. In this paper, we first investigate various methods to integrate positional information into the learning process of transformer-based language models. Then, we propose a novel method named Rotary Position Embedding(RoPE) to…"
+ },
+ "https://arxiv.org/abs/2104.14294": {
+  "site": "arXiv",
+  "title": "Emerging Properties in Self-Supervised Vision Transformers",
+  "authors": "Mathilde Caron, Hugo Touvron, Ishan Misra et al.",
+  "date": "2021-04",
+  "description": "In this paper, we question if self-supervised learning provides new properties to Vision Transformer (ViT) that stand out compared to convolutional networks (convnets). Beyond the fact that adapting self-supervised methods to this architecture works particularly well, we make the following observations: first, self-supervised ViT features contain explicit information about the semantic segmentation of an image,…"
+ },
+ "https://arxiv.org/abs/2106.06860": {
+  "site": "arXiv",
+  "title": "A Minimalist Approach to Offline Reinforcement Learning",
+  "authors": "Scott Fujimoto, Shixiang Shane Gu",
+  "date": "2021-06",
+  "description": "Offline reinforcement learning (RL) defines the task of learning from a fixed batch of data. Due to errors in value estimation from out-of-distribution actions, most offline RL algorithms take the approach of constraining or regularizing the policy with the actions contained in the dataset. Built on pre-existing RL algorithms, modifications to make an RL algorithm work offline comes at the cost of additional…"
  },
  "https://arxiv.org/abs/2106.09685": {
   "site": "arXiv",
@@ -631,12 +1189,26 @@
   "date": "2021-08",
   "description": "Since the introduction of the transformer model by Vaswani et al. (2017), a fundamental question has yet to be answered: how does a model achieve extrapolation at inference time for sequences that are longer than it saw during training? We first show that extrapolation can be enabled by simply changing the position representation method, though we find that current methods do not allow for efficient extrapolation.…"
  },
+ "https://arxiv.org/abs/2108.13264": {
+  "site": "arXiv",
+  "title": "Deep Reinforcement Learning at the Edge of the Statistical Precipice",
+  "authors": "Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro et al.",
+  "date": "2021-08",
+  "description": "Deep reinforcement learning (RL) algorithms are predominantly evaluated by comparing their relative performance on a large suite of tasks. Most published results on deep RL benchmarks compare point estimates of aggregate performance such as mean and median scores across tasks, ignoring the statistical uncertainty implied by the use of a finite number of training runs. Beginning with the Arcade Learning Environment…"
+ },
  "https://arxiv.org/abs/2110.04366": {
   "site": "arXiv",
   "title": "Towards a Unified View of Parameter-Efficient Transfer Learning",
   "authors": "Junxian He, Chunting Zhou, Xuezhe Ma et al.",
   "date": "2021-10",
   "description": "Fine-tuning large pre-trained language models on downstream tasks has become the de-facto learning paradigm in NLP. However, conventional approaches fine-tune all the parameters of the pre-trained model, which becomes prohibitive as the model size and the number of tasks grow. Recent work has proposed a variety of parameter-efficient transfer learning methods that only fine-tune a small number of (extra) parameters…"
+ },
+ "https://arxiv.org/abs/2110.06169": {
+  "site": "arXiv",
+  "title": "Offline Reinforcement Learning with Implicit Q-Learning",
+  "authors": "Ilya Kostrikov, Ashvin Nair, Sergey Levine",
+  "date": "2021-10",
+  "description": "Offline reinforcement learning requires reconciling two conflicting aims: learning a policy that improves over the behavior policy that collected the dataset, while at the same time minimizing the deviation from the behavior policy so as to avoid errors due to distributional shift. This trade-off is critical, because most current offline reinforcement learning methods need to query the value of unseen actions…"
  },
  "https://arxiv.org/abs/2110.08193": {
   "site": "arXiv",
@@ -659,12 +1231,33 @@
   "date": "2021-10",
   "description": "A central goal of sequence modeling is designing a single principled model that can address sequence data across a range of modalities and tasks, particularly on long-range dependencies. Although conventional models including RNNs, CNNs, and Transformers have specialized variants for capturing long dependencies, they still struggle to scale to very long sequences of $10000$ or more steps. A promising recent…"
  },
+ "https://arxiv.org/abs/2111.06377": {
+  "site": "arXiv",
+  "title": "Masked Autoencoders Are Scalable Vision Learners",
+  "authors": "Kaiming He, Xinlei Chen, Saining Xie et al.",
+  "date": "2021-11",
+  "description": "This paper shows that masked autoencoders (MAE) are scalable self-supervised learners for computer vision. Our MAE approach is simple: we mask random patches of the input image and reconstruct the missing pixels. It is based on two core designs. First, we develop an asymmetric encoder-decoder architecture, with an encoder that operates only on the visible subset of patches (without mask tokens), along with a…"
+ },
+ "https://arxiv.org/abs/2112.10752": {
+  "site": "arXiv",
+  "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+  "authors": "Robin Rombach, Andreas Blattmann, Dominik Lorenz et al.",
+  "date": "2021-12",
+  "description": "By decomposing the image formation process into a sequential application of denoising autoencoders, diffusion models (DMs) achieve state-of-the-art synthesis results on image data and beyond. Additionally, their formulation allows for a guiding mechanism to control the image generation process without retraining. However, since these models typically operate directly in pixel space, optimization of powerful DMs…"
+ },
  "https://arxiv.org/abs/2112.11446": {
   "site": "arXiv",
   "title": "Scaling Language Models: Methods, Analysis & Insights from Training Gopher",
   "authors": "Jack W. Rae, Sebastian Borgeaud, Trevor Cai et al.",
   "date": "2021-12",
   "description": "Language modelling provides a step towards intelligent communication systems by harnessing large repositories of written human knowledge to better predict and understand the world. In this paper, we present an analysis of Transformer-based language model performance across a wide range of model scales -- from models with tens of millions of parameters up to a 280 billion parameter model called Gopher. These models…"
+ },
+ "https://arxiv.org/abs/2201.03545": {
+  "site": "arXiv",
+  "title": "A ConvNet for the 2020s",
+  "authors": "Zhuang Liu, Hanzi Mao, Chao-Yuan Wu et al.",
+  "date": "2022-01",
+  "description": "The \"Roaring 20s\" of visual recognition began with the introduction of Vision Transformers (ViTs), which quickly superseded ConvNets as the state-of-the-art image classification model. A vanilla ViT, on the other hand, faces difficulties when applied to general computer vision tasks such as object detection and semantic segmentation. It is the hierarchical Transformers (e.g., Swin Transformers) that reintroduced…"
  },
  "https://arxiv.org/abs/2201.11903": {
   "site": "arXiv",
@@ -750,6 +1343,13 @@
   "date": "2022-03",
   "description": "We investigate the optimal model size and number of tokens for training a transformer language model under a given compute budget. We find that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant. By training over 400 language models ranging from 70 million to over 16 billion parameters on 5 to…"
  },
+ "https://arxiv.org/abs/2204.01691": {
+  "site": "arXiv",
+  "title": "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances",
+  "authors": "Michael Ahn, Anthony Brohan, Noah Brown et al.",
+  "date": "2022-04",
+  "description": "Large language models can encode a wealth of semantic knowledge about the world. Such knowledge could be extremely useful to robots aiming to act upon high-level, temporally extended instructions expressed in natural language. However, a significant weakness of language models is that they lack real-world experience, which makes it difficult to leverage them for decision making within a given embodiment. For…"
+ },
  "https://arxiv.org/abs/2204.02311": {
   "site": "arXiv",
   "title": "PaLM: Scaling Language Modeling with Pathways",
@@ -799,6 +1399,13 @@
   "date": "2022-07",
   "description": "Transformer-based models show their effectiveness across multiple domains and tasks. The self-attention allows to combine information from all sequence elements into context-aware representations. However, global and local information has to be stored mostly in the same element-wise representations. Moreover, the length of an input sequence is limited by quadratic computational complexity of self-attention. In this…"
  },
+ "https://arxiv.org/abs/2207.12598": {
+  "site": "arXiv",
+  "title": "Classifier-Free Diffusion Guidance",
+  "authors": "Jonathan Ho, Tim Salimans",
+  "date": "2022-07",
+  "description": "Classifier guidance is a recently introduced method to trade off mode coverage and sample fidelity in conditional diffusion models post training, in the same spirit as low temperature sampling or truncation in other types of generative models. Classifier guidance combines the score estimate of a diffusion model with the gradient of an image classifier and thereby requires training an image classifier separate from…"
+ },
  "https://arxiv.org/abs/2208.07339": {
   "site": "arXiv",
   "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
@@ -833,6 +1440,13 @@
   "authors": "Aohan Zeng, Xiao Liu, Zhengxiao Du et al.",
   "date": "2022-10",
   "description": "We introduce GLM-130B, a bilingual (English and Chinese) pre-trained language model with 130 billion parameters. It is an attempt to open-source a 100B-scale model at least as good as GPT-3 (davinci) and unveil how models of such a scale can be successfully pre-trained. Over the course of this effort, we face numerous unexpected technical and engineering challenges, particularly on loss spikes and divergence. In…"
+ },
+ "https://arxiv.org/abs/2210.02747": {
+  "site": "arXiv",
+  "title": "Flow Matching for Generative Modeling",
+  "authors": "Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu et al.",
+  "date": "2022-10",
+  "description": "We introduce a new paradigm for generative modeling built on Continuous Normalizing Flows (CNFs), allowing us to train CNFs at unprecedented scale. Specifically, we present the notion of Flow Matching (FM), a simulation-free approach for training CNFs based on regressing vector fields of fixed conditional probability paths. Flow Matching is compatible with a general family of Gaussian probability paths for…"
  },
  "https://arxiv.org/abs/2210.03629": {
   "site": "arXiv",
@@ -904,6 +1518,20 @@
   "date": "2022-12",
   "description": "As AI systems become more capable, we would like to enlist their help to supervise other AIs. We experiment with methods for training a harmless AI assistant through self-improvement, without any human labels identifying harmful outputs. The only human oversight is provided through a list of rules or principles, and so we refer to the method as 'Constitutional AI'. The process involves both a supervised learning…"
  },
+ "https://arxiv.org/abs/2212.09748": {
+  "site": "arXiv",
+  "title": "Scalable Diffusion Models with Transformers",
+  "authors": "William Peebles, Saining Xie",
+  "date": "2022-12",
+  "description": "We explore a new class of diffusion models based on the transformer architecture. We train latent diffusion models of images, replacing the commonly-used U-Net backbone with a transformer that operates on latent patches. We analyze the scalability of our Diffusion Transformers (DiTs) through the lens of forward pass complexity as measured by Gflops. We find that DiTs with higher Gflops -- through increased…"
+ },
+ "https://arxiv.org/abs/2301.04104": {
+  "site": "arXiv",
+  "title": "Mastering Diverse Domains through World Models",
+  "authors": "Danijar Hafner, Jurgis Pasukonis, Jimmy Ba et al.",
+  "date": "2023-01",
+  "description": "Developing a general algorithm that learns to solve tasks across a wide range of applications has been a fundamental challenge in artificial intelligence. Although current reinforcement learning algorithms can be readily applied to tasks similar to what they have been developed for, configuring them for new application domains requires significant human expertise and experimentation. We present DreamerV3, a general…"
+ },
  "https://arxiv.org/abs/2302.01318": {
   "site": "arXiv",
   "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
@@ -917,13 +1545,6 @@
   "authors": "Timo Schick, Jane Dwivedi-Yu, Roberto Dessì et al.",
   "date": "2023-02",
   "description": "Language models (LMs) exhibit remarkable abilities to solve new tasks from just a few examples or textual instructions, especially at scale. They also, paradoxically, struggle with basic functionality, such as arithmetic or factual lookup, where much simpler and smaller models excel. In this paper, we show that LMs can teach themselves to use external tools via simple APIs and achieve the best of both worlds. We…"
- },
- "https://arxiv.org/abs/2302.05442": {
-  "site": "arXiv",
-  "title": "Scaling Vision Transformers to 22 Billion Parameters",
-  "authors": "Mostafa Dehghani, Josip Djolonga, Basil Mustafa et al.",
-  "date": "2023-02",
-  "description": "The scaling of Transformers has driven breakthrough capabilities for language models. At present, the largest large language models (LLMs) contain upwards of 100B parameters. Vision Transformers (ViT) have introduced the same architecture to image and video modelling, but these have not yet been successfully scaled to nearly the same degree; the largest dense ViT contains 4B parameters (Chen et al., 2022). We…"
  },
  "https://arxiv.org/abs/2302.12173": {
   "site": "arXiv",
@@ -939,12 +1560,26 @@
   "date": "2023-02",
   "description": "We introduce LLaMA, a collection of foundation language models ranging from 7B to 65B parameters. We train our models on trillions of tokens, and show that it is possible to train state-of-the-art models using publicly available datasets exclusively, without resorting to proprietary and inaccessible datasets. In particular, LLaMA-13B outperforms GPT-3 (175B) on most benchmarks, and LLaMA-65B is competitive with the…"
  },
+ "https://arxiv.org/abs/2303.01469": {
+  "site": "arXiv",
+  "title": "Consistency Models",
+  "authors": "Yang Song, Prafulla Dhariwal, Mark Chen et al.",
+  "date": "2023-03",
+  "description": "Diffusion models have significantly advanced the fields of image, audio, and video generation, but they depend on an iterative sampling process that causes slow generation. To overcome this limitation, we propose consistency models, a new family of models that generate high quality samples by directly mapping noise to data. They support fast one-step generation by design, while still allowing multistep sampling to…"
+ },
  "https://arxiv.org/abs/2303.03846": {
   "site": "arXiv",
   "title": "Larger language models do in-context learning differently",
   "authors": "Jerry Wei, Jason Wei, Yi Tay et al.",
   "date": "2023-03",
   "description": "We study how in-context learning (ICL) in language models is affected by semantic priors versus input-label mappings. We investigate two setups-ICL with flipped labels and ICL with semantically-unrelated labels-across various model families (GPT-3, InstructGPT, Codex, PaLM, and Flan-PaLM). First, experiments on ICL with flipped labels show that overriding semantic priors is an emergent ability of model scale. While…"
+ },
+ "https://arxiv.org/abs/2303.04137": {
+  "site": "arXiv",
+  "title": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion",
+  "authors": "Cheng Chi, Zhenjia Xu, Siyuan Feng et al.",
+  "date": "2023-03",
+  "description": "This paper introduces Diffusion Policy, a new way of generating robot behavior by representing a robot's visuomotor policy as a conditional denoising diffusion process. We benchmark Diffusion Policy across 12 different tasks from 4 different robot manipulation benchmarks and find that it consistently outperforms existing state-of-the-art robot learning methods with an average improvement of 46.9%. Diffusion Policy…"
  },
  "https://arxiv.org/abs/2303.06296": {
   "site": "arXiv",
@@ -981,12 +1616,12 @@
   "date": "2023-03",
   "description": "The use of NLP in the realm of financial technology is broad and complex, with applications ranging from sentiment analysis and named entity recognition to question answering. Large Language Models (LLMs) have been shown to be effective on a variety of tasks; however, no LLM specialized for the financial domain has been reported in literature. In this work, we present BloombergGPT, a 50 billion parameter language…"
  },
- "https://arxiv.org/abs/2304.03208": {
+ "https://arxiv.org/abs/2304.02643": {
   "site": "arXiv",
-  "title": "Cerebras-GPT: Open Compute-Optimal Language Models Trained on the Cerebras Wafer-Scale Cluster",
-  "authors": "Nolan Dey, Gurpreet Gosal, Zhiming et al.",
+  "title": "Segment Anything",
+  "authors": "Alexander Kirillov, Eric Mintun, Nikhila Ravi et al.",
   "date": "2023-04",
-  "description": "We study recent research advances that improve large language models through efficient pre-training and scaling, and open datasets and tools. We combine these advances to introduce Cerebras-GPT, a family of open compute-optimal language models scaled from 111M to 13B parameters. We train Cerebras-GPT models on the Eleuther Pile dataset following DeepMind Chinchilla scaling rules for efficient pre-training (highest…"
+  "description": "We introduce the Segment Anything (SA) project: a new task, model, and dataset for image segmentation. Using our efficient model in a data collection loop, we built the largest segmentation dataset to date (by far), with over 1 billion masks on 11M licensed and privacy respecting images. The model is designed and trained to be promptable, so it can transfer zero-shot to new image distributions and tasks. We…"
  },
  "https://arxiv.org/abs/2304.08485": {
   "site": "arXiv",
@@ -1002,12 +1637,26 @@
   "date": "2023-04",
   "description": "It is widely acknowledged that large models have the potential to deliver superior performance across a broad range of domains. Despite the remarkable progress made in the field of machine learning systems research, which has enabled the development and exploration of large models, such abilities remain confined to a small group of advanced users and industry leaders, resulting in an implicit technical barrier for…"
  },
+ "https://arxiv.org/abs/2304.13705": {
+  "site": "arXiv",
+  "title": "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware",
+  "authors": "Tony Z. Zhao, Vikash Kumar, Sergey Levine et al.",
+  "date": "2023-04",
+  "description": "Fine manipulation tasks, such as threading cable ties or slotting a battery, are notoriously difficult for robots because they require precision, careful coordination of contact forces, and closed-loop visual feedback. Performing these tasks typically requires high-end robots, accurate sensors, or careful calibration, which can be expensive and difficult to set up. Can learning enable low-cost and imprecise…"
+ },
  "https://arxiv.org/abs/2304.15004": {
   "site": "arXiv",
   "title": "Are Emergent Abilities of Large Language Models a Mirage?",
   "authors": "Rylan Schaeffer, Brando Miranda, Sanmi Koyejo",
   "date": "2023-04",
   "description": "Recent work claims that large language models display emergent abilities, abilities not present in smaller-scale models that are present in larger-scale models. What makes emergent abilities intriguing is two-fold: their sharpness, transitioning seemingly instantaneously from not present to present, and their unpredictability, appearing at seemingly unforeseeable model scales. Here, we present an alternative…"
+ },
+ "https://arxiv.org/abs/2305.01210": {
+  "site": "arXiv",
+  "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation",
+  "authors": "Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang et al.",
+  "date": "2023-05",
+  "description": "Program synthesis has been long studied with recent approaches focused on directly using the power of Large Language Models (LLMs) to generate code. Programming benchmarks, with curated synthesis problems and test-cases, are used to measure the performance of various LLMs on code synthesis. However, these test-cases can be limited in both quantity and quality for fully assessing the functional correctness of the…"
  },
  "https://arxiv.org/abs/2305.07759": {
   "site": "arXiv",
@@ -1170,6 +1819,13 @@
   "date": "2023-07",
   "description": "Because \"out-of-the-box\" large language models are capable of generating a great deal of objectionable content, recent work has focused on aligning these models in an attempt to prevent undesirable generation. While there has been some success at circumventing these measures -- so-called \"jailbreaks\" against LLMs -- these attacks have required significant human ingenuity and are brittle in practice. In this paper,…"
  },
+ "https://arxiv.org/abs/2307.15217": {
+  "site": "arXiv",
+  "title": "Open Problems and Fundamental Limitations of Reinforcement Learning from Human Feedback",
+  "authors": "Stephen Casper, Xander Davies, Claudia Shi et al.",
+  "date": "2023-07",
+  "description": "Reinforcement learning from human feedback (RLHF) is a technique for training AI systems to align with human goals. RLHF has emerged as the central method used to finetune state-of-the-art large language models (LLMs). Despite this popularity, there has been relatively little public work systematizing its flaws. In this paper, we (1) survey open problems and fundamental limitations of RLHF and related methods; (2)…"
+ },
  "https://arxiv.org/abs/2308.04014": {
   "site": "arXiv",
   "title": "Continual Pre-Training of Large Language Models: How to (re)warm your model?",
@@ -1183,13 +1839,6 @@
   "authors": "Baptiste Rozière, Jonas Gehring, Fabian Gloeckle et al.",
   "date": "2023-08",
   "description": "We release Code Llama, a family of large language models for code based on Llama 2 providing state-of-the-art performance among open models, infilling capabilities, support for large input contexts, and zero-shot instruction following ability for programming tasks. We provide multiple flavors to cover a wide range of applications: foundation models (Code Llama), Python specializations (Code Llama - Python), and…"
- },
- "https://arxiv.org/abs/2308.16369": {
-  "site": "arXiv",
-  "title": "SARATHI: Efficient LLM Inference by Piggybacking Decodes with Chunked Prefills",
-  "authors": "Amey Agrawal, Ashish Panwar, Jayashree Mohan et al.",
-  "date": "2023-08",
-  "description": "Large Language Model (LLM) inference consists of two distinct phases - prefill phase which processes the input prompt and decode phase which generates output tokens autoregressively. While the prefill phase effectively saturates GPU compute at small batch sizes, the decode phase results in low compute utilization as it generates one token at a time per request. The varying prefill and decode times also lead to…"
  },
  "https://arxiv.org/abs/2309.00071": {
   "site": "arXiv",
@@ -1225,13 +1874,6 @@
   "authors": "Sam Ade Jacobs, Masahiro Tanaka, Chengming Zhang et al.",
   "date": "2023-09",
   "description": "Computation in a typical Transformer-based large language model (LLM) can be characterized by batch size, hidden dimension, number of layers, and sequence length. Until now, system works for accelerating LLM training have focused on the first three dimensions: data parallelism for batch size, tensor parallelism for hidden size and pipeline parallelism for model depth or layers. These widely studied forms of…"
- },
- "https://arxiv.org/abs/2309.16039": {
-  "site": "arXiv",
-  "title": "Effective Long-Context Scaling of Foundation Models",
-  "authors": "Wenhan Xiong, Jingyu Liu, Igor Molybog et al.",
-  "date": "2023-09",
-  "description": "We present a series of long-context LLMs that support effective context windows of up to 32,768 tokens. Our model series are built through continual pretraining from Llama 2 with longer training sequences and on a dataset where long texts are upsampled. We perform extensive evaluation on language modeling, synthetic context probing tasks, and a wide range of research benchmarks. On research benchmarks, our models…"
  },
  "https://arxiv.org/abs/2309.17453": {
   "site": "arXiv",
@@ -1316,6 +1958,27 @@
   "authors": "Ying Sheng, Shiyi Cao, Dacheng Li et al.",
   "date": "2023-11",
   "description": "The \"pretrain-then-finetune\" paradigm is commonly adopted in the deployment of large language models. Low-Rank Adaptation (LoRA), a parameter-efficient fine-tuning method, is often employed to adapt a base model to a multitude of tasks, resulting in a substantial collection of LoRA adapters derived from one base model. We observe that this paradigm presents significant opportunities for batched inference during…"
+ },
+ "https://arxiv.org/abs/2311.07911": {
+  "site": "arXiv",
+  "title": "Instruction-Following Evaluation for Large Language Models",
+  "authors": "Jeffrey Zhou, Tianjian Lu, Swaroop Mishra et al.",
+  "date": "2023-11",
+  "description": "One core capability of Large Language Models (LLMs) is to follow natural language instructions. However, the evaluation of such abilities is not standardized: Human evaluations are expensive, slow, and not objectively reproducible, while LLM-based auto-evaluation is potentially biased or limited by the ability of the evaluator LLM. To overcome these issues, we introduce Instruction-Following Eval (IFEval) for large…"
+ },
+ "https://arxiv.org/abs/2311.08105": {
+  "site": "arXiv",
+  "title": "DiLoCo: Distributed Low-Communication Training of Language Models",
+  "authors": "Arthur Douillard, Qixuan Feng, Andrei A. Rusu et al.",
+  "date": "2023-11",
+  "description": "Large language models (LLM) have become a critical component in many applications of machine learning. However, standard approaches to training LLM require a large number of tightly interconnected accelerators, with devices exchanging gradients and other intermediate states at each optimization step. While it is difficult to build and maintain a single computing cluster hosting many accelerators, it might be easier…"
+ },
+ "https://arxiv.org/abs/2311.12022": {
+  "site": "arXiv",
+  "title": "GPQA: A Graduate-Level Google-Proof Q&A Benchmark",
+  "authors": "David Rein, Betty Li Hou, Asa Cooper Stickland et al.",
+  "date": "2023-11",
+  "description": "We present GPQA, a challenging dataset of 448 multiple-choice questions written by domain experts in biology, physics, and chemistry. We ensure that the questions are high-quality and extremely difficult: experts who have or are pursuing PhDs in the corresponding domains reach 65% accuracy (74% when discounting clear mistakes the experts identified in retrospect), while highly skilled non-expert validators only…"
  },
  "https://arxiv.org/abs/2311.14648": {
   "site": "arXiv",
@@ -1457,13 +2120,6 @@
   "date": "2024-02",
   "description": "This paper addresses the growing need for efficient large language models (LLMs) on mobile devices, driven by increasing cloud costs and latency concerns. We focus on designing top-quality LLMs with fewer than a billion parameters, a practical choice for mobile deployment. Contrary to prevailing belief emphasizing the pivotal role of data and parameter quantity in determining model quality, our investigation…"
  },
- "https://arxiv.org/abs/2403.02310": {
-  "site": "arXiv",
-  "title": "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve",
-  "authors": "Amey Agrawal, Nitin Kedia, Ashish Panwar et al.",
-  "date": "2024-03",
-  "description": "Each LLM serving request goes through two phases. The first is prefill which processes the entire input prompt and produces the first output token and the second is decode which generates the rest of output tokens, one-at-a-time. Prefill iterations have high latency but saturate GPU compute due to parallel processing of the input prompt. In contrast, decode iterations have low latency but also low compute…"
- },
  "https://arxiv.org/abs/2403.04132": {
   "site": "arXiv",
   "title": "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference",
@@ -1590,6 +2246,13 @@
   "date": "2024-05",
   "description": "While Transformers have been the main architecture behind deep learning's success in language modeling, state-space models (SSMs) such as Mamba have recently been shown to match or outperform Transformers at small to medium scale. We show that these families of models are actually quite closely related, and develop a rich framework of theoretical connections between SSMs and variants of attention, connected through…"
  },
+ "https://arxiv.org/abs/2406.01574": {
+  "site": "arXiv",
+  "title": "MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark",
+  "authors": "Yubo Wang, Xueguang Ma, Ge Zhang et al.",
+  "date": "2024-06",
+  "description": "In the age of large-scale language models, benchmarks like the Massive Multitask Language Understanding (MMLU) have been pivotal in pushing the boundaries of what AI can achieve in language comprehension and reasoning across diverse domains. However, as models continue to improve, their performance on these benchmarks has begun to plateau, making it increasingly difficult to discern differences in model…"
+ },
  "https://arxiv.org/abs/2406.12045": {
   "site": "arXiv",
   "title": "$τ$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
@@ -1603,6 +2266,13 @@
   "authors": "Guilherme Penedo, Hynek Kydlíček, Loubna Ben allal et al.",
   "date": "2024-06",
   "description": "The performance of a large language model (LLM) depends heavily on the quality and size of its pretraining dataset. However, the pretraining datasets for state-of-the-art open LLMs like Llama 3 and Mixtral are not publicly available and very little is known about how they were created. In this work, we introduce FineWeb, a 15-trillion token dataset derived from 96 Common Crawl snapshots that produces…"
+ },
+ "https://arxiv.org/abs/2406.19314": {
+  "site": "arXiv",
+  "title": "LiveBench: A Challenging, Contamination-Limited LLM Benchmark",
+  "authors": "Colin White, Samuel Dooley, Manley Roberts et al.",
+  "date": "2024-06",
+  "description": "Test set contamination, wherein test data from a benchmark ends up in a newer model's training set, is a well-documented obstacle for fair LLM evaluation and can quickly render benchmarks obsolete. To mitigate this, many recent benchmarks crowdsource new prompts and evaluations from human or LLM judges; however, these can introduce significant biases, and break down when scoring hard questions. In this work, we…"
  },
  "https://arxiv.org/abs/2407.00079": {
   "site": "arXiv",
@@ -1681,6 +2351,20 @@
   "date": "2024-11",
   "description": "Language model post-training is applied to refine behaviors and unlock new skills across a wide range of recent language models, but open recipes for applying these techniques lag behind proprietary ones. The underlying training data and recipes for post-training are simultaneously the most important pieces of the puzzle and the portion with the least transparency. To bridge this gap, we introduce Tulu 3, a family…"
  },
+ "https://arxiv.org/abs/2412.01152": {
+  "site": "arXiv",
+  "title": "INTELLECT-1 Technical Report",
+  "authors": "Sami Jaghouar, Jack Min Ong, Manveer Basra et al.",
+  "date": "2024-12",
+  "description": "In this report, we introduce INTELLECT-1, the first 10 billion parameter language model collaboratively trained across the globe, demonstrating that large-scale model training is no longer confined to large corporations but can be achieved through a distributed, community-driven approach. INTELLECT-1 was trained on 1 trillion tokens using up to 14 concurrent nodes distributed across 3 continents, with contributions…"
+ },
+ "https://arxiv.org/abs/2412.05265": {
+  "site": "arXiv",
+  "title": "Reinforcement Learning: An Overview",
+  "authors": "Kevin Murphy",
+  "date": "2024-12",
+  "description": "This manuscript gives a big-picture, up-to-date overview of the field of (deep) reinforcement learning and sequential decision making, covering value-based methods, policy-based methods, model-based methods, multi-agent RL, LLMs and RL, and various other topics (e.g., offline RL, hierarchical RL, intrinsic reward). It also includes some code snippets for training LLMs with RL."
+ },
  "https://arxiv.org/abs/2412.06464": {
   "site": "arXiv",
   "title": "Gated Delta Networks: Improving Mamba2 with Delta Rule",
@@ -1737,6 +2421,20 @@
   "date": "2025-01",
   "description": "General reasoning represents a long-standing and formidable challenge in artificial intelligence. Recent breakthroughs, exemplified by large language models (LLMs) and chain-of-thought prompting, have achieved considerable success on foundational reasoning tasks. However, this success is heavily contingent upon extensive human-annotated demonstrations, and models' capabilities are still insufficient for more…"
  },
+ "https://arxiv.org/abs/2501.14249": {
+  "site": "arXiv",
+  "title": "Humanity's Last Exam",
+  "authors": "Long Phan, Alice Gatti, Ziwen Han et al.",
+  "date": "2025-01",
+  "description": "Benchmarks are important tools for tracking the rapid advancements in large language model (LLM) capabilities. However, benchmarks are not keeping pace in difficulty: LLMs now achieve over 90\\% accuracy on popular benchmarks like MMLU, limiting informed measurement of state-of-the-art LLM capabilities. In response, we introduce Humanity's Last Exam (HLE), a multi-modal benchmark at the frontier of human knowledge,…"
+ },
+ "https://arxiv.org/abs/2501.18512": {
+  "site": "arXiv",
+  "title": "Streaming DiLoCo with overlapping communication: Towards a Distributed Free Lunch",
+  "authors": "Arthur Douillard, Yanislav Donchev, Keith Rush et al.",
+  "date": "2025-01",
+  "description": "Training of large language models (LLMs) is typically distributed across a large number of accelerators to reduce training time. Since internal states and parameter gradients need to be exchanged at each and every single gradient step, all devices need to be co-located using low-latency high-bandwidth communication links to support the required high volume of exchanged bits. Recently, distributed algorithms like…"
+ },
  "https://arxiv.org/abs/2501.19393": {
   "site": "arXiv",
   "title": "s1: Simple test-time scaling",
@@ -1758,12 +2456,12 @@
   "date": "2025-02",
   "description": "Recently, the Muon optimizer based on matrix orthogonalization has demonstrated strong results in training small-scale language models, but the scalability to larger models has not been proven. We identify two crucial techniques for scaling up Muon: (1) adding weight decay and (2) carefully adjusting the per-parameter update scale. These techniques allow Muon to work out-of-the-box on large-scale training without…"
  },
- "https://arxiv.org/abs/2503.01840": {
+ "https://arxiv.org/abs/2503.09799": {
   "site": "arXiv",
-  "title": "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test",
-  "authors": "Yuhui Li, Fangyun Wei, Chao Zhang et al.",
+  "title": "Communication-Efficient Language Model Training Scales Reliably and Robustly: Scaling Laws for DiLoCo",
+  "authors": "Zachary Charles, Gabriel Teston, Lucio Dery et al.",
   "date": "2025-03",
-  "description": "The sequential nature of modern LLMs makes them expensive and slow, and speculative sampling has proven to be an effective solution to this problem. Methods like EAGLE perform autoregression at the feature level, reusing top-layer features from the target model to achieve better results than vanilla speculative sampling. A growing trend in the LLM community is scaling up training data to improve model intelligence…"
+  "description": "As we scale to more massive machine learning models, the frequent synchronization demands inherent in data-parallel approaches create significant slowdowns, posing a critical challenge to further scaling. Recent work develops an approach (DiLoCo) that relaxes synchronization demands without compromising model quality. However, these works do not carefully analyze how DiLoCo's behavior changes with model size. In…"
  },
  "https://arxiv.org/abs/2503.14476": {
   "site": "arXiv",
@@ -1793,12 +2491,26 @@
   "date": "2025-03",
   "description": "DeepSeek-R1-Zero has shown that reinforcement learning (RL) at scale can directly enhance the reasoning capabilities of LLMs without supervised fine-tuning. In this work, we critically examine R1-Zero-like training by analyzing its two core components: base models and RL. We investigate a wide range of base models, including DeepSeek-V3-Base, to understand how pretraining characteristics influence RL performance.…"
  },
+ "https://arxiv.org/abs/2504.01848": {
+  "site": "arXiv",
+  "title": "PaperBench: Evaluating AI's Ability to Replicate AI Research",
+  "authors": "Giulio Starace, Oliver Jaffe, Dane Sherburn et al.",
+  "date": "2025-04",
+  "description": "We introduce PaperBench, a benchmark evaluating the ability of AI agents to replicate state-of-the-art AI research. Agents must replicate 20 ICML 2024 Spotlight and Oral papers from scratch, including understanding paper contributions, developing a codebase, and successfully executing experiments. For objective evaluation, we develop rubrics that hierarchically decompose each replication task into smaller sub-tasks…"
+ },
  "https://arxiv.org/abs/2504.03624": {
   "site": "arXiv",
   "title": "Nemotron-H: A Family of Accurate and Efficient Hybrid Mamba-Transformer Models",
   "authors": "NVIDIA, :, Aaron Blakeman et al.",
   "date": "2025-04",
   "description": "As inference-time scaling becomes critical for enhanced reasoning capabilities, it is increasingly becoming important to build models that are efficient to infer. We introduce Nemotron-H, a family of 8B and 56B/47B hybrid Mamba-Transformer models designed to reduce inference cost for a given accuracy level. To achieve this goal, we replace the majority of self-attention layers in the common Transformer model…"
+ },
+ "https://arxiv.org/abs/2504.12516": {
+  "site": "arXiv",
+  "title": "BrowseComp: A Simple Yet Challenging Benchmark for Browsing Agents",
+  "authors": "Jason Wei, Zhiqing Sun, Spencer Papay et al.",
+  "date": "2025-04",
+  "description": "We present BrowseComp, a simple yet challenging benchmark for measuring the ability for agents to browse the web. BrowseComp comprises 1,266 questions that require persistently navigating the internet in search of hard-to-find, entangled information. Despite the difficulty of the questions, BrowseComp is simple and easy-to-use, as predicted answers are short and easily verifiable against reference answers.…"
  },
  "https://arxiv.org/abs/2505.06708": {
   "site": "arXiv",
@@ -1813,6 +2525,13 @@
   "authors": "An Yang, Anfeng Li, Baosong Yang et al.",
   "date": "2025-05",
   "description": "In this work, we present Qwen3, the latest version of the Qwen model family. Qwen3 comprises a series of large language models (LLMs) designed to advance performance, efficiency, and multilingual capabilities. The Qwen3 series includes models of both dense and Mixture-of-Expert (MoE) architectures, with parameter scales ranging from 0.6 to 235 billion. A key innovation in Qwen3 is the integration of thinking mode…"
+ },
+ "https://arxiv.org/abs/2506.07982": {
+  "site": "arXiv",
+  "title": "$τ^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment",
+  "authors": "Victor Barres, Honghua Dong, Soham Ray et al.",
+  "date": "2025-06",
+  "description": "Existing benchmarks for conversational AI agents simulate single-control environments, where only the AI agent can use tools to interact with the world, while the user remains a passive information provider. This differs from real-world scenarios like technical support, where users need to actively participate in modifying the state of the (shared) world. In order to address this gap, we introduce $τ^2$-bench, with…"
  },
  "https://arxiv.org/abs/2507.09404": {
   "site": "arXiv",
@@ -1870,6 +2589,20 @@
   "date": "2025-12",
   "description": "We introduce DeepSeek-V3.2, a model that harmonizes high computational efficiency with superior reasoning and agent performance. The key technical breakthroughs of DeepSeek-V3.2 are as follows: (1) DeepSeek Sparse Attention (DSA): We introduce DSA, an efficient attention mechanism that substantially reduces computational complexity while preserving model performance in long-context scenarios. (2) Scalable…"
  },
+ "https://arxiv.org/abs/2601.11868": {
+  "site": "arXiv",
+  "title": "Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces",
+  "authors": "Mike A. Merrill, Alexander G. Shaw, Nicholas Carlini et al.",
+  "date": "2026-01",
+  "description": "AI agents may soon become capable of autonomously completing valuable, long-horizon tasks in diverse domains. Current benchmarks either do not measure real-world tasks, or are not sufficiently difficult to meaningfully measure frontier models. To this end, we present Terminal-Bench 2.0: a carefully curated hard benchmark composed of 89 tasks in computer terminal environments inspired by problems from real…"
+ },
+ "https://arxiv.org/abs/2606.19348": {
+  "site": "arXiv",
+  "title": "DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence",
+  "authors": "DeepSeek-AI, Anyi Xu, Bangcai Lin et al.",
+  "date": "2026-04",
+  "description": "We present a preview version of DeepSeek-V4 series, including two strong Mixture-of-Experts (MoE) language models -- DeepSeek-V4-Pro with 1.6T parameters (49B activated) and DeepSeek-V4-Flash with 284B parameters (13B activated) -- both supporting a context length of one million tokens. DeepSeek-V4 series incorporate several key upgrades in architecture and optimization: (1) a hybrid attention architecture that…"
+ },
  "https://arxiv.org/html/2204.02311#S5": {
   "site": "arXiv",
   "title": "PaLM: Scaling Language Modeling with Pathways",
@@ -1898,27 +2631,53 @@
   "date": "2026-02",
   "description": "We present GLM-5, a next-generation foundation model designed to transition the paradigm of vibe coding to agentic engineering. Building upon the agentic, reasoning, and coding (ARC) capabilities of its predecessor, GLM-5 adopts DSA to significantly reduce training and inference costs while maintaining long-context fidelity. To advance model alignment and autonomy, we implement a new asynchronous reinforcement…"
  },
+ "https://atcold.github.io/NYU-DLSP21/": {
+  "site": "atcold.github.io",
+  "title": "DEEP LEARNING &middot; Deep Learning",
+  "description": "NYU Deep Learning Spring 2021"
+ },
  "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf": {
   "site": "cdn.openai.com",
   "title": "language_models_are_unsupervised_multitask_learners.pdf",
   "kind": "PDF"
  },
- "https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf": {
-  "site": "cdn.openai.com",
-  "title": "oai_gpt-oss_model_card.pdf",
-  "kind": "PDF"
+ "https://cook-ml.com/tutorials/rl-for-llm-agents/": {
+  "site": "Cook ML",
+  "title": "Training Tool-Using Agent With RL",
+  "description": "This tutorial trains a tool-using language model agent with reinforcement learning. The agent handles shirt exchanges in a simulated store.",
+  "image": "https://cook-ml.com/og.png"
  },
- "https://developer.nvidia.com/blog/fine-tuning-gpt-oss-for-accuracy-and-performance-with-quantization-aware-training/": {
-  "site": "NVIDIA Technical Blog",
-  "title": "Fine-Tuning gpt-oss for Accuracy and Performance with Quantization Aware Training | NVIDIA Technical Blog",
-  "description": "Major open-source foundational model releases are an exciting time for the AI community, bringing unique architectural innovations and capabilities. As the first open-source model family from the…",
-  "image": "https://developer-blogs.nvidia.com/wp-content/uploads/2025/08/gpt-oss-finetuning-e1756477579371.jpg"
+ "https://cs224r.stanford.edu/": {
+  "site": "cs224r.stanford.edu",
+  "title": "CS 224R Deep Reinforcement Learning",
+  "description": ""
+ },
+ "https://cs231n.stanford.edu/": {
+  "site": "cs231n.stanford.edu",
+  "title": "Stanford University CS231n: Deep Learning for Computer Vision",
+  "description": ""
+ },
+ "https://d2l.ai/": {
+  "site": "d2l.ai",
+  "title": "Dive into Deep Learning",
+  "description": ""
+ },
+ "https://davidstarsilver.wordpress.com/teaching/": {
+  "site": "David Silver",
+  "title": "Teaching",
+  "description": "Advanced Topics 2015 (COMPM050/COMPGI13) Reinforcement Learning Video-lectures available here Lecture 1: Introduction to Reinforcement Learning Lecture 2: Markov Decision Processes Lecture 3: Plan…"
  },
  "https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/": {
   "site": "NVIDIA Technical Blog",
   "title": "Introducing NVFP4 for Efficient and Accurate Low-Precision Inference | NVIDIA Technical Blog",
   "description": "To get the most out of AI, optimizations are critical. When developers think about optimizing AI models for inference, model compression techniques&mdash;such as quantization, distillation…",
   "image": "https://developer-blogs.nvidia.com/wp-content/uploads/2025/06/nvidia-blackwell.png"
+ },
+ "https://distill.pub/2016/deconv-checkerboard/": {
+  "site": "Distill",
+  "title": "Deconvolution and Checkerboard Artifacts",
+  "description": "When we look very closely at images generated by neural networks, we often see a strange checkerboard pattern of artifacts.",
+  "image": "http://distill.pub/2016/deconv-checkerboard/thumbnail.jpg"
  },
  "https://docs.e2b.dev/network/internet-access": {
   "site": "E2B Docs",
@@ -1936,22 +2695,16 @@
   "title": "Train with Async GRPO — NeMo-RL",
   "description": ""
  },
+ "https://docs.pytorch.org/vision/stable/models.html": {
+  "site": "docs.pytorch.org",
+  "title": "Models and pre-trained weights &mdash; Torchvision 0.29 documentation",
+  "description": ""
+ },
  "https://docs.sglang.ai/": {
   "site": "SGLang Documentation",
   "title": "Welcome to SGLang - SGLang Documentation",
   "description": "High-performance serving framework for large language and multimodal models.",
   "image": "https://lmsysorg.mintlify.site/_mintlify/api/og/v2?division=Get+Started&title=Welcome+to+SGLang&description=High-performance+serving+framework+for+large+language+and+multimodal+models.&theme=182b9b387c023e0456121174&signature=8bdd3d668cdd9e8b7fb2204c6f0d39cc48238e1242c26c6e726ae62bdd865c53"
- },
- "https://docs.sglang.io/advanced_features/lora.html": {
-  "site": "SGLang Documentation",
-  "title": "LoRA Serving - SGLang Documentation",
-  "description": "",
-  "image": "https://lmsysorg.mintlify.site/_mintlify/api/og/v2?division=Advanced+Features&title=LoRA+Serving&theme=182b9b387c023e0456121174&signature=d806a9c1fbc924cfc28bcadc0b0fc8871b8712605200a9236aae4a4615e037c2"
- },
- "https://docs.vllm.ai/en/latest/api/vllm/lora/punica_wrapper/index.html": {
-  "site": "docs.vllm.ai",
-  "title": "punica_wrapper - vLLM",
-  "description": ""
  },
  "https://docs.vllm.ai/en/latest/design/cuda_graphs.html": {
   "site": "docs.vllm.ai",
@@ -1963,22 +2716,17 @@
   "title": "Automatic Prefix Caching - vLLM",
   "description": ""
  },
- "https://docs.vllm.ai/en/latest/features/lora.html": {
-  "site": "docs.vllm.ai",
-  "title": "LoRA Adapters - vLLM",
-  "description": ""
- },
- "https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/": {
-  "site": "docs.vllm.ai",
-  "title": "Quantized KV Cache - vLLM",
-  "description": ""
- },
  "https://docs.vllm.ai/en/stable/configuration/optimization/": {
   "site": "docs.vllm.ai",
   "title": "Optimization and Tuning - vLLM",
   "description": ""
  },
  "https://doi.org/10.1007/BF00992696": {
+  "site": "doi.org",
+  "title": "Client Challenge",
+  "description": ""
+ },
+ "https://doi.org/10.1038/nature14236": {
   "site": "doi.org",
   "title": "Client Challenge",
   "description": ""
@@ -1992,12 +2740,6 @@
  "https://github.com/THUDM/slime/blob/main/scripts/models/qwen2.5-1.5B.sh": {
   "site": "GitHub",
   "title": "slime/scripts/models/qwen2.5-1.5B.sh at main · THUDM/slime",
-  "description": "slime is an LLM training framework for RL Scaling. - THUDM/slime",
-  "image": "https://opengraph.githubassets.com/698f9cd510250daa79f9eeae9ebf9e243e6ad25d5a1eca51569b12a65814fc31/THUDM/slime"
- },
- "https://github.com/THUDM/slime/blob/main/scripts/run-qwen3-4B-base-sft.sh": {
-  "site": "GitHub",
-  "title": "slime/scripts/run-qwen3-4B-base-sft.sh at main · THUDM/slime",
   "description": "slime is an LLM training framework for RL Scaling. - THUDM/slime",
   "image": "https://opengraph.githubassets.com/698f9cd510250daa79f9eeae9ebf9e243e6ad25d5a1eca51569b12a65814fc31/THUDM/slime"
  },
@@ -2025,6 +2767,12 @@
   "description": "🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training. - huggingface/transformers",
   "image": "https://repository-images.githubusercontent.com/155220641/a16c4880-a501-11ea-9e8f-646cf611702e"
  },
+ "https://github.com/karpathy/micrograd": {
+  "site": "GitHub",
+  "title": "GitHub - karpathy/micrograd: A tiny scalar-valued autograd engine and a neural net library on top of it with PyTorch-like API",
+  "description": "A tiny scalar-valued autograd engine and a neural net library on top of it with PyTorch-like API - karpathy/micrograd",
+  "image": "https://opengraph.githubassets.com/ae00453f1ae5e6a680e19b0deda2cab97f0d79d4f4efc3b42e604fb80e814153/karpathy/micrograd"
+ },
  "https://github.com/roryzhengzhang": {
   "site": "GitHub",
   "title": "roryzhengzhang - Overview",
@@ -2042,6 +2790,12 @@
   "title": "GitHub - sierra-research/tau2-bench: τ-Bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
   "description": "τ-Bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains - sierra-research/tau2-bench",
   "image": "https://opengraph.githubassets.com/9252a495d42196aeed94b9fb8188d32a89eddaaffb8df79df08bac97a0e461e2/sierra-research/tau2-bench"
+ },
+ "https://github.com/sierra-research/tau2-bench/blob/main/CHANGELOG.md#200---2026-10-19": {
+  "site": "GitHub",
+  "title": "tau2-bench/CHANGELOG.md at main · sierra-research/tau2-bench",
+  "description": "τ-Bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains - sierra-research/tau2-bench",
+  "image": "https://opengraph.githubassets.com/fe4466f1702f64205edffda259064188650e35f71d8c5f3783547ad5e46336ba/sierra-research/tau2-bench"
  },
  "https://github.com/stanford-cs336/assignment2-systems/blob/main/cs336_assignment2_systems.pdf": {
   "site": "github.com",
@@ -2086,15 +2840,22 @@
   "description": "Text Generation model with 81B parameters. Download, explore files and run it on Hugging Face.",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3-Next-80B-A3B-Instruct.png"
  },
- "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/config.json": {
+ "https://huggingface.co/Qwen/Qwen3.6-35B-A3B": {
   "site": "huggingface.co",
-  "title": "config.json · Qwen/Qwen3.5-0.8B at main",
-  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3.5-0.8B.png"
+  "title": "Qwen/Qwen3.6-35B-A3B · Hugging Face",
+  "description": "Image-Text-to-Text model with 36B parameters. Download, explore files and run it on Hugging Face.",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3.6-35B-A3B.png"
  },
- "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json": {
+ "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/main/config.json": {
   "site": "huggingface.co",
-  "title": "config.json · Qwen/Qwen3.5-9B at main",
-  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3.5-9B.png"
+  "title": "config.json · Qwen/Qwen3.6-35B-A3B at main",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3.6-35B-A3B.png"
+ },
+ "https://huggingface.co/Qwen/Qwen3.8-27B": {
+  "site": "huggingface.co",
+  "title": "Qwen/Qwen3.8-27B · Hugging Face",
+  "description": "Image-Text-to-Text model with 28B parameters. Download, explore files and run it on Hugging Face.",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen3.8-27B.png"
  },
  "https://huggingface.co/blog/rl-environments": {
   "site": "huggingface.co",
@@ -2124,36 +2885,43 @@
   "title": "config.json · deepseek-ai/DeepSeek-V3 at main",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/deepseek-ai/DeepSeek-V3.png"
  },
- "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json": {
+ "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813": {
   "site": "huggingface.co",
-  "title": "config.json · deepseek-ai/DeepSeek-V4.1-Flash at main",
-  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/deepseek-ai/DeepSeek-V4.1-Flash.png"
+  "title": "deepseek-ai/DeepSeek-V4-Pro-0813 · Hugging Face",
+  "description": "Text Generation model with 1.7T parameters. Download, explore files and run it on Hugging Face.",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/deepseek-ai/DeepSeek-V4-Pro-0813.png"
+ },
+ "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813/blob/main/config.json": {
+  "site": "huggingface.co",
+  "title": "config.json · deepseek-ai/DeepSeek-V4-Pro-0813 at main",
+  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/deepseek-ai/DeepSeek-V4-Pro-0813.png"
  },
  "https://huggingface.co/docs/openenv/index": {
   "site": "huggingface.co",
   "title": "OpenEnv: Agentic Execution Environments · Hugging Face",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/docs/openenv/index.png"
  },
- "https://huggingface.co/docs/peft/en/package_reference/lora": {
-  "site": "huggingface.co",
-  "title": "LoRA · Hugging Face",
-  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/docs/peft/package_reference/lora.png"
- },
  "https://huggingface.co/docs/trl/grpo_trainer": {
   "site": "huggingface.co",
   "title": "GRPO Trainer · Hugging Face",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/docs/trl/grpo_trainer.png"
- },
- "https://huggingface.co/google/gemma-4-31B-it/blob/main/config.json": {
-  "site": "huggingface.co",
-  "title": "config.json · google/gemma-4-31B-it at main",
-  "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/google/gemma-4-31B-it.png"
  },
  "https://huggingface.co/moonshotai/Kimi-K2-Instruct": {
   "site": "huggingface.co",
   "title": "moonshotai/Kimi-K2-Instruct · Hugging Face",
   "description": "Text Generation model with 1T parameters. Download, explore files and run it on Hugging Face.",
   "image": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/moonshotai/Kimi-K2-Instruct.png"
+ },
+ "https://introtodeeplearning.com/": {
+  "site": "MIT Deep Learning 6.S191",
+  "title": "MIT Deep Learning 6.S191",
+  "description": "MIT",
+  "image": "https://i.ibb.co/Jm3xHCR/MIT-Deep-Learning.jpg"
+ },
+ "https://karpathy.github.io/2019/04/25/recipe/": {
+  "site": "karpathy.github.io",
+  "title": "A Recipe for Training Neural Networks",
+  "description": "Musings of a Computer Scientist."
  },
  "https://kellerjordan.github.io/posts/muon/": {
   "site": "kellerjordan.github.io",
@@ -2172,18 +2940,6 @@
   "description": "Start experiments via the Langfuse SDK to programmatically test your application",
   "image": "https://langfuse.com/api/og?title=Experiments+via+SDK&description=Start+experiments+via+the+Langfuse+SDK+to+programmatically+test+your+application&section=Docs"
  },
- "https://lmsys.org/blog/2025-05-05-large-scale-ep/": {
-  "site": "lmsys.org",
-  "title": "Deploying DeepSeek with PD Disaggregation and Large-Scale Expert Parallelism on 96 H100 GPUs",
-  "description": "DeepSeek is a popular open-source large language model (LLM) praised for its strong performance. However, its large size and unique architecture, which uses Multi-head Latent Attention (MLA) and Mixture of Experts (MoE), require an advanced system for efficient serving at scale.",
-  "image": "https://www.lmsys.org/blog/2025-05-05-large-scale-ep/opengraph-image?2f2a10b2cba4f923"
- },
- "https://mistral.ai/news/mixtral-of-experts": {
-  "site": "Mistral",
-  "title": "Mixtral of experts | Mistral AI",
-  "description": "The most powerful AI platform for enterprises. Customize, fine-tune, and deploy AI assistants, autonomous agents, and multimodal AI with open models.",
-  "image": "https://mistral.ai/cms-media/api/media/file/thumbnail-01.jpg"
- },
  "https://mlflow.org/docs/latest/ml/model-registry/": {
   "site": "mlflow.org",
   "title": "ML Model Registry | MLflow AI Platform",
@@ -2198,6 +2954,29 @@
  "https://nvidia.github.io/TensorRT-LLM/features/paged-attention-ifb-scheduler.html": {
   "site": "nvidia.github.io",
   "title": "Paged Attention, IFB, and Request Scheduling — TensorRT LLM",
+  "description": ""
+ },
+ "https://openai.com/index/gdpval/": {
+  "site": "OpenAI",
+  "title": "Measuring the performance of our models on real-world tasks",
+  "description": "OpenAI introduces GDPval, a new evaluation that measures model performance on real-world economically valuable tasks across 44 occupations.",
+  "image": "https://images.ctfassets.net/kftzwdyauwt9/65D5lQ6o5VqRjLuebLijXO/63db445c96aa2ec29d5a4e76fe20169d/GDPval__Art_Card.png?w=1600&h=900&fit=fill"
+ },
+ "https://openai.com/index/introducing-swe-bench-verified/": {
+  "site": "OpenAI",
+  "title": "Introducing SWE-bench Verified",
+  "description": "We’re releasing a human-validated subset of SWE-bench that more reliably evaluates AI models’ ability to solve real-world software issues.",
+  "image": "https://images.ctfassets.net/kftzwdyauwt9/7CT8ALqpXp1K5dzIx8ARtv/0ad3188a7b783f0e701d1eba5e9f510f/SWE_Bench_Verified_Thumbnail.png?w=1600&h=900&fit=fill"
+ },
+ "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/": {
+  "site": "OpenAI",
+  "title": "Why we no longer evaluate SWE-bench Verified",
+  "description": "SWE-bench Verified is increasingly contaminated and mismeasures frontier coding progress. Our analysis shows flawed tests and training leakage. We recommend SWE-bench Pro.",
+  "image": "https://images.ctfassets.net/kftzwdyauwt9/67cdXZRtkDCZdovtRa01iv/63c2d0c7ccda4580583cc030fb366f6d/SEO_Card.png?w=1600&h=900&fit=fill"
+ },
+ "https://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks": {
+  "site": "papers.nips.cc",
+  "title": "ImageNet Classification with Deep Convolutional Neural Networks",
   "description": ""
  },
  "https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf": {
@@ -2227,23 +3006,32 @@
   "description": "Explore PyTorch 2.15, featuring a rewritten NCCL backend by default, NVGEMM decode improvements, FP8 on Apple Silicon, and expanded platform support.",
   "image": "https://pytorch.org/wp-content/uploads/2026/10/2.15-Release-Blog-Graphic.png"
  },
- "https://pytorch.org/blog/reducing-checkpointing-times/": {
-  "site": "PyTorch",
-  "title": "Reducing Model Checkpointing Times by Over 10x with PyTorch Distributed Asynchronous Checkpointing - PyTorch",
-  "description": "Summary: With PyTorch distributed’s new asynchronous checkpointing feature, developed with feedback from IBM, we show how IBM Research Team is able to implement and reduce effective checkpointing time by a factor...",
-  "image": "https://pytorch.org/wp-content/uploads/2024/11/fg1-6.png"
- },
  "https://pytorch.org/get-started/locally/": {
   "site": "PyTorch",
   "title": "Get Started Locally - PyTorch",
   "description": "Set up PyTorch easily with local installation or supported cloud platforms.",
   "image": "https://pytorch.org/wp-content/uploads/2025/01/pytorch_seo.png"
  },
+ "https://rail.eecs.berkeley.edu/deeprlcourse/": {
+  "site": "rail.eecs.berkeley.edu",
+  "title": "CS 185/285",
+  "description": ""
+ },
+ "https://rltheorybook.github.io/": {
+  "site": "rltheorybook.github.io",
+  "title": "Reinforcement Learning: Theory and Algorithms",
+  "description": "University of Washington. Research interests: Machine Learning, Artificial Intelligence, Optimization, Statistics"
+ },
  "https://scholar.google.com/citations?user=p8pwjGsAAAAJ&hl=en": {
   "site": "scholar.google.com",
   "title": "Zheng Zhang",
   "description": "‪Adobe‬ - ‪‪Cited by 2,269‬‬ - ‪Enterprise Agent‬ - ‪Human-AI Interaction‬ - ‪ML‬ - ‪NLP‬",
   "image": "https://scholar.googleusercontent.com/citations?view_op=medium_photo&user=p8pwjGsAAAAJ&citpid=4"
+ },
+ "https://spinningup.openai.com/en/latest/": {
+  "site": "spinningup.openai.com",
+  "title": "Welcome to Spinning Up in Deep RL! &mdash; Spinning Up documentation",
+  "description": ""
  },
  "https://storage.googleapis.com/deepmind-media/gemma/Gemma3Report.pdf": {
   "site": "storage.googleapis.com",
@@ -2291,14 +3079,14 @@
   "title": "Tutorial: build and understand an RL experiment — slime",
   "description": ""
  },
- "https://thudm.github.io/slime/get_started/quick_start.html": {
-  "site": "thudm.github.io",
-  "title": "Environment setup — slime",
-  "description": ""
- },
  "https://transformer-circuits.pub/2021/framework/index.html": {
   "site": "transformer-circuits.pub",
   "title": "A Mathematical Framework for Transformer Circuits",
+  "description": ""
+ },
+ "https://udlbook.github.io/udlbook/": {
+  "site": "udlbook.github.io",
+  "title": "Understanding Deep Learning",
   "description": ""
  },
  "https://vllm.ai/blog/2025-01-27-v1-alpha-release": {
@@ -2307,11 +3095,21 @@
   "description": "What changed in vLLM V1: a re-architected engine with a simpler scheduler, near-zero-overhead prefix caching, cleaner tensor parallelism, multiprocessing API se",
   "image": "https://vllm.ai/og?title=vLLM%20V1%3A%20A%20Major%20Upgrade%20to%20vLLM%27s%20Core%20Architecture&authors=vLLM%20Team&date=2025-01-27&path=/blog"
  },
+ "https://web.stanford.edu/class/cs234/": {
+  "site": "web.stanford.edu",
+  "title": "CS234: Reinforcement Learning Winter 2026",
+  "description": ""
+ },
  "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents": {
   "site": "anthropic.com",
   "title": "Effective context engineering for AI agents",
   "description": "In this post, we explore strategies for effectively curating and managing their context.",
   "image": "https://assets.claude.com/f30ee982765baffdf3c90058e6e9bafe9f1e5542.jpg"
+ },
+ "https://www.deeplearningbook.org/": {
+  "site": "deeplearningbook.org",
+  "title": "Deep Learning",
+  "description": ""
  },
  "https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables": {
   "site": "Elastic Blog",
@@ -2319,38 +3117,26 @@
   "description": "BM25 is the default similarity ranking (relevancy) algorithm in Elasticsearch. Learn more about how it works by digging into the equation and exploring the concepts behind its variables.",
   "image": "https://static-www.elastic.co/v3/assets/bltefdd0b53724fa2ce/bltf22aa508b8973986/5c57eb07f967c7fc0b4c6759/bm_25_tuning_pt2.jpg"
  },
- "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf": {
-  "site": "jmlr.org",
-  "title": "bengio03a.pdf",
-  "kind": "PDF"
- },
- "https://www.llama.com/llama2/": {
-  "site": "Meta Model API",
-  "title": "Meta Llama 2 | Model Cards and Prompt formats",
-  "description": "The base model supports text completion, so any incomplete user prompt, without special tags, will prompt the model to complete it.",
-  "image": "https://scontent-sea5-1.xx.fbcdn.net/v/t39.2365-6/461134507_1189552558822386_7782955360236505198_n.jpg?_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=e280be&_nc_ohc=LoEuovfqkkIQ7kNvwE7h1gA&_nc_oc=AdpvvuoimDXlWmp31rZ9NYGCzv64ywezQzFhkrOVdgFtI_6FxAhfP9Z8UPyMA6aB60o&_nc_zt=14&_nc_ht=scontent-sea5-1.xx&edm=ADsB9xMEAAAA&_nc_gid=PnRLh2gafwK3pNF70_Yf0g&oh=00_AQS4ZSLdMAFwox6mbneXWAD2NExNXCM4TkEPpG-rolKQrQ&oe=6B160A58"
- },
  "https://www.nvidia.com/en-us/data-center/gb200-nvl72/": {
   "site": "NVIDIA",
   "title": "NVIDIA GB200 NVL72",
   "description": "Discover the powerful GB200 NVL72 GPU, engineered for AI workloads and next-gen data centers.",
   "image": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/gb200-superchip/gb200-nvl72-og.jpg"
  },
- "https://www.nvidia.com/en-us/data-center/l40s/": {
+ "https://www.nvidia.com/en-us/data-center/gb300-nvl72/": {
   "site": "NVIDIA",
-  "title": "NVIDIA L40S GPU",
-  "description": "The Most Powerful Universal GPU.",
-  "image": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/l40s/nvidia-l40s-og-1200x630.jpg"
- },
- "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/": {
-  "site": "NVIDIA",
-  "title": "NVIDIA GeForce RTX 4090 Graphics Cards",
-  "description": "For gamers and creators.",
-  "image": "https://www.nvidia.com/content/dam/en-zz/Solutions/geforce/ada/rtx-4090/geforce-ada-4090-web-og-1200x630.jpg"
+  "title": "NVIDIA GB300 NVL72",
+  "description": "Built For The Age of AI Reasoning.",
+  "image": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/gb300-nvl72/gb300-nvl72-og.jpg"
  },
  "https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html": {
   "site": "sbert.net",
   "title": "Retrieve & Re-Rank &mdash; Sentence Transformers documentation",
+  "description": ""
+ },
+ "https://www.swebench.com/multimodal.html": {
+  "site": "swebench.com",
+  "title": "SWE-bench Multimodal",
   "description": ""
  },
  "https://www.usenix.org/conference/osdi22/presentation/yu": {

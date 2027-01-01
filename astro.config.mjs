@@ -94,6 +94,10 @@ export default defineConfig({
           items: seriesSidebar('machine-learning-basics'),
         },
         {
+          label: 'Deep Learning Fundamentals',
+          items: seriesSidebar('deep-learning-fundamentals'),
+        },
+        {
           label: 'LLM Fundamentals',
           items: seriesSidebar('llm-fundamentals'),
         },
