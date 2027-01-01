@@ -148,13 +148,3 @@ The chapters take on the difficulties roughly one at a time, starting with the s
 | Broader problems | [16](/tutorials/rl-fundamentals/exploration/) to [18](/tutorials/rl-fundamentals/rl-in-practice/) | Rewards that are hard to find, many goals at once, and running real projects |
 
 The foundations begin with a situation that never changes. That removes delayed consequences and leaves exploration on its own, which makes it easier to study. Chapter 3 then brings the changing states back and gives exact definitions of the terms introduced here. Chapters 4 to 6 build up to the method the storeroom robot used.
-
-## Key takeaways
-
-- Reinforcement learning is learning how to act from rewards. It suits tasks where a result can be scored but nobody can supply the right action at each step.
-- The agent sees a state, chooses an action, and gets back a reward and a new state. Its actions influence what data it learns from.
-- The goal is a high return, which is the total reward over time. An action with a good immediate reward can still be the wrong one.
-- A policy chooses actions, a value function predicts future reward, and a model predicts what the environment will do. Families of methods differ in which of these they learn.
-- Exploration, delayed credit, large problems, costly experience and reward design are the main sources of difficulty.
-
-The next chapter takes up exploration by itself, with one decision repeated many times.

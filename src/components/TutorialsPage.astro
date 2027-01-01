@@ -1,0 +1,224 @@
+---
+// The Tutorials page: cards grouped by level, with a search over names, chapters, sections and terms.
+import SeriesGrid from './SeriesGrid.astro';
+import { levels, searchIndex, tutorials } from '../data/tutorials';
+
+const index = await searchIndex();
+---
+
+<div class="cm-tutorials not-content">
+  <search class="find">
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+    <input id="tutorial-search" type="search" placeholder="Find a tutorial by name or topic" aria-label="Find a tutorial by name or topic" autocomplete="off" spellcheck="false" />
+  </search>
+  <p class="status" role="status"></p>
+
+  {
+    levels.map((l) => (
+      <section class="level" aria-labelledby={`level-${l.id}`}>
+        <div class="level-head">
+          <h2 id={`level-${l.id}`}>{l.title}</h2>
+          <span class="count">{tutorials.filter((t) => t.level === l.id).length} tutorials</span>
+        </div>
+        <SeriesGrid level={l.id} />
+      </section>
+    ))
+  }
+</div>
+
+<script type="application/json" id="tutorial-index" is:inline set:html={JSON.stringify(index).replace(/</g, '\\u003c')} />
+
+<script>
+  type Chapter = { title: string; href: string; sections: [string, string, string[]][] };
+  type Hit = { label: string; context?: string; href: string; rank: number };
+  const SHOWN = 4;
+
+  const input = document.querySelector<HTMLInputElement>('#tutorial-search')!;
+  const status = document.querySelector<HTMLElement>('.cm-tutorials .status')!;
+  const index: { slug: string; chapters: Chapter[] }[] = JSON.parse(
+    document.getElementById('tutorial-index')!.textContent!,
+  );
+  const words = (s: string) => s.normalize('NFKD').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  // Every search word has to start some word of the text, so "rl" does not match "early".
+  const matches = (query: string[], text: string[]) => query.every((q) => text.some((w) => w.startsWith(q)));
+
+  function findHits(chapters: Chapter[], query: string[]) {
+    const hits: Hit[] = [];
+    for (const c of chapters) {
+      const title = words(c.title);
+      if (matches(query, title)) {
+        hits.push({ label: c.title, href: c.href, rank: 0 });
+        continue;
+      }
+      for (const [text, slug, terms] of c.sections) {
+        const own = words(text);
+        const href = `${c.href}#${slug}`;
+        if (matches(query, own)) hits.push({ label: text, context: c.title, href, rank: 1 });
+        else if (query.some((q) => matches([q], own)) && matches(query, [...title, ...own]))
+          hits.push({ label: text, context: c.title, href, rank: 3 });
+        else {
+          const term = terms.find((x) => matches(query, words(x)));
+          if (term) hits.push({ label: term[0].toUpperCase() + term.slice(1), context: c.title, href, rank: 2 });
+        }
+      }
+    }
+    return hits.sort((a, b) => a.rank - b.rank);
+  }
+
+  function hitList(hits: Hit[]) {
+    const list = document.createElement('ul');
+    list.className = 'hits';
+    hits.forEach((h, i) => {
+      const item = list.appendChild(document.createElement('li'));
+      item.hidden = i >= SHOWN;
+      const link = item.appendChild(document.createElement('a'));
+      link.href = h.href;
+      link.textContent = h.label;
+      if (h.context) {
+        const context = link.appendChild(document.createElement('small'));
+        context.textContent = h.context;
+      }
+    });
+    if (hits.length > SHOWN) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.textContent = `Show ${hits.length - SHOWN} more`;
+      more.addEventListener('click', () => {
+        list.querySelectorAll<HTMLElement>('li[hidden]').forEach((li) => (li.hidden = false));
+        list.querySelectorAll<HTMLElement>('a')[SHOWN].focus();
+        more.parentElement!.remove();
+      });
+      list.appendChild(document.createElement('li')).append(more);
+    }
+    return list;
+  }
+
+  function search() {
+    const text = input.value.trim();
+    const query = words(text);
+    let found = 0;
+    for (const { slug, chapters } of index) {
+      const card = document.querySelector<HTMLElement>(`.cm-tutorials [data-tutorial="${slug}"]`);
+      if (!card) continue;
+      card.querySelector('.hits')?.remove();
+      const named = matches(query, words(card.dataset.name!));
+      // A search for the tutorial itself needs no list of its chapters.
+      const hits = query.length && !named ? findHits(chapters, query) : [];
+      card.hidden = !named && !hits.length;
+      if (!card.hidden) found++;
+      if (hits.length) card.querySelector('.cta')!.before(hitList(hits));
+      card.classList.toggle('has-hits', hits.length > 0);
+    }
+    document.querySelectorAll<HTMLElement>('.cm-tutorials .level').forEach((s) => {
+      s.hidden = !s.querySelector('.card:not([hidden])');
+    });
+    document.querySelector('.cm-tutorials')!.classList.toggle('searching', query.length > 0);
+    status.textContent = !query.length
+      ? ''
+      : found
+        ? `${found} ${found === 1 ? 'tutorial' : 'tutorials'} found`
+        : `Nothing matches “${text}”.`;
+    const url = new URL(location.href);
+    if (text) url.searchParams.set('q', text);
+    else url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
+  }
+
+  input.value = new URLSearchParams(location.search).get('q') ?? input.value;
+  if (input.value) search();
+  input.addEventListener('input', search);
+</script>
+
+<style>
+  .cm-tutorials :is(h2, .status) { margin: 0; }
+  .find {
+    position: relative;
+    display: block;
+    max-width: 28rem;
+  }
+  .find svg {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--sl-color-gray-3);
+    pointer-events: none;
+  }
+  .find input {
+    width: 100%;
+    padding: 0.65rem 0.9rem 0.65rem 2.45rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .find input::placeholder { color: var(--sl-color-gray-3); opacity: 1; }
+  .find input:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 1px;
+  }
+  .status { font-size: 0.85rem; color: var(--sl-color-gray-3); }
+  .cm-tutorials .status:not(:empty) { margin-top: 0.75rem; }
+
+  .level { margin-top: 2.75rem; }
+  .searching .level { margin-top: 2rem; }
+  .level[hidden] { display: none; }
+  .level-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+  .level-head h2 {
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--sl-color-white);
+  }
+  .count {
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+  .searching .count { display: none; }
+
+  /* Matching chapters and sections, added by the script above. */
+  .cm-tutorials :global(.has-hits .blurb),
+  .cm-tutorials :global(.has-hits .cta) { display: none; }
+  .cm-tutorials :global(.hits) {
+    position: relative;
+    z-index: 1;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cm-tutorials :global(.hits li) { border-top: 1px solid var(--sl-color-hairline); }
+  .cm-tutorials :global(.hits li[hidden]) { display: none; }
+  .cm-tutorials :global(.hits :is(a, button)) {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-align: start;
+    text-decoration: none;
+    color: var(--sl-color-text-accent);
+    cursor: pointer;
+  }
+  .cm-tutorials :global(.hits :is(a, button):hover) { text-decoration: underline; text-underline-offset: 3px; }
+  .cm-tutorials :global(.hits :is(a, button):focus-visible) { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
+  .cm-tutorials :global(.hits small) { display: block; font-size: 0.78rem; color: var(--sl-color-gray-3); }
+  .cm-tutorials :global(.hits button) { font-size: 0.82rem; color: var(--sl-color-gray-3); }
+
+  @media (max-width: 45rem) {
+    .find { max-width: none; }
+  }
+</style>

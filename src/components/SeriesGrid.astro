@@ -1,64 +1,33 @@
 ---
-// Tutorial series shown on the homepage and the Tutorials page.
-type Card = { title: string; blurb: string; meta: string; href: string };
+// Tutorial cards, shown on the homepage and the Tutorials page.
+import { tutorials, type Level } from '../data/tutorials';
 
-const tutorialSeries: Card[] = [
-  {
-    title: 'Machine Learning Basics',
-    href: '/tutorials/machine-learning-basics/',
-    blurb: 'Learn how models learn from data, how to tell if they work, and how the common methods differ.',
-    meta: '14 chapters',
-  },
-  {
-    title: 'Deep Learning Fundamentals',
-    href: '/tutorials/deep-learning-fundamentals/',
-    blurb: 'Learn how deep networks are built and trained, from optimization to transformers and diffusion models.',
-    meta: '18 chapters',
-  },
-  {
-    title: 'LLM Fundamentals',
-    href: '/tutorials/llm-fundamentals/',
-    blurb: 'Build a clear mental model of how large language models work.',
-    meta: '9 chapters',
-  },
-  {
-    title: 'LLM Deep Dive',
-    href: '/tutorials/llm-deep-dive/',
-    blurb: 'Go beyond the basics to understand how frontier models are built, trained, evaluated and served at scale.',
-    meta: '9 chapters',
-  },
-  {
-    title: 'Reinforcement Learning Fundamentals',
-    href: '/tutorials/rl-fundamentals/',
-    blurb: 'Learn how agents make decisions, from bandits and value functions to deep RL and human feedback.',
-    meta: '18 chapters',
-  },
-  {
-    title: 'Training Tool-Using Agent With RL',
-    href: '/tutorials/rl-for-llm-agents/',
-    blurb: 'Build a store simulator and train an agent to complete exchanges, recover from tool failures, and learn new policies.',
-    meta: '9 chapters',
-  },
-];
-
+interface Props {
+  /** Show only the tutorials of one level. */
+  level?: Level;
+}
+const { level } = Astro.props;
+const cards = tutorials
+  .map((t, i) => ({ ...t, num: String(i + 1).padStart(2, '0') }))
+  .filter((t) => !level || t.level === level);
 ---
 
 <div class="cm-series not-content">
   <div class="cm-grid">
     {
-      tutorialSeries.map((s, i) => (
-        <a class="card" href={s.href}>
+      cards.map((s) => (
+        <article class="card" data-tutorial={s.slug} data-name={`${s.title} ${s.topics}`}>
           <span class="top">
-            <span class="num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="meta">{s.meta}</span>
+            <span class="num">{s.num}</span>
+            <span class="meta">{s.chapters.length} chapters</span>
           </span>
-          <span class="title">{s.title}</span>
+          <a class="title" href={s.href}>{s.title}</a>
           <span class="blurb">{s.blurb}</span>
-          <span class="cta">
+          <span class="cta" aria-hidden="true">
             Start reading
-            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
           </span>
-        </a>
+        </article>
       ))
     }
   </div>
@@ -67,7 +36,7 @@ const tutorialSeries: Card[] = [
 <style>
   .cm-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
     gap: 1rem;
     margin-top: 1.5rem;
   }
@@ -81,7 +50,6 @@ const tutorialSeries: Card[] = [
     border-radius: 0.75rem;
     overflow: hidden;
     background: var(--sl-color-black);
-    text-decoration: none;
     color: inherit;
     transition: border-color 0.2s;
   }
@@ -96,11 +64,12 @@ const tutorialSeries: Card[] = [
     transform-origin: left;
     transition: transform 0.3s ease;
   }
-  a.card:hover {
+  .card[hidden] { display: none; }
+  .card:hover {
     border-color: var(--sl-color-gray-5);
   }
-  a.card:hover::before,
-  a.card:focus-visible::before {
+  .card:hover::before,
+  .card:focus-within::before {
     transform: scaleX(1);
   }
   .top {
@@ -124,7 +93,12 @@ const tutorialSeries: Card[] = [
     letter-spacing: -0.01em;
     line-height: 1.35;
     color: var(--sl-color-white);
+    text-decoration: none;
   }
+  /* The title link covers the whole card, so chapter links can sit on top of it. */
+  .title::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .title:focus-visible { outline: none; }
+  .card:has(.title:focus-visible) { outline: 2px solid var(--sl-color-text-accent); outline-offset: 3px; }
   .blurb {
     font-size: 0.9rem;
     line-height: 1.6;
@@ -141,8 +115,7 @@ const tutorialSeries: Card[] = [
     color: var(--sl-color-text-accent);
   }
   .cta svg { transition: transform 0.2s; }
-  a.card:hover .cta svg { transform: translateX(3px); }
-
+  .card:hover .cta svg { transform: translateX(3px); }
 
   @media (prefers-reduced-motion: reduce) {
     .card, .card::before, .cta svg { transition: none; }
