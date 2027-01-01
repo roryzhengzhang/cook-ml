@@ -242,6 +242,15 @@ Naive Bayes and logistic regression can end up with the same kind of linear scor
 
 Models that go straight for $P(y \mid x)$, as logistic regression does, are called **discriminative**. They assume less about the data, and in return they usually need more of it before they settle down. A generative model's assumptions make up for having few examples. That's a good deal while the assumptions are roughly right. Once there's plenty of data, a wrong assumption is just a source of error that won't go away.
 
+The two approaches compare like this.
+
+| | Generative | Discriminative |
+| --- | --- | --- |
+| What it learns | What each class looks like | How to tell the classes apart |
+| Example | Naive Bayes | Logistic regression |
+| With few examples | Often ahead, if its assumptions are roughly right | Often needs more data to settle down |
+| With plenty of data | Held back by any wrong assumptions | Usually ahead |
+
 To test this, we made up emails from a vocabulary of 100 words. In the first version, the words in each class really are independent. In the second, 40 of them come in four groups of ten that tend to show up together, while each word stays as common as it was. We trained logistic regression with almost no penalty, and again with a [ridge penalty](/tutorials/machine-learning-basics/generalization/#ridge-regression) chosen by cross validation.
 
 ![Naive Bayes and logistic regression as data grows](/images/machine-learning-basics/18f-error-by-training-size.png)

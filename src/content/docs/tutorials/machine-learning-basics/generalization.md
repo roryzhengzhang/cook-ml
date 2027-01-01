@@ -68,6 +68,15 @@ A more flexible model usually has less bias and more variance. Underfitting is m
 
 With real data you can't draw fresh training sets at will, so these two are rarely measured directly. They still help you decide what to try next. Better features or a more flexible model can bring bias down. More data mostly helps with variance, and so does holding the model back.
 
+This table puts the two problems next to each other.
+
+| | Underfitting | Overfitting |
+| --- | --- | --- |
+| Training error | High | Low |
+| Error on new data | High | Much higher than the training error |
+| Main cause | Bias | Variance |
+| What to try | Better features or a more flexible model | More data or a simpler model |
+
 <details class="cm-collapse" id="bias-and-variance-in-squared-error">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Bias and variance in squared error</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
@@ -229,7 +238,7 @@ A zero doesn't prove that a feature is useless. When two features carry nearly t
 
 ## Hyperparameter search
 
-Something has to choose $\lambda$, and the training data can't, because it would always ask for zero. Settings like this, which we fix before training, are called **hyperparameters**. We compare them on validation data.
+Something has to choose $\lambda$, and the training data can't, because it would always ask for zero. Settings like this, which we fix before training, are called **hyperparameters**. The degree of a polynomial is another one, and so is the $k$ in nearest neighbors. We compare them on validation data.
 
 The simplest search is to list a few values and try them all. For penalties, step by factors of ten, like 0.01, 0.1, 1 and 10, since going from 1 to 2 rarely matters while going from 0.01 to 1 might. With two hyperparameters you try every pair, which is called **grid search**.
 

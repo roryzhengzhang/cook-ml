@@ -96,7 +96,7 @@ If a model flags nothing at all, precision is zero divided by zero and has no va
 ## Several classes
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#several-classes" data-from="The plain average treats fraud" data-to="the twenty fraud tickets hardly register.">Why can macro F1 be far below accuracy for the same model?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#several-classes" data-from="Macro F1 treats fraud" data-to="the twenty fraud tickets hardly register.">Why can macro F1 be far below accuracy for the same model?</p>
 </aside>
 
 Precision and recall are defined for one class at a time. With more categories, each one gets its own pair, and we need a way to sum them up without hiding a class that does badly.
@@ -117,9 +117,17 @@ To score fraud, treat it as the positive class and lump the other two together a
 | Login | 79.6% | 82.2% | 80.9% | 180 |
 | Fraud | 41.7% | 25.0% | 31.2% | 20 |
 
-The plain average of the three F1 scores is 69.0%. That's called **macro F1**. A **weighted F1** counts each class by its number of tickets, and it comes out at 91.1%. There is also **micro F1**, which pools the counts of all the classes before computing anything. When every ticket gets exactly one label, micro F1 is the same as accuracy, 91.3% here.
+To describe the whole model, we have to average the three F1 scores. There are three common ways to do that, and they can give very different numbers.
 
-The plain average treats fraud as a third of the problem, so a weak class pulls it down hard. In the other two, the twenty fraud tickets hardly register. Neither view is wrong. If a missed fraud ticket is serious, the macro score is closer to what you care about, and the table of per-class numbers is better still.
+| Average | How it works | Our model |
+| --- | --- | --- |
+| **Macro F1** | Every class counts the same | 69.0% |
+| **Weighted F1** | Each class counts by its number of tickets | 91.1% |
+| **Micro F1** | The counts of all classes are pooled first | 91.3% |
+
+When every ticket gets exactly one label, as here, micro F1 is the same as accuracy.
+
+Macro F1 treats fraud as a third of the problem, so a weak class pulls it down hard. In the other two, the twenty fraud tickets hardly register. Neither view is wrong. If a missed fraud ticket is serious, the macro score is closer to what you care about, and the table of per-class numbers is better still.
 
 Macro scores can be jumpy when a class is tiny. One more correct fraud ticket would raise that recall from 25% to 30%.
 

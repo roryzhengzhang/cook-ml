@@ -35,6 +35,14 @@ Sometimes a value is lost by pure accident, like a dropped test tube. The rows t
 
 The awkward case is when the blank depends on the missing value itself. People with high incomes may be less willing to write them down, so the largest values are the ones most likely to be gone. No calculation on the remaining column can show you this. You have to know something about how the data was collected.
 
+The three cases have standard names, and the first two are easy to mix up.
+
+| What the blank depends on | Name | Example |
+| --- | --- | --- |
+| Nothing, it's pure accident | Missing completely at random | A dropped test tube |
+| Something else you recorded | Missing at random | Younger customers skip a question, and you know everyone's age |
+| The missing value itself | Missing not at random | High earners leave the income question blank |
+
 Filling in blanks is called **imputation**, and the simplest version puts in the mean or the median of the column. We made up 1,000 shop customers, about 28% of whom skipped the income question, mostly those who earn more.
 
 ![Incomes before and after filling the gaps](/images/machine-learning-basics/18l-mean-imputation.png)

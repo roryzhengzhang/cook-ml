@@ -223,6 +223,16 @@ Tree depth controls how many features can work together. A stump looks at one fe
 
 If you want something decent with little tuning, a random forest is the safer start. Boosting often ends up more accurate on tables, but it's easier to get wrong.
 
+Here are the three ways of combining trees side by side.
+
+| | Bagging | Random forest | Gradient boosting |
+| --- | --- | --- | --- |
+| How trees are built | Independently | Independently | One after another |
+| What each tree sees | Resampled rows | Resampled rows, and a few random features at each split | The errors that are left |
+| Typical trees | Deep | Deep | Shallow |
+| What it mainly reduces | Variance | Variance | Bias |
+| Adding too many trees | Only costs time | Only costs time | Can overfit |
+
 <details class="cm-collapse" id="xgboost-lightgbm-and-catboost">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">XGBoost, LightGBM and CatBoost</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 

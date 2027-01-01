@@ -216,6 +216,15 @@ We did have to choose the radius, and the result is touchy about it.
 
 At 0.1 the crescents break into pieces, and at 0.3 they run together. It gets worse when one group is dense and another is sparse, because no single radius suits both. DBSCAN also struggles with many features. Distances between points tend to even out there, and then it's hard to find a radius that separates crowded from empty.
 
+That was the last of the four methods. Here is how they differ.
+
+| Method | What a group is | What you choose | Where it struggles |
+| --- | --- | --- | --- |
+| K-means | Points that share a nearest center | The number of clusters | Long shapes and outliers |
+| Gaussian mixture | Points that fit the same bell curve | The number of curves | Many features and few rows |
+| Hierarchical | Points that merged below the cut | The linkage and where to cut | Large tables |
+| DBSCAN | A crowded region | A radius and a minimum number of points | Groups of very different density |
+
 ## Cluster evaluation
 
 <aside class="cm-iq" aria-label="Check yourself">

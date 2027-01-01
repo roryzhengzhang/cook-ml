@@ -131,6 +131,14 @@ The simplest is a change in the inputs. A delivery model trained in summer meets
 
 The hardest form is when the relationship between inputs and labels changes, which is called **concept drift**. A message about face masks meant something different in 2019 than it did in 2020. The inputs can look perfectly normal while the right answer for them has changed, and only the labels give it away.
 
+Each of the three shows up in a different way.
+
+| What changes | Example | What you might notice first |
+| --- | --- | --- |
+| The inputs | The first snow for a delivery model trained in summer | Feature values that were rare or absent in training |
+| The balance of the classes | A disease becomes ten times rarer | The average prediction moves |
+| The link between inputs and labels | Messages about face masks before and after 2020 | Often nothing, until new labels arrive |
+
 We simulated that last kind. The rule linking two features to the label turns by 7 degrees each month, almost a quarter turn in a year, while the features themselves keep the same distribution.
 
 ![Accuracy as the rule behind the labels changes](/images/machine-learning-basics/18m-drift.png)

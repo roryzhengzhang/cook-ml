@@ -52,11 +52,15 @@ A feature is also no use if we won't know its value when we need the prediction.
 
 Learning problems differ in the kind of answer we're after. For example, a predicted rent can be off by a little or a lot, while an email is either spam or it isn't. Sometimes nobody has an answer to give us at all, and the program has to look for patterns on its own.
 
-Often we already have labels for our old cases, like the rents in the table above. Learning from them is called **supervised learning**. Rent is an amount, so guessing it is a **regression** problem. With spam the answer isn't an amount at all. You're just picking a category, and that's **classification**.
+Often we already have labels for our old cases, like the rents in the table above. Learning from them is called **supervised learning**.
+
+There are two main kinds of supervised learning. In **regression**, the model predicts an amount, so a guess can be close or far off. Rent is one example, and so is tomorrow's temperature or the number of minutes a delivery will take. **Classification** means picking a category from a fixed list. A spam filter chooses between spam and not spam, and a photo app might decide whether a picture shows a cat, a dog or a rabbit.
 
 A label can be a number and still name a category. The postal code 90211 comes right after 90210, but it isn't "one more" of anything, and a guess that lands between two codes is useless. The digits are names for places, so this is classification.
 
-Sometimes there are no labels at all. A shop may know how often each customer visits and how much they spend, without anyone having sorted those customers into types. Looking for structure in data like this is **unsupervised learning**. One common version is **clustering**, where the program looks for groups of similar customers.
+Sometimes there are no labels at all. In **unsupervised learning**, the model gets only the features and looks for structure in them, with no right answers to learn from. For example, a shop may know how often each customer visits and how much they spend, without anyone having sorted those customers into types.
+
+The most common kind is **clustering**, which puts similar cases into the same group. The shop might find one group that comes every week for a few items and another that comes twice a year and spends a lot. News sites use clustering too, to gather articles about the same event. Nobody tells the program what the groups are, so it's up to us to look at them and decide what they mean.
 
 ![Three types of learning problem](/images/machine-learning-basics/18a-types-of-learning.png)
 
@@ -64,7 +68,23 @@ In the first plot, the line gives a predicted rent for any size. The line in the
 
 Clusters come with no right answers to check against. Three groups look obvious in the last plot because we made the data that way. With real customers, two people could reasonably disagree about how many groups there are.
 
-In **reinforcement learning**, a program tries actions and learns from the rewards that follow. It has [a tutorial of its own](/tutorials/rl-fundamentals/). This chapter stays with supervised learning, and with regression in particular.
+In **reinforcement learning**, a program tries actions and learns from the rewards that follow. A chess program, for example, might play thousands of games against itself and get a reward only when it wins. It has [a tutorial of its own](/tutorials/rl-fundamentals/).
+
+Here is how they compare.
+
+<table>
+<thead>
+<tr><th>Type of learning</th><th>Learns from</th><th>Task</th><th>Output</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Supervised</td><td rowspan="2">Cases with labels</td><td>Regression</td><td>An amount</td><td>Rent of an apartment</td></tr>
+<tr><td>Classification</td><td>A category</td><td>Spam or not spam</td></tr>
+<tr><td>Unsupervised</td><td>Cases without labels</td><td>Clustering</td><td>Groups of similar cases</td><td>Types of customers</td></tr>
+<tr><td>Reinforcement</td><td>Rewards for its actions</td><td>Decision making</td><td>The next action</td><td>A move in a game</td></tr>
+</tbody>
+</table>
+
+The rest of this chapter stays with supervised learning, and with regression in particular.
 
 ## Nearest neighbors
 

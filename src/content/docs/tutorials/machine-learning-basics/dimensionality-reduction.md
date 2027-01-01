@@ -269,6 +269,15 @@ That happens because t-SNE adjusts its idea of "close" to each example. In a cro
 
 Use these maps to get ideas, then check the ideas on the original features. It's best not to run a clustering method on the map itself and call the islands real groups. If you need fewer features for a model, PCA is the better place to start.
 
+The three methods keep different things, so choose by what you need.
+
+| | PCA | t-SNE | UMAP |
+| --- | --- | --- | --- |
+| What it tries to keep | The directions with the most variance | Close neighbors | Close neighbors |
+| Gaps between groups | Meaningful, within the components you kept | Not reliable | Not reliable |
+| Can place new examples | Yes | Not in the standard version | Yes |
+| Good for | Shrinking a table before a model | Pictures | Pictures of larger datasets |
+
 ## Key takeaways
 
 - With many features, a neighborhood has to be very wide to hold even a few examples, and all distances start to look similar. Real data suffers less when its features are related.

@@ -19,7 +19,7 @@ You don't need much of either subject to begin with machine learning. This chapt
 <p data-answer="/tutorials/machine-learning-basics/probability-and-statistics/#distributions" data-from="The height of the curve at one point" data-to="isn&#x27;t a probability.">If a curve has a height of 0.06 at 170 cm, is 6% the chance of being 170 cm tall?</p>
 </aside>
 
-Before something uncertain happens, we can't name its value, but we can often list what might happen and say how likely each outcome is. A quantity like that, whose value depends on chance, is called a **random variable**. The list of its possible values with their probabilities is its **distribution**.
+Before something uncertain happens, we can't name its value, but we can often list what might happen and say how likely each outcome is. A quantity like that, whose value depends on chance, is called a **random variable**. The number you roll with a die is one, and so is tomorrow's temperature. The list of its possible values with their probabilities is its **distribution**. For a fair die, that's the numbers 1 to 6 with a probability of 1/6 each.
 
 Probabilities lie between 0 and 1, and over all possible outcomes they add up to 1. For a single case, a probability of 0.3 may seem to say very little. Over many similar cases it has a clear meaning, which is that the thing happens in about 30% of them.
 
@@ -128,7 +128,7 @@ Ten heads in a row with a fair coin has a probability of $0.5^{10}$, about 1 in 
 
 It's also an easy assumption to get wrong. If a disk has a 1% chance of failing in a given year, two independent disks would both fail in only 1 year out of 10,000. But if they sit in the same computer, one power surge can take out both, and that will happen far more often than 1 in 10,000. Rows in a table can be tied together in the same way. Ten photos of one patient don't tell you as much as photos of ten patients.
 
-Two quantities that tend to rise and fall together are said to be **correlated**. The **correlation** is a number between −1 and 1 that measures how closely they follow a straight line, and it's 0 when there is no such tendency. It's negative when one tends to fall as the other rises. A correlation of 0 doesn't prove independence, because the quantities could still be linked by a curve. And a strong correlation doesn't say that one causes the other, as we'll see with [ice cream sales](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation).
+Two quantities that tend to rise and fall together are said to be **correlated**. Height and weight are an example, since taller people tend to be heavier. The **correlation** is a number between −1 and 1 that measures how closely they follow a straight line, and it's 0 when there is no such tendency. It's negative when one tends to fall as the other rises. A correlation of 0 doesn't prove independence, because the quantities could still be linked by a curve. And a strong correlation doesn't say that one causes the other, as we'll see with [ice cream sales](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation).
 
 ## Sampling error
 

@@ -41,7 +41,7 @@ The assumption can be wrong, of course. If the first 300 square feet of an apart
 
 Real data almost never falls exactly on a line, so every line we could draw will miss some of the points. We need a way to say which misses are the least bad.
 
-The miss on one example is its **residual**, the true label minus the prediction, $y - \hat{y}$. It's positive when the label is above the line and negative when it's below. If we simply added them up, a miss of +100 and a miss of −100 would cancel, and a terrible line could look perfect. Squaring prevents that, and it gives us the [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions) from chapter 2.
+The miss on one example is its **residual**, the true label minus the prediction, $y - \hat{y}$. It's positive when the label is above the line and negative when it's below. If an apartment rents for \$2,000 and the line says \$1,900, the residual is \$100. If we simply added them up, a miss of +100 and a miss of −100 would cancel, and a terrible line could look perfect. Squaring prevents that, and it gives us the [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions) from chapter 2.
 
 **Least squares** picks the weights and intercept with the smallest total squared error over the training set:
 
@@ -235,6 +235,14 @@ The bottom is the squared error you'd get by always predicting the mean. A perfe
 R² has no units, so people like to compare it across projects, and that often misleads. Say a rent model has an RMSE of \$120. Across a whole city, where rents have a standard deviation of \$500, that's an R² of 0.94. In one neighborhood where they vary by only \$150, the same \$120 gives 0.36.
 
 Training R² is even less trustworthy, because adding a column can never lower it. We made 30 rows with one useful feature and got a training R² of 0.55. Then we added 20 columns of random numbers, and it rose to 0.93. On 2,000 new rows, the first model scored 0.55 and the padded one −0.32. Whichever metric you pick, report it on [a test set](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
+
+Here are the three metrics side by side.
+
+| Metric | Unit | What it tells you | Watch out for |
+| --- | --- | --- | --- |
+| MAE | Same as the label | The average size of a miss | It can hide a few very large misses |
+| RMSE | Same as the label | The typical miss, with large ones counting more | A few freak cases can dominate it |
+| R² | None | How much better the model is than always predicting the mean | It depends on how spread out the labels are |
 
 ## Residual analysis
 
