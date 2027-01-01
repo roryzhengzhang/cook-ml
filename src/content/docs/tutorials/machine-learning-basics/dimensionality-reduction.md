@@ -2,7 +2,7 @@
 title: "Dimensionality Reduction"
 description: "How to describe data with fewer numbers: the curse of dimensionality, principal component analysis, explained variance, reconstruction, and t-SNE and UMAP maps."
 sidebar:
-  order: 12
+  order: 13
   label: "Dimensionality Reduction"
 lastUpdated: 2026-12-31
 ---
@@ -65,7 +65,7 @@ This may sound like [least squares](/tutorials/machine-learning-basics/linear-re
 
 With more than two features we can keep going. The second component is the direction with the most variance among those perpendicular to the first. The third is perpendicular to both, and so on. There can be as many components as features, and their positions are uncorrelated with each other in the data we fitted.
 
-Nobody has to try every angle, because the directions can be computed from the [covariance matrix](/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis) we used in chapter 8. Its entry for a pair of features is their **covariance**, which says how much the two move together. You multiply their centered values for each example, add up the products and divide by $n - 1$. With the variances on the diagonal, the whole matrix is
+Nobody has to try every angle, because the directions can be computed from the [covariance matrix](/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis) we used in chapter 9. Its entry for a pair of features is their **covariance**, which says how much the two move together. You multiply their centered values for each example, add up the products and divide by $n - 1$. With the variances on the diagonal, the whole matrix is
 
 $$
 S = \frac{1}{n-1} X_c^\top X_c
@@ -143,7 +143,7 @@ Before we can drop components, we need to know how much each one carries. PCA gi
 
 For the five people, the first component has $18 / (18 + 2) = 90\%$ of the variance. We could store one number per person and keep 90% of the spread.
 
-Images make a better test because they have many more features. We'll use the 1,797 [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 4. Each scan is 8 pixels by 8, so it has 64 features, and a pixel's value runs from 0 for blank to 16 for full ink.
+Images make a better test because they have many more features. We'll use the 1,797 [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5. Each scan is 8 pixels by 8, so it has 64 features, and a pixel's value runs from 0 for blank to 16 for full ink.
 
 | Components kept | Share of variance |
 | --- | --- |

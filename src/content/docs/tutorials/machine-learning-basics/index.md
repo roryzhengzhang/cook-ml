@@ -13,6 +13,7 @@ This tutorial covers the core ideas of a first machine learning course. It expla
 
 | Chapter | What it covers |
 | --- | --- |
+| [Probability and Statistics](/tutorials/machine-learning-basics/probability-and-statistics/) | The ideas about chance that the other chapters rely on, from averages and spread to sampling error |
 | [Learning From Data](/tutorials/machine-learning-basics/learning-from-data/) | Making a first prediction from past examples, measuring how wrong it is, and testing it on data it has never seen |
 | [Linear Regression](/tutorials/machine-learning-basics/linear-regression/) | Replacing a table of examples with a few weights, and reading what those weights say |
 | [Generalization](/tutorials/machine-learning-basics/generalization/) | Why a model that fits its training data can still fail, and how to choose one that holds up |

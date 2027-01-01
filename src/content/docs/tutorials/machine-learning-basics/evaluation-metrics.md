@@ -2,7 +2,7 @@
 title: "Evaluation Metrics"
 description: "How to score a model: choosing a metric, confusion matrices, precision and recall, several classes, thresholds, ROC and precision-recall curves, calibration, percentage errors, quantiles and ranking."
 sidebar:
-  order: 5
+  order: 6
   label: "Evaluation Metrics"
 lastUpdated: 2026-12-31
 ---

@@ -2,7 +2,7 @@
 title: "Linear Regression"
 description: "How a few weights can stand in for a table of examples: least squares, gradient descent, one-hot and squared features, regression metrics, residual plots, and what coefficients can and can't tell you."
 sidebar:
-  order: 2
+  order: 3
   label: "Linear Regression"
 lastUpdated: 2026-12-31
 ---
@@ -41,7 +41,7 @@ The assumption can be wrong, of course. If the first 300 square feet of an apart
 
 Real data almost never falls exactly on a line, so every line we could draw will miss some of the points. We need a way to say which misses are the least bad.
 
-The miss on one example is its **residual**, the true label minus the prediction, $y - \hat{y}$. It's positive when the label is above the line and negative when it's below. If we simply added them up, a miss of +100 and a miss of −100 would cancel, and a terrible line could look perfect. Squaring prevents that, and it gives us the [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions) from chapter 1.
+The miss on one example is its **residual**, the true label minus the prediction, $y - \hat{y}$. It's positive when the label is above the line and negative when it's below. If we simply added them up, a miss of +100 and a miss of −100 would cancel, and a terrible line could look perfect. Squaring prevents that, and it gives us the [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions) from chapter 2.
 
 **Least squares** picks the weights and intercept with the smallest total squared error over the training set:
 
@@ -103,7 +103,7 @@ print(round(b), round(w_size, 2), round(w_age, 2))  # 660 2.07 -15.09
 print(round(b + w_size * 750 + w_age * 5))          # 2135
 ```
 
-The apartments are [the six from chapter 1](/tutorials/machine-learning-basics/learning-from-data/#features-and-labels). Their table has shrunk to three numbers. The model starts at \$660, adds about \$2.07 per square foot, and takes off about \$15 for each year of age. For the 750-square-foot, 5-year-old apartment it predicts about \$2,135. Nearest neighbors said \$1,900 after scaling, and six rows are too few to say which guess is better.
+The apartments are [the six from chapter 2](/tutorials/machine-learning-basics/learning-from-data/#features-and-labels). Their table has shrunk to three numbers. The model starts at \$660, adds about \$2.07 per square foot, and takes off about \$15 for each year of age. For the 750-square-foot, 5-year-old apartment it predicts about \$2,135. Nearest neighbors said \$1,900 after scaling, and six rows are too few to say which guess is better.
 
 The normal equation breaks down when one column can be built from the others. Suppose the table lists size in square feet and again in square meters. You could move weight from one column to the other without changing a single prediction, so there are endless best answers and the equation can't choose. The same thing happens when there are more weights to find than rows to learn from. Library functions such as `np.linalg.lstsq` still return an answer in these cases, but they can't tell you which of two identical columns deserves the credit. Cost is a limit too. With 100,000 features, $X^\top X$ has ten billion entries.
 

@@ -2,7 +2,7 @@
 title: "Logistic Regression"
 description: "How to predict a probability instead of a bare yes or no: the sigmoid, odds, maximum likelihood, cross entropy, decision boundaries, and softmax for several categories."
 sidebar:
-  order: 4
+  order: 5
   label: "Logistic Regression"
 lastUpdated: 2026-12-31
 ---
@@ -108,7 +108,7 @@ The cautions about [reading coefficients](/tutorials/machine-learning-basics/lin
 
 Next we need a way to choose the weights. Squared error compares a prediction with the right amount, but our labels only say what happened. Nobody can look up a student's true chance of passing. What we can ask is how well a set of predicted probabilities explains the results we saw.
 
-Coin flips show the idea with a single number to choose. Suppose a bent coin lands heads 7 times out of 10, and we want to guess its chance of heads, $p$. If the flips don't affect each other, we multiply the chance of each one, so the probability of that exact sequence of results is
+Coin flips show the idea with a single number to choose. Suppose a bent coin lands heads 7 times out of 10, and we want to guess its chance of heads, $p$. If the flips are [independent](/tutorials/machine-learning-basics/probability-and-statistics/#independence), we multiply the chance of each one, so the probability of that exact sequence of results is
 
 $$
 p^7 (1 - p)^3.

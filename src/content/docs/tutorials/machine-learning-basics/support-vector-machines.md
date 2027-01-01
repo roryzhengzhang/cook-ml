@@ -2,7 +2,7 @@
 title: "Support Vector Machines"
 description: "How support vector machines choose a boundary: margins, slack, hinge loss, support vectors, kernels, the RBF kernel and the cost of training."
 sidebar:
-  order: 9
+  order: 10
   label: "Support Vector Machines"
 lastUpdated: 2026-12-31
 ---
@@ -252,7 +252,7 @@ Prediction can be slow too, because each new example is compared with every supp
 
 A linear SVM avoids most of this. It can add up its support vectors into one list of weights and throw the examples away. Solvers built for the linear case scale to much larger datasets. They suit text well, since a table of [word counts](/tutorials/machine-learning-basics/naive-bayes/#word-count-models) has so many columns that a straight boundary often does the job.
 
-Kernel SVMs are still worth trying when there are a few hundred to several thousand examples and the features are numbers on comparable scales. The [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 4 fit that description. We divided the pixel values by 16 and trained on 1,347 of them with scikit-learn's default settings, and the RBF kernel got 6 of the 450 test images wrong. A linear SVM got 8 wrong. A difference of two images is too small to say which is really better.
+Kernel SVMs are still worth trying when there are a few hundred to several thousand examples and the features are numbers on comparable scales. The [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5 fit that description. We divided the pixel values by 16 and trained on 1,347 of them with scikit-learn's default settings, and the RBF kernel got 6 of the 450 test images wrong. A linear SVM got 8 wrong. A difference of two images is too small to say which is really better.
 
 An SVM separates only two classes at a time, so with ten digits the library trains a model for each pair of digits and lets them vote. On large tables with mixed columns, models built from many decision trees are usually the easier choice. Neural networks have mostly taken over for photos, audio and language, where there is a lot of data and the features themselves have to be learned.
 

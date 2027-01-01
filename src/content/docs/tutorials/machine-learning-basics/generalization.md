@@ -2,7 +2,7 @@
 title: "Generalization"
 description: "Why a model that fits its training data can still fail on new cases, and how to choose one that won't: bias and variance, validation, ridge, lasso and data leakage."
 sidebar:
-  order: 3
+  order: 4
   label: "Generalization"
 lastUpdated: 2026-12-31
 ---
@@ -62,7 +62,7 @@ Since the data is made up, we can collect 24 new readings, fit the same model ag
 
 The lines barely move from one round to the next, and they all make the same mistake. An error that stays after you average over many training sets is called **bias**. Here it's there because a line can't follow the curve. A flexible model can have bias too if something holds it back, as we'll see with ridge.
 
-Nothing is holding degree 12 back, and it has almost no bias. Average its curves and you land very near the truth. Any single curve, though, can be far off, and a single curve is all you get in practice. How much the predictions move around from one training set to another is the **variance** of the model.
+Nothing is holding degree 12 back, and it has almost no bias. Average its curves and you land very near the truth. Any single curve, though, can be far off, and a single curve is all you get in practice. How much the predictions move around from one training set to another is the **variance** of the model. It's the same [variance](/tutorials/machine-learning-basics/probability-and-statistics/#variance-and-standard-deviation) as before, now measured on predictions.
 
 A more flexible model usually has less bias and more variance. Underfitting is mostly a bias problem and overfitting is mostly a variance problem. Nearest neighbors has the same trade-off. [One neighbor](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets) gives a jumpy prediction that depends on a single noisy label. Averaging over everybody is steady, and it ignores the features.
 
@@ -116,7 +116,7 @@ Real learning curves are bumpier than these. Look at whether the test error is s
 <p data-answer="/tutorials/machine-learning-basics/generalization/#validation-sets" data-from="picking the best score also picks the luckiest one" data-to="just by chance.">If 20 models are all guessing, why does the best one score above 50%?</p>
 </aside>
 
-Building a model involves many choices, like the degree of a polynomial or the number of neighbors. Each one needs data the model wasn't trained on, because training error would always vote for the most flexible option. The test set looks like the obvious place to turn, and [chapter 1 warned](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets) about exactly that.
+Building a model involves many choices, like the degree of a polynomial or the number of neighbors. Each one needs data the model wasn't trained on, because training error would always vote for the most flexible option. The test set looks like the obvious place to turn, and [chapter 2 warned](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets) about exactly that.
 
 The trouble is that picking the best score also picks the luckiest one. Imagine 20 models that only guess on a yes-or-no question, each scored on the same 100 examples. Each is really right 50% of the time. The best of the 20 will still score about 59% on average, just by chance.
 

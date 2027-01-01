@@ -2,7 +2,7 @@
 title: "Data Preparation"
 description: "How to turn a messy table into something a model can learn from: missing values, outliers, skewed features, categories with many values, class imbalance and preprocessing pipelines."
 sidebar:
-  order: 7
+  order: 8
   label: "Data Preparation"
 lastUpdated: 2026-12-31
 ---

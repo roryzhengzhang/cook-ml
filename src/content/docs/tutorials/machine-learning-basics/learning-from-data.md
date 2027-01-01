@@ -2,7 +2,7 @@
 title: "Learning From Data"
 description: "How a program can learn from examples: features and labels, nearest neighbors, feature scaling, loss functions, baselines, and training and test sets."
 sidebar:
-  order: 1
+  order: 2
   label: "Learning From Data"
 lastUpdated: 2026-12-29
 ---
@@ -123,7 +123,7 @@ D is exactly as old as ours and 60 square feet larger, so its distance is 60. By
 
 The nearest three are now D, C and E, and their average rent is \$1,900. A and B have dropped to the bottom because of their age. E is a bit of a stretch, since it is much smaller than ours. With only six rows, the third neighbor often won't be a great match.
 
-Another common choice is **standardization**, which subtracts a feature's mean and divides by its standard deviation. In a table with hundreds of rows, one 6,000-square-foot penthouse throws it off less than it throws off the range. Either way, scaling is a decision about what counts as similar. Dividing by the range says that the full spread in age matters as much as the full spread in size, and that may or may not be true of rents in your city.
+Another common choice is **standardization**, which subtracts a feature's mean and divides by its [standard deviation](/tutorials/machine-learning-basics/probability-and-statistics/#variance-and-standard-deviation). In a table with hundreds of rows, one 6,000-square-foot penthouse throws it off less than it throws off the range. Either way, scaling is a decision about what counts as similar. Dividing by the range says that the full spread in age matters as much as the full spread in size, and that may or may not be true of rents in your city.
 
 The whole method fits in a few lines of NumPy.
 
@@ -209,7 +209,7 @@ Even the best of these models is off by about \$145. We know why, since we added
 
 The split itself needs some care. Shuffling the rows first is usually enough. If the data is sorted by price and you hold back the last quarter, you end up testing on nothing but expensive apartments. When the job is to predict the future, it makes more sense to train on older data and test on newer data. Watch out for apartments listed twice, too. Both copies belong on the same side. Otherwise the model gets to peek at the answer.
 
-There is one more way to fool yourself, and we have just come close to it. The table makes 12 neighbors look like a good choice. If we pick 12 because it did well on the test set, then the test set helped build the model, and its score is no longer a fair check. Chapter 3 deals with this by setting aside a third group of examples just for making choices.
+There is one more way to fool yourself, and we have just come close to it. The table makes 12 neighbors look like a good choice. If we pick 12 because it did well on the test set, then the test set helped build the model, and its score is no longer a fair check. Chapter 4 deals with this by setting aside a third group of examples just for making choices.
 
 ## Key takeaways
 

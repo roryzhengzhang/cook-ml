@@ -2,14 +2,14 @@
 title: "Clustering"
 description: "How to find groups in data without labels: K-means, Gaussian mixtures, hierarchical clustering and DBSCAN, and how to tell whether the groups mean anything."
 sidebar:
-  order: 11
+  order: 12
   label: "Clustering"
 lastUpdated: 2026-12-31
 ---
 
 Labels cost money. Somebody has to read the emails, examine the scans or wait a year to see who cancels. A lot of the time nobody has done any of that, and all you have is a big table of features. There may still be something to find in it, because similar cases often bunch together.
 
-Clustering looks for those bunches. [Chapter 1](/tutorials/machine-learning-basics/learning-from-data/#types-of-learning) introduced it as a kind of unsupervised learning, where no column tells us the answer. That makes it easy to get going, but it's hard to know when you're done. Most clustering methods will hand you groups no matter what, and there's no test set to say whether they're the right ones.
+Clustering looks for those bunches. [Chapter 2](/tutorials/machine-learning-basics/learning-from-data/#types-of-learning) introduced it as a kind of unsupervised learning, where no column tells us the answer. That makes it easy to get going, but it's hard to know when you're done. Most clustering methods will hand you groups no matter what, and there's no test set to say whether they're the right ones.
 
 This chapter covers four methods that disagree about what a group is. We'll spend the most time on K-means, which is the one people usually try first. The last section is about deciding whether to believe the result.
 

@@ -2,7 +2,7 @@
 title: "Naive Bayes"
 description: "How to classify by describing each class: Bayes' rule, Gaussian discriminant analysis, the independence assumption, word counts, smoothing, and overconfident probabilities."
 sidebar:
-  order: 8
+  order: 9
   label: "Naive Bayes"
 lastUpdated: 2026-12-31
 ---
@@ -29,7 +29,7 @@ Count it out for 10,000 people. About 100 are sick, and 90 of them test positive
 
 Sick people are so rare here that even a small error rate among the healthy is enough to swamp the correct alarms. Your result still matters, since it took you from 1% to 15%. It just can't get you to 90% by itself.
 
-**Bayes' rule** is this calculation written as a formula. We write $P(\text{sick} \mid +)$ for the probability of being sick given a positive test. The bar is read as "given".
+**Bayes' rule** is this calculation written as a formula. We write the [conditional probability](/tutorials/machine-learning-basics/probability-and-statistics/#conditional-probability) of being sick given a positive test as $P(\text{sick} \mid +)$.
 
 $$
 P(\text{sick} \mid +) = \frac{P(+ \mid \text{sick})\, P(\text{sick})}{P(+)} = \frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.05 \times 0.99} \approx 0.154
@@ -67,7 +67,7 @@ The hard part is $P(x \mid y)$, because a detailed description of a class can ta
 <p data-answer="/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis" data-from="When both classes use the same covariance" data-to="the boundary can bend.">When does describing classes with bell curves give a straight boundary?</p>
 </aside>
 
-Measurements can take any value in a range, so we can't just count how often each one turned up. Hardly any value repeats. We need a smooth curve that says which values are common in a class and which are rare, and the usual first choice is the bell curve, or **Gaussian**.
+Measurements can take any value in a range, so we can't just count how often each one turned up. Hardly any value repeats. We need a smooth curve that says which values are common in a class and which are rare, and the usual first choice is the [bell curve](/tutorials/machine-learning-basics/probability-and-statistics/#the-normal-distribution), or **Gaussian**.
 
 It takes two numbers, the mean $\mu$ and the standard deviation $\sigma$. The mean sets the center and $\sigma$ sets the width.
 
@@ -75,7 +75,7 @@ $$
 P(x \mid y) = \frac{1}{\sqrt{2\pi}\,\sigma} \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right)
 $$
 
-Strictly speaking, this is a **density**. It tells you how crowded the values are around $x$, and it can be larger than 1. Bayes' rule works the same way with densities.
+Strictly speaking, this is a [density](/tutorials/machine-learning-basics/probability-and-statistics/#distributions). It tells you how crowded the values are around $x$, and it can be larger than 1. Bayes' rule works the same way with densities.
 
 A famous dataset has petal measurements for iris flowers. We took two species that are hard to tell apart, versicolor and virginica, with 50 flowers each. Versicolor petals average 4.26 cm in length and virginica petals 5.55 cm. To keep things simple, we give both curves the same width, $\sigma = 0.51$.
 
@@ -223,7 +223,7 @@ It's like hearing a rumor from five friends who all got it from the same person.
 
 Counting the same evidence again usually pushes the probability further toward the side it was already on. The predicted class often survives, and so does much of the ranking. Problems start when the repeated evidence points one way and several separate clues point the other. Then the phrase can outvote them.
 
-We can see this on images, where neighboring pixels tend to be dark together. We took the [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 4, kept only the 3s and the 8s, and turned each pixel into "ink" or "no ink". A Bernoulli naive Bayes and a logistic regression were both scored by cross validation on the 357 images.
+We can see this on images, where neighboring pixels tend to be dark together. We took the [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5, kept only the 3s and the 8s, and turned each pixel into "ink" or "no ink". A Bernoulli naive Bayes and a logistic regression were both scored by cross validation on the 357 images.
 
 | | Naive Bayes | Logistic regression |
 | --- | --- | --- |

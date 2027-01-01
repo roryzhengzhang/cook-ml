@@ -2,7 +2,7 @@
 title: "Evaluation in Practice"
 description: "What to do with a score once you have it: confidence intervals, error analysis, performance by group, A/B tests, and models that go stale after launch."
 sidebar:
-  order: 6
+  order: 7
   label: "Evaluation in Practice"
 lastUpdated: 2026-12-31
 ---
@@ -21,7 +21,7 @@ Every score is measured on a limited number of examples, and a different test se
 
 The direct way would be to collect many test sets and look at the spread. We rarely can. The **bootstrap** makes do with the one we have. It draws rows from the test set at random, putting each row back after it's drawn, until the new set is as large as the original. Some rows appear twice or more, and about a third don't appear at all. We compute the score on this resample, then repeat the process thousands of times.
 
-Cutting off the lowest 2.5% and the highest 2.5% of those scores leaves a range called a **95% confidence interval**. The 95% describes the procedure. If we could repeat the whole study with fresh test sets, about 95 in 100 of the intervals we built would contain the model's true score. For small test sets it can fall somewhat short of that.
+Cutting off the lowest 2.5% and the highest 2.5% of those scores leaves a 95% [confidence interval](/tutorials/machine-learning-basics/probability-and-statistics/#sampling-error). The 95% describes the procedure. If we could repeat the whole study with fresh test sets, about 95 in 100 of the intervals we built would contain the model's true score. For small test sets it can fall somewhat short of that.
 
 Comparing two models takes one more bit of care. Suppose two spam filters are tested on the same 500 emails, with made-up results. Filter A gets 440 right, or 88.0%, and its interval runs from 85.0% to 90.8%. Filter B gets 454 right, or 90.8%, with an interval from 88.2% to 93.2%. The intervals overlap, and it's tempting to call it a tie.
 
@@ -111,7 +111,7 @@ Before launch, the new model can run next to the old one without affecting anyon
 
 That luck is often bigger than people expect. Say 10,000 users see each version, and 5.0% of them buy something with the old one and 5.6% with the new. It sounds like a clear win. The 95% interval for the difference runs from about 0.0 to 1.2 points, though, and it just barely includes zero. With 40,000 users each and the same percentages, it would run from 0.3 to 0.9. Small improvements on rare events take a lot of traffic to confirm, so work out how many users you'll need before you start.
 
-A difference is usually called **statistically significant** when its 95% interval leaves out zero. If nothing has changed, that should happen by luck in about 5% of tests. The promise holds only if you look once, and the temptation is to check every morning and stop as soon as the result looks good. We simulated 20,000 tests in which both versions were identical, with 1,000 users a day on each side and 5% of them buying.
+A difference is usually called [statistically significant](/tutorials/machine-learning-basics/probability-and-statistics/#hypothesis-tests) when its 95% interval leaves out zero. If nothing has changed, that should happen by luck in about 5% of tests. The promise holds only if you look once, and the temptation is to check every morning and stop as soon as the result looks good. We simulated 20,000 tests in which both versions were identical, with 1,000 users a day on each side and 5% of them buying.
 
 ![False wins when nothing has changed](/images/machine-learning-basics/18m-peeking.png)
 

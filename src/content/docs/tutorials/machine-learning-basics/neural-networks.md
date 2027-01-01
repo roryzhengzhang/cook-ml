@@ -2,7 +2,7 @@
 title: "Neural Networks"
 description: "How networks learn their own features: the perceptron, hidden layers, activation functions, backpropagation, training, regularization and convolutional networks."
 sidebar:
-  order: 13
+  order: 14
   label: "Neural Networks"
 lastUpdated: 2026-12-31
 ---
@@ -173,7 +173,7 @@ $$
 
 Here $\hat{m}$ is the running average of the gradient and $\hat{s}$ that of its square. Both start at zero, and the hats mean they've been corrected for that. The tiny $\epsilon$ prevents division by zero. A weight whose gradients stay around 0.001 then moves about as fast as one whose gradients are around 1.
 
-We trained the digit network on 1,000 of the [small scans](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 4. The table shows cross entropy on 400 validation images, averaged over five random starts.
+We trained the digit network on 1,000 of the [small scans](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5. The table shows cross entropy on 400 validation images, averaged over five random starts.
 
 | Method | After 1 epoch | After 5 epochs | After 20 epochs |
 | --- | --- | --- | --- |
@@ -228,7 +228,7 @@ Networks often have more weights than training examples, so they can memorize th
 
 The third is [dropout](/tutorials/llm-fundamentals/pretraining-at-scale/#dropout). During training, dropout sets a random share of the hidden values to zero at each step, with a fresh draw every time. That discourages features that only work in one exact combination. The values that survive are divided by the share kept, so their expected total stays the same. When the trained network makes predictions, nothing is dropped.
 
-To compare them, we made up 80 points from two crescents, like the ones in [chapter 11](/tutorials/machine-learning-basics/clustering/#dbscan) but overlapping, and trained a network with two hidden layers of 128 units, far more than the job needs. Every version used plain Adam, and for weight decay we added the penalty to the loss.
+To compare them, we made up 80 points from two crescents, like the ones in [chapter 12](/tutorials/machine-learning-basics/clustering/#dbscan) but overlapping, and trained a network with two hidden layers of 128 units, far more than the job needs. Every version used plain Adam, and for weight decay we added the penalty to the loss.
 
 ![Overfitting and weight decay in a network](/images/machine-learning-basics/18k-overfitting-and-weight-decay.png)
 

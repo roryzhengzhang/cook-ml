@@ -2,7 +2,7 @@
 title: "Trees and Ensembles"
 description: "How decision trees choose their questions, why deep trees overfit, and how bagging, random forests and gradient boosting combine many trees into one model."
 sidebar:
-  order: 10
+  order: 11
   label: "Trees and Ensembles"
 lastUpdated: 2026-12-31
 ---
@@ -89,7 +89,7 @@ The **depth** of a tree is the largest number of questions anyone has to answer.
 
 The thin strips are there to catch one or two people each. They bring the training error to zero, and they're also why the test error climbs from 14% at depth 3 to 21% for the full tree. When we made the data, we gave even the safest applicants a 10% chance of defaulting. Nobody can predict those cases from income and debt, and the deep tree memorizes them.
 
-Deep trees are also unstable. We grew another full tree on 300 different loans from the same source, and the two disagreed on 20% of new applicants. With depth 3, they disagreed on fewer than 6%. This is the high [variance](/tutorials/machine-learning-basics/generalization/#bias-and-variance) problem from chapter 3. A tree suffers from it more than most models do, because one change near the root sends people down different branches and alters every question below.
+Deep trees are also unstable. We grew another full tree on 300 different loans from the same source, and the two disagreed on 20% of new applicants. With depth 3, they disagreed on fewer than 6%. This is the high [variance](/tutorials/machine-learning-basics/generalization/#bias-and-variance) problem from chapter 4. A tree suffers from it more than most models do, because one change near the root sends people down different branches and alters every question below.
 
 You can hold a tree back by limiting its depth or by refusing to make leaves with fewer than, say, 20 examples. The risk is stopping too soon, since a question that barely helps on its own sometimes sets up a very good one underneath.
 
@@ -111,7 +111,7 @@ Deep trees are wrong in an erratic way. Each one picks up real patterns along wi
 
 We only have one training set, though. The [bootstrap](/tutorials/machine-learning-basics/evaluation-in-practice/#bootstrap-confidence-intervals) gets around that by drawing rows from it with replacement until we have a new table of the same size. Grow a deep tree on each resampled table, then average the predictions. For classification, average the probabilities or let the trees vote. This is **bagging**, short for bootstrap aggregating, and a group of models that predict together is called an **ensemble**.
 
-How much does averaging help? Suppose each tree's prediction has variance $\sigma^2$, and any two trees have correlation $\rho$, which says how strongly their predictions move together. A correlation of 1 means they always go wrong in the same way, and 0 means their errors have nothing to do with each other. The average of $B$ trees has variance
+How much does averaging help? Suppose each tree's prediction has variance $\sigma^2$, and any two trees have [correlation](/tutorials/machine-learning-basics/probability-and-statistics/#independence) $\rho$, which says how strongly their predictions move together. A correlation of 1 means they always go wrong in the same way, and at 0 there is no such tendency. The average of $B$ trees has variance
 
 $$
 \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2.
@@ -127,7 +127,7 @@ Bagging stalls when its trees look alike, and they often do. If one feature is c
 
 A **random forest** adds a simple change. At each split, the tree may only choose from a few randomly picked features. Sometimes the strongest feature isn't among them, and the tree has to find another way in. A common setting for classification is the square root of the number of features.
 
-We tried both methods on the 1,797 [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 4. Each image has 64 features, one brightness value per pixel, so the forest looks at 8 per question. We trained on 1,257 images and tested on the other 540, then averaged over five runs.
+We tried both methods on the 1,797 [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5. Each image has 64 features, one brightness value per pixel, so the forest looks at 8 per question. We trained on 1,257 images and tested on the other 540, then averaged over five runs.
 
 | 300 trees | Average error of one tree | Correlation of mistakes | Error of the ensemble |
 | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ Taken one at a time, the forest's trees are clearly worse. They disagree more ab
 
 The curves flatten out after 100 trees or so. Extra trees don't make a forest overfit more. They do cost time, so you pick a number large enough for the error to settle.
 
-The bootstrap also gives us a nearly free test. Each tree misses about 37% of the rows, because that's the chance a row never gets drawn. So we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same blind spots as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the grouped or time-ordered splits from chapter 3.
+The bootstrap also gives us a nearly free test. Each tree misses about 37% of the rows, because that's the chance a row never gets drawn. So we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same blind spots as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the grouped or time-ordered splits from chapter 4.
 
 ## Gradient boosting
 
