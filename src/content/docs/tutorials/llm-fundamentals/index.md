@@ -112,7 +112,7 @@ Both platforms also need Python 3.12, a network connection to stream the dataset
 
 The first four chapters explain what the model predicts and how it makes a prediction. Language Modeling starts with the probability of a short sentence. Tokenization explains why the model might see more tokens than words in that sentence. Attention and the Transformer Block then follow those tokens through the model.
 
-Pretraining and Post-Training show how the model is trained and fine-tuned to produce the two checkpoints compared in the notebook. The last three chapters use a trained model to explain how text is generated, how applications give the model context and tools, and how developers check the results. The chapter examples can be followed by hand. The notebook runs the same ideas in Python.
+Pretraining and Post-Training show how the model is trained and fine-tuned to produce the two checkpoints compared in the notebook. The next three chapters use a trained model to explain how text is generated, how applications give the model context and tools, and how developers check the results. The chapter examples can be followed by hand. The notebook runs the same ideas in Python.
 
 The following topics are recommended prerequisites for this tutorial.
 
@@ -135,5 +135,6 @@ The following topics are recommended prerequisites for this tutorial.
 | [Inference](/tutorials/llm-fundamentals/inference-and-decoding/) | How a model generates text, how sampling picks each token, and what makes serving fast and cheap. |
 | [LLM Applications](/tutorials/llm-fundamentals/using-llms-in-applications/) | How prompting, retrieval, tools and fine-tuning adapt a finished model to a task. |
 | [Evaluation and Safety](/tutorials/llm-fundamentals/evaluation-reliability-and-safety/) | How models are measured, and how hallucination, contamination and attacks are checked before release. |
+| [Hands-On Projects](/tutorials/llm-fundamentals/hands-on-projects/) | Courses and projects for building, fine-tuning and using a language model yourself. |
 
 [LLM Deep Dive](/tutorials/llm-deep-dive/) follows the same ideas into larger systems, where long prompts, GPU memory, and serving many users change the design. [Training Tool-Using Agent With RL](/tutorials/rl-for-llm-agents/) picks up after post-training and shows how to train and evaluate a model that makes several tool calls to complete a task.

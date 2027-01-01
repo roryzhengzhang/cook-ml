@@ -13,7 +13,7 @@ For many useful tasks, though, nobody can write down rules that work well enough
 
 This tutorial introduces the core ideas of machine learning, built around three questions. The first is how a model learns from data. Once you know what happens during training, it's easier to see what a model can pick up and why it sometimes goes wrong. We also need to tell whether it learned anything useful, because a model can look great on the data it was trained on and still fail on anything new. The last question is how the common methods differ. Each one makes its own assumptions about the data, so a method that works well on one problem can do poorly on another.
 
-We start with a little probability, then make some simple predictions and see how to test them. From there we go through the classic methods, including linear models, decision trees and clustering, and look at when each one is a good choice. The last chapter is about neural networks, which are also where [Deep Learning Fundamentals](/tutorials/deep-learning-fundamentals/) and [LLM Fundamentals](/tutorials/llm-fundamentals/) pick up.
+We start with a little probability, then make some simple predictions and see how to test them. From there we go through the classic methods, including linear models, decision trees and clustering, and look at when each one is a good choice. The tutorial ends with neural networks, which are also where [Deep Learning Fundamentals](/tutorials/deep-learning-fundamentals/) and [LLM Fundamentals](/tutorials/llm-fundamentals/) pick up.
 
 ## Chapters
 
@@ -33,3 +33,4 @@ We start with a little probability, then make some simple predictions and see ho
 | [Clustering](/tutorials/machine-learning-basics/clustering/) | Finding groups when nobody has made labels, and doubting the groups you find |
 | [Dimensionality Reduction](/tutorials/machine-learning-basics/dimensionality-reduction/) | Squeezing many columns into a few, and what gets lost on the way |
 | [Neural Networks](/tutorials/machine-learning-basics/neural-networks/) | Models that learn their own features, and how backpropagation trains them |
+| [Hands-On Projects](/tutorials/machine-learning-basics/hands-on-projects/) | Courses, competitions and projects for practicing what you learned |

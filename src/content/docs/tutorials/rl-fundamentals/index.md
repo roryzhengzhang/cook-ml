@@ -56,6 +56,12 @@ The introduction needs no math. The foundations need some Python and basic proba
 | [17. Goals, Tasks and Hierarchy](/tutorials/rl-fundamentals/goals-and-tasks/) | Sharing what was learned across goals, tasks and simulators |
 | [18. RL in Practice](/tutorials/rl-fundamentals/rl-in-practice/) | Framing, debugging, and results that hold up |
 
+## Practice
+
+| Chapter | What it covers |
+| --- | --- |
+| [19. Hands-On Projects](/tutorials/rl-fundamentals/hands-on-projects/) | Courses, exercises and environments for training agents yourself |
+
 ## Sources
 
 The order of topics draws on several standard courses and books. The foundations follow Sutton and Barto's [*Reinforcement Learning: An Introduction*](http://incompleteideas.net/book/the-book-2nd.html) and David Silver's [lectures](https://davidstarsilver.wordpress.com/teaching/). The later chapters cover much of the ground of Stanford's [CS224R](https://cs224r.stanford.edu/) and [CS234](https://web.stanford.edu/class/cs234/), Berkeley's [CS 185/285](https://rail.eecs.berkeley.edu/deeprlcourse/) and OpenAI's [Spinning Up](https://spinningup.openai.com/en/latest/). The explanations, code and experiments were made for this tutorial.
