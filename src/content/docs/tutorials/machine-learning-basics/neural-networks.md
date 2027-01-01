@@ -2,7 +2,7 @@
 title: "Neural Networks"
 description: "How networks learn their own features: the perceptron, hidden layers, activation functions, backpropagation, training, regularization and convolutional networks."
 sidebar:
-  order: 11
+  order: 13
   label: "Neural Networks"
 lastUpdated: 2026-12-31
 ---
@@ -132,24 +132,7 @@ $$
 
 Here $\phi'(Z)$ is the slope of the activation at each score, and $\odot$ multiplies two arrays entry by entry. The middle line sends the slopes back through the weights and shrinks or blocks them where the activation is flat. Each weight's gradient is the value that came into it times the slope that came back to its output, summed over the examples. For an intercept, just sum the slopes. The incoming values have to stay in memory until the backward pass reaches them, which is a big reason training needs more memory than prediction.
 
-### Practice: Backpropagation through two layers
-
-Here is the small network again, with every slope worked out and one step taken at a learning rate of 0.02.
-
-<details class="cm-steps not-content" data-walkthrough="backpropagation-through-two-layers">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> One step for four parameters</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How one error is shared out among the weights of two layers.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>Going forward, z = 1 × 3 − 1 = 2. ReLU leaves it alone, so h = 2, and the prediction is 0.5 × 2 + 0 = 1. The label is 4, so the loss is (1 − 4)² = 9.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The slope of the loss at the prediction is 2 × (1 − 4) = −6.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>In the second layer, w₂ was multiplied by h = 2, so its slope is −6 × 2 = −12. The intercept b₂ is simply added, and its slope is −6.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>Passing back through w₂ gives −6 × 0.5 = −3 at h. Since z is positive, ReLU has slope 1 and the value at z is also −3.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>In the first layer, w₁ was multiplied by x = 3, so its slope is −3 × 3 = −9. The slope for b₁ is −3.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 6</span>Each parameter moves by 0.02 times its slope, in the opposite direction. The new values are w₁ = 1.18, b₁ = −0.94, w₂ = 0.74 and b₂ = 0.12.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 7</span>Running forward again gives z = 2.6 and a prediction of 2.044. The loss has dropped from 9 to about 3.83.</div></li>
-</ol>
-</details>
-
-The matrix formulas give the same four slopes and work for layers of any size. In practice, libraries such as PyTorch run the backward pass for you.
+On our small network, the matrix formulas give the same four slopes as the figure, and they work for layers of any size. In practice, libraries such as PyTorch run the backward pass for you.
 
 ```python
 import numpy as np
@@ -172,7 +155,7 @@ print([g.item() for g in grads])   # [-9.0, -3.0, -12.0, -6.0]
 
 Knowing the slopes gets us one step, and a useful network may need thousands. Each one takes a mini-batch forward, computes the loss, runs backpropagation and updates the weights. Going once through all the training data is an **epoch**. With 1,000 examples in batches of 50, that's 20 steps.
 
-Linear and logistic regression have no false bottoms for gradient descent to get stuck in. A network's loss has many low spots, and where you end up depends on the random starting weights. Most of those places tend to be about equally good, but try several random seeds before you trust a small improvement.
+Linear and logistic regression have no false bottoms for gradient descent to get stuck in. A network's loss has many low spots, and where you end up depends on the random starting weights. In large networks, most of those places tend to be about equally good. Small networks get stuck in poor ones more often. Either way, try several random seeds before you trust a small improvement.
 
 Plain gradient descent can be slow, because it forgets everything between steps. If the loss is shaped like a long, narrow valley, the slope mostly points across it, so the weights bounce around and creep forward. **Momentum** keeps a running velocity $v$ and moves along that instead:
 
@@ -245,7 +228,7 @@ Networks often have more weights than training examples, so they can memorize th
 
 The third is [dropout](/tutorials/llm-fundamentals/pretraining-at-scale/#dropout). During training, dropout sets a random share of the hidden values to zero at each step, with a fresh draw every time. That discourages features that only work in one exact combination. The values that survive are divided by the share kept, so their expected total stays the same. When the trained network makes predictions, nothing is dropped.
 
-To compare them, we made up 80 points from two crescents, like the ones in [chapter 9](/tutorials/machine-learning-basics/clustering/#dbscan) but overlapping, and trained a network with two hidden layers of 128 units, far more than the job needs. Every version used plain Adam, and for weight decay we added the penalty to the loss.
+To compare them, we made up 80 points from two crescents, like the ones in [chapter 11](/tutorials/machine-learning-basics/clustering/#dbscan) but overlapping, and trained a network with two hidden layers of 128 units, far more than the job needs. Every version used plain Adam, and for weight decay we added the penalty to the loss.
 
 ![Overfitting and weight decay in a network](/images/machine-learning-basics/18k-overfitting-and-weight-decay.png)
 

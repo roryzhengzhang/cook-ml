@@ -223,24 +223,7 @@ You'll also see the two called L1 (lasso) and L2 (ridge) penalties. The differen
 
 Here the data alone would like a weight of 0.5, and $\lambda$ is 2. With ridge the lowest point of the total moves to 1/6. With lasso it lands exactly in the corner.
 
-### Practice: Ridge and lasso on one weight
-
-With only one weight, the two penalties can be compared directly. Take one training example with x = 1 and no intercept, so the prediction is just the weight w. Use $\lambda = 2$, and try a label of 3 first and then a label of 0.5.
-
-<details class="cm-steps not-content" data-walkthrough="ridge-and-lasso-on-one-weight">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> One strong weight and one weak one</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How two penalties treat the same weight.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>With a label of 3, the squared error is (w − 3)², which has slope 2(w − 3). On its own it is lowest at w = 3.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>Ridge adds 2w², whose slope is 4w. The total is lowest where 2(w − 3) + 4w = 0, which gives w = 1.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>Lasso adds 2|w|, whose slope is 2 for any positive w. Solving 2(w − 3) + 2 = 0 gives w = 2.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>With a label of 0.5, ridge needs 2(w − 0.5) + 4w = 0, so w = 1/6 ≈ 0.17. The weight is small but still there.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>For lasso, the slope at a positive w is 2(w − 0.5) + 2 = 2w + 1, which is above zero, so moving left always helps. At a negative w the slope is 2(w − 0.5) − 2 = 2w − 3, which is below zero, so moving right helps. The lowest point is w = 0.</div></li>
-</ol>
-</details>
-
-Ridge divided both weights by 3. Lasso took 1 off the strong weight and wiped out the weak one, which didn't have 1 to give.
-
-For something more realistic, we used a small public dataset of 442 diabetes patients. It has ten measurements per patient, such as body mass index and blood pressure, and a label for how far the disease progressed in a year. We trained on 300 patients. With a fairly strong penalty, which we picked by hand to show the effect, lasso set five of the ten weights to zero. Its test error was 56.3, against 56.5 for plain least squares with all ten. Always guessing the average gives 72.3. Dropping half the measurements did no harm here, and it didn't really help either.
+To see this with more features, we used a small public dataset of 442 diabetes patients. It has ten measurements per patient, such as body mass index and blood pressure, and a label for how far the disease progressed in a year. We trained on 300 patients. With a fairly strong penalty, which we picked by hand to show the effect, lasso set five of the ten weights to zero. Its test error was 56.3, against 56.5 for plain least squares with all ten. Always guessing the average gives 72.3. Dropping half the measurements did no harm here, and it didn't really help either.
 
 A zero doesn't prove that a feature is useless. When two features carry nearly the same information, lasso tends to keep one and drop the other, and a slightly different sample might flip the choice. **Elastic net** uses both penalties at once, so that related features are more likely to stay or go together.
 

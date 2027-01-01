@@ -2,7 +2,7 @@
 title: "Support Vector Machines"
 description: "How support vector machines choose a boundary: margins, slack, hinge loss, support vectors, kernels, the RBF kernel and the cost of training."
 sidebar:
-  order: 7
+  order: 9
   label: "Support Vector Machines"
 lastUpdated: 2026-12-31
 ---
@@ -91,25 +91,13 @@ $$
 
 Put it in place of $\xi_i$ and the conditions after "such that" disappear. What remains is a squared penalty on the weights plus $C$ times the total loss. Logistic regression with a ridge penalty has the same form, with cross entropy as the loss.
 
-### Practice: Hinge loss on three points
-
-Being right isn't always enough to get a loss of zero. Here are three points with signed scores of 2, 0.5 and −1.
-
-<details class="cm-steps not-content" data-walkthrough="hinge-loss-on-three-points">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Three points and their losses</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How the hinge loss treats a clear win, a narrow one and a mistake.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The first point has a signed score of 2. Since 1 − 2 = −1 is below zero, its loss is 0.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The second point is on the correct side, but 0.5 is short of 1. Its loss is 1 − 0.5 = 0.5.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>The third point is on the wrong side, and its loss is 1 − (−1) = 2.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>The total is 0 + 0.5 + 2 = 2.5. With C = 1, that is what these points add to the cost of the weights.</div></li>
-</ol>
-</details>
+Being right isn't always enough to get a loss of zero. Take three points with signed scores of 2, 0.5 and −1. The first is clear of the gap and costs nothing. The second is on the correct side but inside the gap, so its loss is 0.5. The third is on the wrong side and has a loss of 2.
 
 ![Hinge loss and cross entropy](/images/machine-learning-basics/18g-hinge-and-cross-entropy.png)
 
 [Cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy) can be written with the signed score too. Logistic regression gives the correct class a probability of $\sigma(yz)$, so the loss is $-\log \sigma(yz)$. For the same three points that comes to about 0.13, 0.47 and 1.31. The two losses agree that the third point is the worst, and both grow in nearly a straight line as mistakes get worse. They treat the first point differently. Cross entropy always wants a little more confidence from it, but the hinge loss is done with a point once it has cleared the gap.
 
-We give something up in return. An SVM score isn't a probability, and nothing in the training asks it to be one. A score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/classification-metrics/#calibration) step afterward.
+We give something up in return. An SVM score isn't a probability, and nothing in the training asks it to be one. A score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) step afterward.
 
 To train the model, we step downhill on the penalty and on the loss of every point that still has some. The penalty shrinks $w$ a little. Each point with $yz$ below 1 adds a small multiple of $y\,x$ to $w$ and the same multiple of $y$ to $b$, which raises that point's signed score. At exactly 1 the hinge has a corner and no single slope, and it's fine to use zero there.
 

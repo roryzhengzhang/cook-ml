@@ -64,7 +64,7 @@ In the first plot, the line gives a predicted rent for any size. The line in the
 
 Clusters come with no right answers to check against. Three groups look obvious in the last plot because we made the data that way. With real customers, two people could reasonably disagree about how many groups there are.
 
-In **reinforcement learning**, a program tries actions and learns from the rewards that follow. It has [a tutorial of its own](/tutorials/rl-for-llm-agents/). This chapter stays with supervised learning, and with regression in particular.
+In **reinforcement learning**, a program tries actions and learns from the rewards that follow. It has [a tutorial of its own](/tutorials/rl-fundamentals/). This chapter stays with supervised learning, and with regression in particular.
 
 ## Nearest neighbors
 
@@ -88,18 +88,7 @@ where $x_1$ is the size and $x_2$ is the age. A third feature would add a third 
 
 Most methods study the examples ahead of time and adjust themselves to fit, which is called **training**. KNN skips that part. It keeps the table and does all the work when a question comes in. That makes it easy to set up, but it can get slow when the table has millions of rows. The next chapter goes the other way and squeezes the whole table into a few numbers.
 
-### Practice: Prediction from three neighbors
-
-The table above is enough to price an apartment that isn't in it. Ours has 750 square feet and is 5 years old. To keep the arithmetic short, this first try ignores the age.
-
-<details class="cm-steps not-content" data-walkthrough="prediction-from-three-neighbors">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Rent from three neighbors</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How nearest neighbors turns past rents into a prediction.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The size differences are 10 for A, 10 for B, 50 for C, 60 for D, 250 for E and 250 for F.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>With k = 3, the closest apartments are A, B and C. They rent for $1,500, $1,600 and $2,000.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>Their average is (1,500 + 1,600 + 2,000) / 3 = 1,700, so the predicted rent is $1,700.</div></li>
-</ol>
-</details>
+The table above is enough to price an apartment that isn't in it. Ours has 750 square feet and is 5 years old. If we ignore the age at first, the three closest in size are A, B and C, and their average rent is \$1,700.
 
 That guess is probably too low. A and B are 45 and 40 years old, and older apartments in the table tend to be cheaper for their size. Ours is only 5.
 
@@ -186,19 +175,7 @@ A **baseline** is a simple prediction that a real model ought to beat. With rent
 
 Predicting one number for everything still leaves the question of which number, and that depends on the loss.
 
-### Practice: Mean and median baselines
-
-The mean and the median are the two natural candidates for a single guess, and each one suits a different loss. Say a restaurant's last three deliveries took 20, 25 and 60 minutes, and its app shows every customer the same estimate.
-
-<details class="cm-steps not-content" data-walkthrough="mean-and-median-baselines">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> One estimate for three deliveries</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How the choice of loss changes the best single prediction.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The mean is (20 + 25 + 60) / 3 = 35 minutes. The median, or middle value, is 25 minutes.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>A guess of 35 misses by 15, 10 and 25 minutes. The mean absolute error is 50 / 3 ≈ 16.7, and the mean squared error is (225 + 100 + 625) / 3 ≈ 316.7.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>A guess of 25 misses by 5, 0 and 35 minutes. The mean absolute error is 40 / 3 ≈ 13.3, and the mean squared error is (25 + 0 + 1,225) / 3 ≈ 416.7.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>The median wins on absolute error, and the mean wins on squared error.</div></li>
-</ol>
-</details>
+The mean and the median are the two natural candidates for a single guess, and each one suits a different loss. Say a restaurant's last three deliveries took 20, 25 and 60 minutes, and its app shows every customer the same estimate. The mean is 35 minutes and has the lowest squared error. The median is 25, and it has the lowest absolute error.
 
 ![Best constant prediction under two losses](/images/machine-learning-basics/18a-best-constant-predictions.png)
 

@@ -65,22 +65,7 @@ $$
 
 The top adds a positive amount whenever $x$ and $y$ are both above average or both below it, and a negative amount when they disagree. The bottom measures how spread out $x$ is, which turns the total into a change in $y$ per unit of $x$. If every $x$ is the same, the bottom is zero and there is no slope to find.
 
-### Practice: A line through three points
-
-Three points are enough to run the formulas by hand. Take (1, 2), (2, 3) and (3, 5). The line has to compromise, since no straight line goes through all of them.
-
-<details class="cm-steps not-content" data-walkthrough="a-line-through-three-points">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> A line through three points</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How the two formulas give the slope and the intercept.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The average x is (1 + 2 + 3) / 3 = 2. The average y is (2 + 3 + 5) / 3 = 10/3, or about 3.33.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>Measured from those averages, the x values are −1, 0 and 1, and the y values are −4/3, −1/3 and 5/3.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>Their products are 4/3, 0 and 5/3, which add up to 3. The squared x values are 1, 0 and 1, which add up to 2. The slope is 3 / 2 = 1.5.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>The intercept is 10/3 − 1.5 × 2 = 1/3.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>The line predicts 11/6, 20/6 and 29/6 at the three points. The residuals are 1/6, −1/3 and 1/6, and their squares add up to 1/6, or about 0.17.</div></li>
-</ol>
-</details>
-
-So the fitted line is $\hat{y} = 0.33 + 1.5x$. By eye, you might have gone straight through the first two points.
+For a small case, take the points (1, 2), (2, 3) and (3, 5). The line has to compromise, since no straight line goes through all of them. The formulas give $\hat{y} = 0.33 + 1.5x$. By eye, you might have gone straight through the first two points.
 
 ![Residuals of two lines](/images/machine-learning-basics/18b-residuals-of-two-lines.png)
 
@@ -150,22 +135,7 @@ $$
 
 The number $\eta$ (eta) is the **learning rate**, and it sets how far we go for a given slope.
 
-### Practice: Two gradient steps
-
-Let's go back to the three points, (1, 2), (2, 3) and (3, 5), and pretend we don't know the formula. We start with a weight and an intercept of zero and use a learning rate of 0.1.
-
-<details class="cm-steps not-content" data-walkthrough="two-gradient-steps">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Two gradient steps</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How the slopes of the loss move a weight and an intercept.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>With w = 0 and b = 0, every prediction is 0. Prediction minus label is −2, −3 and −5, so the mean squared error is (4 + 9 + 25) / 3 ≈ 12.67.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The slope for w is (2/3) × (−2 × 1 − 3 × 2 − 5 × 3) ≈ −15.33. The slope for b is (2/3) × (−2 − 3 − 5) ≈ −6.67.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>Both slopes are negative, so both numbers go up. The new w is 0 + 0.1 × 15.33 ≈ 1.53, and the new b is 0 + 0.1 × 6.67 ≈ 0.67.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>The errors are now about 0.20, 0.73 and 0.27, and the mean squared error has dropped to about 0.22.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>The slopes have turned positive, about 1.64 for w and 0.80 for b. The second step gives w ≈ 1.37 and b ≈ 0.59, and the mean squared error falls to about 0.07.</div></li>
-</ol>
-</details>
-
-Two steps take the loss from 12.67 to 0.07. The best possible value is about 0.06, so most of the work is already done. Settling on the exact weights takes a few hundred more steps.
+Let's go back to the three points, (1, 2), (2, 3) and (3, 5), and pretend we don't know the formula. We start with a weight and an intercept of zero and use a learning rate of 0.1. Two steps take the loss from 12.67 to 0.07. The best possible value is about 0.06, so most of the work is already done. Settling on the exact weights takes a few hundred more steps.
 
 The learning rate has to be chosen by us, and it's easy to get wrong. To see why, hold the intercept at 1/3 and let only the weight move.
 
@@ -276,6 +246,8 @@ The curve comes from the electricity data with temperature as the only feature. 
 
 In the funnel, misses grow with the predicted rent. One RMSE for all apartments would be too gloomy about the cheap ones and too cheerful about the expensive ones. When errors grow in proportion to the amount, predicting the logarithm of the rent often evens them out.
 
+Turning such a prediction back into dollars takes some care. Undoing the logarithm gives something close to the median rent, and the average is usually higher, because a few expensive apartments pull it up. That's fine if you want a typical rent. If you need totals or averages to come out right, compare the converted predictions with real rents on held-out data and scale them up to match.
+
 The last plot has one bad row. We took 25 made-up apartments and added a 26th with a rent of \$2,260 that was typed as \$226. Because least squares hates a huge miss, the line tilts toward that row, and the weight for size drops from 2.03 to 1.39 dollars per square foot.
 
 An outlier deserves a look before you do anything about it. A typing mistake should be corrected. If it turns out to be a real apartment with a strange lease, deleting it makes the plot prettier and your error estimate less honest. Fitting once with the row and once without it shows how much it matters.
@@ -300,7 +272,11 @@ Even a steady coefficient only says what goes together in the data. It can't tel
 
 The classic example is that drownings go up when ice cream sales go up. We simulated a year on a busy coast where hot weather causes both and ice cream does nothing to swimmers. Using sales alone, the model says 100 more cones go with 2.4 more drowning incidents a day. That could help a forecast, but it's no reason to ban ice cream.
 
-Once we add temperature to the model, the coefficient for 100 cones falls to −0.2, which is close to zero. Among days that are equally hot, ice cream tells us almost nothing. That worked because we had thought of the weather and measured it. With real data there can always be something you missed. The cleanest evidence comes from an experiment, where you change the feature yourself for a randomly chosen group and compare it with the rest.
+Once we add temperature to the model, the coefficient for 100 cones falls to −0.2, which is close to zero. Among days that are equally hot, ice cream tells us almost nothing. That worked because we had thought of the weather and measured it. With real data there can always be something you missed.
+
+Adding every column you have isn't the answer either, because some of them make things worse. Suppose you want to know how much exercise lowers blood pressure, and you add body weight to the model. Part of the benefit of exercise may come through losing weight, and holding weight fixed hides that part. A column that is affected by both the feature and the label is a problem too, since adding it can create a link between them where there was none. Good columns to add are those that influence both the feature and the label, as the weather did here.
+
+The cleanest evidence comes from an experiment, where you change the feature yourself for a randomly chosen group and compare it with the rest.
 
 ## Key takeaways
 

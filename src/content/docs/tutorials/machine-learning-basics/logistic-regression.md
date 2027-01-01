@@ -177,24 +177,7 @@ $$
 
 Linear regression with squared error has the same gradient, apart from a factor of 2 that depends on how you write the loss. What's missing this time is a formula that jumps straight to the best weights. The sigmoid gets in the way, so we go step by step with [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent) or a faster relative of it. At least the loss has a single valley, so we can't get stuck in a bad one.
 
-### Practice: One gradient step
-
-A full step takes only a little arithmetic if we keep to two students. The first studied 1 hour and failed, and the second studied 3 hours and passed. Both parameters start at zero and the learning rate is 1.
-
-<details class="cm-steps not-content" data-walkthrough="one-logistic-gradient-step">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> One gradient step</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How two students move the weight and the intercept.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>With w = 0 and b = 0, both scores are 0, so the model gives each student a probability of 0.5. The average cross entropy is −log(0.5) ≈ 0.693.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The errors p − y are 0.5 − 0 = 0.5 for the student who failed and 0.5 − 1 = −0.5 for the one who passed.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>For w, each error is multiplied by the hours and then averaged, which gives (0.5 × 1 − 0.5 × 3) / 2 = −0.5. For b, the average error is (0.5 − 0.5) / 2 = 0.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>A step against the gradient gives w = 0 − 1 × (−0.5) = 0.5, and b stays at 0.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>The new scores are 0.5 and 1.5, so the probabilities become 0.622 and 0.818. The average loss falls to (0.974 + 0.201) / 2 ≈ 0.588.</div></li>
-</ol>
-</details>
-
-The average loss went from 0.693 to 0.588, but the student who failed is now predicted worse than before, at 62%. Only the weight moved, and with $b$ stuck at 0, a positive weight raises the score of anyone who studied at all. On the next step the errors no longer balance, so $b$ drops to −0.22 and that student's probability comes back down to 56%.
-
-The same update, repeated many times on all ten students, gives the numbers we've been using.
+Repeated many times on all ten students, these small steps give the numbers we've been using.
 
 ```python
 import numpy as np
@@ -210,10 +193,6 @@ def fit_logistic(X, y, learning_rate=0.1, steps=20_000):
         w -= learning_rate * X.T @ error / len(y)
         b -= learning_rate * error.mean()
     return w, b
-
-# The practice example: one step on two students.
-w, b = fit_logistic(np.array([[1.0], [3.0]]), np.array([0, 1]), learning_rate=1, steps=1)
-print(w, b)                                   # [0.5] 0.0
 
 hours = np.arange(1, 11).reshape(-1, 1)
 passed = np.array([0, 0, 0, 1, 0, 1, 0, 1, 1, 1])

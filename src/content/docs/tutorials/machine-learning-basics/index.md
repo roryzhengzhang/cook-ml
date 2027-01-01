@@ -9,8 +9,6 @@ lastUpdated: 2026-12-31
 
 This tutorial covers the core ideas of a first machine learning course. It explains how a model learns from data, how to tell whether it learned anything useful, and how the common methods differ.
 
-The examples are small, and many can be worked out on paper. Some Python and high school algebra are enough to follow along. Any other math is explained where it comes up.
-
 ## Chapters
 
 | Chapter | What it covers |
@@ -19,7 +17,9 @@ The examples are small, and many can be worked out on paper. Some Python and hig
 | [Linear Regression](/tutorials/machine-learning-basics/linear-regression/) | Replacing a table of examples with a few weights, and reading what those weights say |
 | [Generalization](/tutorials/machine-learning-basics/generalization/) | Why a model that fits its training data can still fail, and how to choose one that holds up |
 | [Logistic Regression](/tutorials/machine-learning-basics/logistic-regression/) | Turning a score into a probability for yes-or-no questions, and for several categories |
-| [Classification Metrics](/tutorials/machine-learning-basics/classification-metrics/) | Judging a classifier by the mistakes it makes, and setting a threshold that fits their cost |
+| [Evaluation Metrics](/tutorials/machine-learning-basics/evaluation-metrics/) | Choosing a score that fits the decision, for classes, probabilities, amounts and ranked lists |
+| [Evaluation in Practice](/tutorials/machine-learning-basics/evaluation-in-practice/) | Telling luck from progress, studying mistakes, and checking a model after launch |
+| [Data Preparation](/tutorials/machine-learning-basics/data-preparation/) | Handling blanks, strange values, large categories and rare classes before training |
 | [Naive Bayes](/tutorials/machine-learning-basics/naive-bayes/) | Describing what each class looks like, then working backward with Bayes' rule |
 | [Support Vector Machines](/tutorials/machine-learning-basics/support-vector-machines/) | Picking the boundary with the widest gap, and bending it with kernels |
 | [Trees and Ensembles](/tutorials/machine-learning-basics/trees-and-ensembles/) | Predicting with simple questions, and combining many trees into a stronger model |

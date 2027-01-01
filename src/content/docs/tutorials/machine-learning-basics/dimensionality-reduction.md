@@ -2,7 +2,7 @@
 title: "Dimensionality Reduction"
 description: "How to describe data with fewer numbers: the curse of dimensionality, principal component analysis, explained variance, reconstruction, and t-SNE and UMAP maps."
 sidebar:
-  order: 10
+  order: 12
   label: "Dimensionality Reduction"
 lastUpdated: 2026-12-31
 ---
@@ -65,7 +65,7 @@ This may sound like [least squares](/tutorials/machine-learning-basics/linear-re
 
 With more than two features we can keep going. The second component is the direction with the most variance among those perpendicular to the first. The third is perpendicular to both, and so on. There can be as many components as features, and their positions are uncorrelated with each other in the data we fitted.
 
-Nobody has to try every angle, because the directions can be computed from the [covariance matrix](/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis) we used in chapter 6. Its entry for a pair of features is their **covariance**, which says how much the two move together. You multiply their centered values for each example, add up the products and divide by $n - 1$. With the variances on the diagonal, the whole matrix is
+Nobody has to try every angle, because the directions can be computed from the [covariance matrix](/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis) we used in chapter 8. Its entry for a pair of features is their **covariance**, which says how much the two move together. You multiply their centered values for each example, add up the products and divide by $n - 1$. With the variances on the diagonal, the whole matrix is
 
 $$
 S = \frac{1}{n-1} X_c^\top X_c
@@ -81,24 +81,7 @@ and the stretch factor $\lambda$, called the **eigenvalue**, is exactly the vari
 
 The result also depends on the units. If we recorded arm span in meters and left height in centimeters, arm span would barely vary at all, and the first component would be almost pure height. [Standardizing](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) the features first is the usual fix when their units differ. When they already share a unit, as pixels do, you can leave them alone.
 
-### Practice: PCA on a few points
-
-Here is the whole calculation for five people. Their heights and arm spans, in centimeters, are (166, 168), (168, 166), (170, 170), (172, 174) and (174, 172). The numbers are made up so that the arithmetic stays clean.
-
-<details class="cm-steps not-content" data-walkthrough="pca-on-a-few-points">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Two features into one</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How PCA finds the direction where five people differ most.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The average height is 170 and the average arm span is 170. Subtracting them leaves (−4, −2), (−2, −4), (0, 0), (2, 4) and (4, 2).</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The squared heights add up to 16 + 4 + 0 + 4 + 16 = 40, and dividing by n − 1 = 4 gives a variance of 10. Arm span gives 10 as well.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>The products of height and arm span add up to 8 + 8 + 0 + 8 + 8 = 32, so the covariance is 32 / 4 = 8.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>Both features have the same variance, so the best line gives them weights of equal size. The covariance is positive, meaning the two rise together, so the weights also share a sign and the line points along (1, 1). With a covariance of −8 it would have been (1, −1). The squares of those weights add up to 2, so we divide both by √2 ≈ 1.414 and get (0.707, 0.707), whose squares add up to 1.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>A person's position on this line is 0.707 times the sum of their two centered values. The five positions are −4.24, −4.24, 0, 4.24 and 4.24.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 6</span>The squared positions are 18, 18, 0, 18 and 18. They add up to 72, and 72 / 4 = 18 is the variance along the line.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 7</span>The perpendicular direction is (0.707, −0.707). Positions along it are −1.41, 1.41, 0, −1.41 and 1.41, and their variance is 8 / 4 = 2.</div></li>
-</ol>
-</details>
-
-The variance is 18 along the first direction and only 2 along the second. Each original feature had a variance of 10, and the total is 20 either way. PCA has moved most of it into one number.
+Five people are enough to see PCA at work. Their heights and arm spans, in centimeters, are (166, 168), (168, 166), (170, 170), (172, 174) and (174, 172). The numbers are made up so that the results come out clean.
 
 In NumPy, `eigh` finds the eigenvectors of a matrix like $S$, which stays the same when you swap its rows and columns. They come back from smallest eigenvalue to largest, so we reverse the order.
 
@@ -125,6 +108,8 @@ rebuilt = mean + positions @ V.T
 print(rebuilt.round(1)[0])               # [167. 167.]
 ```
 
+The variance is 18 along the first direction and only 2 along the second. Each original feature had a variance of 10, and the total is 20 either way. PCA has moved most of it into one number.
+
 The sign line is there because a line has no front or back. If $v$ is a principal direction, so is $-v$, and two libraries may give you opposite signs for the same data. The last two lines turn one number back into two.
 
 <details class="cm-collapse" id="pca-through-svd">
@@ -146,7 +131,7 @@ $$
 
 So the columns of $V$ are the eigenvectors of $S$, which makes them the principal directions. The variance along direction $j$ is $D_{jj}^2/(n-1)$, and the positions of all the examples are $X_c V = U D$.
 
-In the practice example, the singular values are $\sqrt{72} \approx 8.49$ and $\sqrt{8} \approx 2.83$. Squaring them and dividing by 4 gives back 18 and 2.
+For the five people above, the singular values are $\sqrt{72} \approx 8.49$ and $\sqrt{8} \approx 2.83$. Squaring them and dividing by 4 gives back 18 and 2.
 
 Skipping the covariance matrix avoids some rounding error, since squaring the data makes small values even smaller next to large ones. It also saves memory when there are far more columns than rows, because the covariance matrix has a row and a column for every feature. When rows far outnumber columns, though, that matrix is small and going through it is often faster. scikit-learn does so by default for the digits in the next section.
 
@@ -189,7 +174,7 @@ $$
 \hat{x} = \bar{x} + s_1 v_1 + s_2 v_2 + \dots + s_k v_k
 $$
 
-where $s_j$ is the position along component $v_j$. The first person in the practice example had a position of −4.24. Moving that far along (0.707, 0.707) from (170, 170) lands on (167, 167). The real person was (166, 168), so we're off by 1 cm in each. The second person, (168, 166), is rebuilt as (167, 167) too. What told them apart was in the component we dropped.
+where $s_j$ is the position along component $v_j$. The first of our five people had a position of −4.24. Moving that far along (0.707, 0.707) from (170, 170) lands on (167, 167). The real person was (166, 168), so we're off by 1 cm in each. The second person, (168, 166), is rebuilt as (167, 167) too. What told them apart was in the component we dropped.
 
 The same thing works on the digits. Every image starts as the average of all the scans, and each component adds or removes ink in its own pattern.
 

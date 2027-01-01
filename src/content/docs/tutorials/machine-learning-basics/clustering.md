@@ -2,7 +2,7 @@
 title: "Clustering"
 description: "How to find groups in data without labels: K-means, Gaussian mixtures, hierarchical clustering and DBSCAN, and how to tell whether the groups mean anything."
 sidebar:
-  order: 9
+  order: 11
   label: "Clustering"
 lastUpdated: 2026-12-31
 ---
@@ -46,22 +46,7 @@ $$
 
 The double bars mean the length of the difference, so each term is an ordinary squared Euclidean distance. Assigning a point to its nearest center can only lower its term. Moving a center to the mean helps too, because the mean is the [best single guess under squared error](/tutorials/machine-learning-basics/learning-from-data/#baselines). Since $J$ never goes up and there are only so many ways to split the points, the process has to stop.
 
-### Practice: K-means on six numbers
-
-With one feature you can run the whole thing on paper. The numbers are 1, 2, 3, 10, 11 and 12, and we start with both centers on the left, at 1 and 2.
-
-<details class="cm-steps not-content" data-walkthrough="k-means-on-six-numbers">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Two clusters from a poor start</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How assigning and moving pull the centers apart.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>Only the number 1 is closest to the first center. The other five numbers are closer to 2, so they all go to the second center.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The first center stays at 1. The second moves to (2 + 3 + 10 + 11 + 12) / 5 = 7.6.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>Now 2 and 3 are closer to 1 than to 7.6, so they switch. The groups are 1, 2, 3 and 10, 11, 12.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>The centers move to the new means, 2 and 11.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>Another round changes nobody's group, so the method stops. The total squared distance is (1 + 0 + 1) + (1 + 0 + 1) = 4.</div></li>
-</ol>
-</details>
-
-The far-away numbers dragged the second center to the right, and that freed 2 and 3 to join the first one. The two steps translate almost directly into NumPy.
+The two steps translate almost directly into NumPy. Here they sort the numbers 1, 2, 3, 10, 11 and 12 into two clusters, with both centers starting on the left, at 1 and 2.
 
 ```python
 import numpy as np
@@ -126,7 +111,7 @@ $$
 s = \frac{b - a}{\max(a, b)}
 $$
 
-A score near 1 means the point is snug in its group. Around 0 it sits on a border, and below 0 it would be closer to the neighbors. Take the number 3 from the practice. Its average distance to 1 and 2 is 1.5, and to 10, 11 and 12 it's 8, so it scores $6.5/8 \approx 0.81$.
+A score near 1 means the point is snug in its group. Around 0 it sits on a border, and below 0 it would be closer to the neighbors. Take the number 3 from the six we clustered above. Its average distance to 1 and 2 is 1.5, and to 10, 11 and 12 it's 8, so it scores $6.5/8 \approx 0.81$.
 
 Averaged over all 120 customers, the silhouette peaks at four clusters with 0.70. Like K-means, it prefers compact, round groups, and it will mark down a long thin cluster that is perfectly real. It also can't score $k = 1$, since there is no other cluster to compare with, so it never gets to say that there's only one group.
 
@@ -157,6 +142,8 @@ $$
 and the other 36% goes to quick trips. This is called **soft clustering**. If you need a single answer you can still take the larger share, but now you know it was close.
 
 With several features, each cluster gets a covariance matrix in place of a single standard deviation. That lets clusters be stretched or tilted. It also means many more numbers to estimate, so a mixture with lots of features and few rows can overfit.
+
+The number of clusters is still yours to choose, and the likelihood of the training data is no guide, since it tends to keep rising as you add curves. Because the model gives a density for any point, you can score it on held-out rows and keep the number that does best there. Another common choice is the **Bayesian information criterion**, or BIC. It starts from the training likelihood and charges for every parameter, and the charge grows with the number of rows. As libraries usually define it, lower is better.
 
 <details class="cm-collapse" id="expectation-maximization">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Expectation maximization</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>

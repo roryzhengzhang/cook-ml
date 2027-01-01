@@ -2,7 +2,7 @@
 title: "Trees and Ensembles"
 description: "How decision trees choose their questions, why deep trees overfit, and how bagging, random forests and gradient boosting combine many trees into one model."
 sidebar:
-  order: 8
+  order: 10
   label: "Trees and Ensembles"
 lastUpdated: 2026-12-31
 ---
@@ -55,24 +55,13 @@ Suppose you draw two examples from the group at random, putting the first one ba
 
 To score a question, compute the impurity of the two groups it creates and take their average, weighted by how many examples each one holds. The best question has the lowest score. For a number such as income, one cutoff between each pair of neighboring values is enough.
 
-### Practice: One Gini split
-
 Let's score one cutoff on ten made-up applicants. Five of them repaid and five defaulted.
 
 | Income, \$1,000s | 22 | 28 | 31 | 36 | 44 | 52 | 58 | 67 | 80 | 95 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Defaulted | yes | yes | no | yes | yes | no | no | yes | no | no |
 
-<details class="cm-steps not-content" data-walkthrough="one-gini-split">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Impurity before and after one question</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How a split turns one mixed group into two cleaner ones.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>Before any question, half the group repaid and half defaulted. The Gini impurity is 1 − (0.5² + 0.5²) = 0.50.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>We ask whether income is at most $48,000, halfway between 44 and 52. Five people say yes, and 4 of them defaulted. The other five include 1 default.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>The first group has impurity 1 − (0.8² + 0.2²) = 0.32. The second has the same shares the other way around, so it also gets 0.32.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>Each group holds half the people, so the weighted average is 0.5 × 0.32 + 0.5 × 0.32 = 0.32. The question lowers the impurity from 0.50 to 0.32.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>Every other cutoff does worse. The closest are $29,500 and $73,500, which both score 0.375.</div></li>
-</ol>
-</details>
+We ask whether income is at most \$48,000. That puts five people in each group, with four defaults on one side and one on the other. The impurity falls from 0.50 to 0.32, and every other cutoff does worse.
 
 To find the best question, the tree simply tries every cutoff for a feature and keeps the best one. A full tree repeats this for all the features, and then does the same inside each of the two groups.
 
@@ -120,7 +109,7 @@ where the first term is averaged over the training examples. It works like the p
 
 Deep trees are wrong in an erratic way. Each one picks up real patterns along with accidents of its own training set, and the accidents vary from tree to tree. If we average many of them, the accidents partly cancel while the shared patterns stay.
 
-We only have one training set, though. The [bootstrap](/tutorials/machine-learning-basics/classification-metrics/#bootstrap-confidence-intervals) gets around that by drawing rows from it with replacement until we have a new table of the same size. Grow a deep tree on each resampled table, then average the predictions. For classification, average the probabilities or let the trees vote. This is **bagging**, short for bootstrap aggregating, and a group of models that predict together is called an **ensemble**.
+We only have one training set, though. The [bootstrap](/tutorials/machine-learning-basics/evaluation-in-practice/#bootstrap-confidence-intervals) gets around that by drawing rows from it with replacement until we have a new table of the same size. Grow a deep tree on each resampled table, then average the predictions. For classification, average the probabilities or let the trees vote. This is **bagging**, short for bootstrap aggregating, and a group of models that predict together is called an **ensemble**.
 
 How much does averaging help? Suppose each tree's prediction has variance $\sigma^2$, and any two trees have correlation $\rho$, which says how strongly their predictions move together. A correlation of 1 means they always go wrong in the same way, and 0 means their errors have nothing to do with each other. The average of $B$ trees has variance
 
@@ -173,24 +162,7 @@ $$
 
 where the learning rate $\eta$ is a number such as 0.1. This is called **shrinkage**. It leaves some of the error for later trees, so no single tree has too much say.
 
-### Practice: Two boosting rounds
-
-Four made-up houses have 900, 1,100, 1,500 and 2,400 square feet. They sold for \$200,000, \$220,000, \$300,000 and \$480,000. Each tree here asks a single question, which is called a **stump**. We use a learning rate of 0.5 so that the numbers stay round.
-
-<details class="cm-steps not-content" data-walkthrough="two-boosting-rounds">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Two stumps on four house prices</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How each tree fixes part of the error left by the ones before. Prices are in thousands of dollars.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>The first guess is the mean price, (200 + 220 + 300 + 480) / 4 = 300. The residuals are −100, −80, 0 and 180.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>The stump with the lowest squared error cuts at 1,950 square feet. It outputs −60 for the three smaller houses, which is their mean residual, and 180 for the largest.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>We add half of that. The three smaller houses move to 300 − 30 = 270, and the largest moves to 300 + 90 = 390.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>The new residuals are −70, −50, 30 and 90. This time the best cut is at 1,300 square feet, with −60 on the left and 60 on the right.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>Adding half again gives 240, 240, 300 and 420. The residuals are now −40, −20, 0 and 60.</div></li>
-</ol>
-</details>
-
-The typical miss, measured as [RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics), starts at about \$110,000. It falls to \$64,000 after the first tree and \$37,000 after the second. The second stump chose a different cutoff because the first had already dealt with much of the error on the largest house.
-
-Here is the same calculation in code. scikit-learn's `GradientBoostingRegressor` gives the same four predictions.
+Here are two rounds on four made-up houses. Each tree asks a single question, which is called a **stump**, and the learning rate is 0.5. scikit-learn's `GradientBoostingRegressor` gives the same four predictions.
 
 ```python
 import numpy as np
@@ -217,7 +189,9 @@ price = np.array([200.0, 220.0, 300.0, 480.0])      # thousands of dollars
 print(boost(size, price, rounds=2, lr=0.5))         # [240. 240. 300. 420.]
 ```
 
-This returns predictions for the training houses only. To price a new one you'd store the stumps and add them up.
+The typical miss, measured as [RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics), starts at about \$110,000. It falls to \$64,000 after the first tree and \$37,000 after the second.
+
+The code returns predictions for the training houses only. To price a new one you'd store the stumps and add them up.
 
 Stumps are crude, but their sum can take almost any shape in one feature. We made up 120 car trips through a city, with a morning and an evening rush hour, and boosted stumps with a learning rate of 0.3.
 

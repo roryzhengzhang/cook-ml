@@ -10,6 +10,10 @@ import rehypeMathNowrap from './scripts/rehype-math-nowrap.mjs';
 import { notebookSidebar, seriesSidebar } from './scripts/series-sidebar.mjs';
 
 export default defineConfig({
+  // The metrics chapter was renamed when it grew to cover more than classification.
+  redirects: {
+    '/tutorials/machine-learning-basics/classification-metrics': '/tutorials/machine-learning-basics/evaluation-metrics/',
+  },
   site: 'https://cook-ml.com',
   trailingSlash: 'always',
   // No floating Astro toolbar in the dev server.

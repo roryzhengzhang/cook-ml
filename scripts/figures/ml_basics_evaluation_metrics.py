@@ -1,10 +1,11 @@
-"""Figures for Machine Learning Basics, chapter 5 (Classification Metrics).
+"""Figures for Machine Learning Basics, chapter 5 (Evaluation Metrics).
 
-Run from the repo root:  python3 scripts/figures/ml_basics_classification_metrics.py
+Run from the repo root:  python3 scripts/figures/ml_basics_evaluation_metrics.py
 Writes PNGs to public/images/machine-learning-basics/ and prints every number the chapter quotes.
 """
 import matplotlib.pyplot as plt
 import numpy as np
+from sklearn.linear_model import QuantileRegressor
 from sklearn.metrics import average_precision_score, brier_score_loss, precision_recall_curve, roc_auc_score, roc_curve
 
 from ml_basics_style import CYAN, CYAN_T, GREY, INK, MUTED, PLUM, ROSE, ROSE_T, SAGE, SAGE_T, save
@@ -127,40 +128,81 @@ def calibration():
     save(fig, '18e-reliability-diagram', 'Reliability of two rain forecasters')
 
 
-def bootstrap():
-    a = np.repeat([1, 0, 1, 0], [436, 18, 4, 42])
-    b = np.repeat([1, 1, 0, 0], [436, 18, 4, 42])
-    rng = np.random.default_rng(0)
-    rows = rng.integers(0, 500, size=(10000, 500))
-    sa, sb = a[rows].mean(1), b[rows].mean(1)
-    for n, s, v in (('A', sa, a.mean()), ('B', sb, b.mean()), ('B-A', sb - sa, (b - a).mean())):
-        print(n, v.round(4), np.percentile(s, [2.5, 97.5]).round(4), 'below or at zero', (s <= 0).mean())
-    print('share of rows left out of a resample', np.mean([1 - len(np.unique(r)) / 500 for r in rows[:500]]).round(3))
-    fig, axs = plt.subplots(1, 2, figsize=(11, 4))
-    w = np.ones(10000) / 100
-    bins = np.arange(82.9, 95.2, .4)
-    axs[0].hist(100 * sa, bins, weights=w, color=SAGE, alpha=.55)
-    axs[0].hist(100 * sb, bins, weights=w, color=PLUM, alpha=.55)
-    axs[0].text(86.2, 9.6, 'model A', color=SAGE_T, ha='right', fontsize=11)
-    axs[0].text(92.2, 9.6, 'model B', color=PLUM, fontsize=11)
-    axs[0].set(title='Each model', xlabel='accuracy, percent', ylabel='percent of resamples', ylim=(0, 15.5))
-    d = 100 * (sb - sa)
-    axs[1].hist(d, np.arange(-1.1, 6.8, .4), weights=w, color=CYAN, alpha=.7)
-    lo, hi = np.percentile(d, [2.5, 97.5])
-    top = 19
-    axs[1].plot([lo, hi], [top, top], color=CYAN_T, lw=2.5)
-    axs[1].text((lo + hi) / 2, top + .6, f'95% interval, {lo:.1f} to {hi:.1f}', color=CYAN_T, ha='center')
-    axs[1].axvline(0, color=INK, lw=1, ls=':')
-    axs[1].text(-.12, 15, 'no\ndifference', ha='right', color=MUTED, fontsize=9.5)
-    axs[1].set(title='Difference on the same resamples', xlabel='accuracy of B minus A, percentage points',
-               ylabel='percent of resamples', ylim=(0, 21.5), xlim=(-1.6, 6.8))
-    save(fig, '18e-bootstrap-comparison', 'Bootstrap accuracy of two spam filters')
-
-
 def small_ranking():
     spam, other = np.array([.9, .6, .3]), np.array([.7, .4, .2, .1])
     y, s = np.r_[np.ones(3), np.zeros(4)], np.r_[spam, other]
     print('small list: pairs won', (spam[:, None] > other).sum(), 'AUC', roc_auc_score(y, s), 'AP', average_precision_score(y, s).round(4))
+
+
+def classes():
+    """Rows are the truth (billing, login, fraud), columns the answer."""
+    C = np.array([[760, 35, 5], [30, 148, 2], [12, 3, 5]])
+    tp = np.diag(C)
+    p, r = tp / C.sum(0), tp / C.sum(1)
+    f = 2 * p * r / (p + r)
+    n = C.sum(1)
+    print('rows', n, 'cols', C.sum(0), 'precision', p.round(3), 'recall', r.round(3), 'F1', f.round(3))
+    print('accuracy/micro', (tp.sum() / C.sum()).round(3), 'macro', f.mean().round(3), 'weighted', (f @ n / n.sum()).round(3))
+
+
+def percentage_errors():
+    """One guess for many bakery days. Which constant guess looks best depends on the metric."""
+    y = np.maximum(1, np.random.default_rng(0).lognormal(np.log(100), .6, 20000).round())
+    g = np.arange(20, 200)
+    mape = np.array([np.mean(np.abs(y - v) / y) for v in g]) * 100
+    mae = np.array([np.mean(np.abs(y - v)) for v in g])
+    rmse = np.array([np.sqrt(np.mean((y - v) ** 2)) for v in g])
+    print('mean', y.mean().round(1), 'median', np.median(y))
+    for n, m in (('MAPE', mape), ('MAE', mae), ('RMSE', rmse)):
+        print(n, 'best guess', g[m.argmin()], 'value', m.min().round(1))
+    best = g[mape.argmin()]
+    print('share of days above the MAPE guess', np.mean(y > best).round(3), 'MAPE of median guess', mape[g == 100].round(1))
+    fig, ax = plt.subplots(figsize=(8, 4.1))
+    for m, c, t, n, dy in ((mape, ROSE, ROSE_T, 'MAPE', 0), (mae, PLUM, PLUM, 'MAE', 0), (rmse, SAGE, SAGE_T, 'RMSE', 0)):
+        r = m / m.min()
+        ax.plot(g, r, color=c, lw=2.3)
+        ax.plot(g[m.argmin()], 1, 'o', color=c, ms=8)
+        ax.text(g[m.argmin()], .955, f'{n}\n{g[m.argmin()]}', color=t, ha='center', va='top')
+    ax.set(xlabel='loaves predicted for every day', ylabel='error, relative to the lowest', ylim=(.82, 1.75), xlim=(30, 180))
+    save(fig, '18e-best-guess-by-metric', 'The best single guess under three metrics')
+
+
+def quantiles():
+    rng = np.random.default_rng(1)
+
+    def sample(n):
+        d = rng.uniform(1, 10, n)
+        return d, 12 + 3 * d + d * rng.gamma(2, .9, n)
+    d, t = sample(1500)
+    dn, tn = sample(20000)
+    grid = np.linspace(1, 10, 50)
+    fit = {q: QuantileRegressor(quantile=q, alpha=0, solver='highs').fit(d[:, None], t) for q in (.1, .5, .9)}
+    lo, mid, hi = (fit[q].predict(dn[:, None]) for q in (.1, .5, .9))
+    print('inside 10-90 band', np.mean((tn >= lo) & (tn <= hi)).round(3), 'late vs 90%', np.mean(tn > hi).round(3), 'late vs median', np.mean(tn > mid).round(3))
+    for k in (2, 9):
+        print('km', k, [fit[q].predict([[k]])[0].round(1) for q in (.1, .5, .9)])
+    near, far = dn < 3, dn > 8
+    w = (hi - lo).mean() / 2
+    print('constant band: near', np.mean(np.abs(tn - mid)[near] <= w).round(3), 'far', np.mean(np.abs(tn - mid)[far] <= w).round(3),
+          'quantile band: near', np.mean(((tn >= lo) & (tn <= hi))[near]).round(3), 'far', np.mean(((tn >= lo) & (tn <= hi))[far]).round(3))
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    ax.scatter(d[:500], t[:500], s=9, color=GREY, alpha=.5, lw=0)
+    p = {q: f.predict(grid[:, None]) for q, f in fit.items()}
+    ax.fill_between(grid, p[.1], p[.9], color=PLUM, alpha=.13, lw=0)
+    for q, c, tc, n in ((.9, ROSE, ROSE_T, '90%'), (.5, PLUM, PLUM, '50%'), (.1, SAGE, SAGE_T, '10%')):
+        ax.plot(grid, p[q], color=c, lw=2.3)
+        ax.text(10.1, p[q][-1], n, color=tc, va='center')
+    ax.set(xlabel='distance, km', ylabel='delivery time, minutes', xlim=(.8, 10.8))
+    save(fig, '18e-quantile-predictions', 'Delivery time quantiles by distance')
+
+
+def ranking():
+    disc = 1 / np.log2(np.arange(2, 5))
+    dcg = lambda rel: float((np.array(rel) * disc[:len(rel)]).sum())
+    print('discounts', disc.round(3))
+    for n, rel in (('A', [3, 0, 2]), ('B', [0, 2, 3]), ('ideal', [3, 2, 0])):
+        print(n, 'DCG', round(dcg(rel), 3), 'NDCG', round(dcg(rel) / dcg([3, 2, 0]), 3))
+    print('MRR', np.mean([1, 1 / 3, 1 / 2]).round(3))
 
 
 if __name__ == '__main__':
@@ -172,4 +214,7 @@ if __name__ == '__main__':
     roc()
     precision_recall()
     calibration()
-    bootstrap()
+    classes()
+    percentage_errors()
+    quantiles()
+    ranking()

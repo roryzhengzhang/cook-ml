@@ -2,7 +2,7 @@
 title: "Naive Bayes"
 description: "How to classify by describing each class: Bayes' rule, Gaussian discriminant analysis, the independence assumption, word counts, smoothing, and overconfident probabilities."
 sidebar:
-  order: 6
+  order: 8
   label: "Naive Bayes"
 lastUpdated: 2026-12-31
 ---
@@ -23,7 +23,7 @@ Data usually tells us how often each class produces some piece of evidence. What
 
 Medical tests are the classic case. Take a disease that 1% of people have, and a test that comes back positive for 90% of the sick and for 5% of the healthy. These numbers are made up. Your test is positive. Many people would guess that they have about a 90% chance of being sick.
 
-Count it out for 10,000 people. About 100 are sick, and 90 of them test positive. Of the 9,900 healthy people, 5% test positive as well, and that's 495. So 585 people get a positive result and only 90 of them are sick, which is about 15%. In the language of [precision and recall](/tutorials/machine-learning-basics/classification-metrics/#precision-and-recall), the test has a recall of 90% and a precision of 15%.
+Count it out for 10,000 people. About 100 are sick, and 90 of them test positive. Of the 9,900 healthy people, 5% test positive as well, and that's 495. So 585 people get a positive result and only 90 of them are sick, which is about 15%. In the language of [precision and recall](/tutorials/machine-learning-basics/evaluation-metrics/#precision-and-recall), the test has a recall of 90% and a precision of 15%.
 
 ![Positive tests in a group of 10,000](/images/machine-learning-basics/18f-positive-tests.png)
 
@@ -107,7 +107,7 @@ The symbol $\prod$ means "multiply all of these", the way $\sum$ means "add". No
 
 The words "within a class" matter. Over all your mail, "free" and "prize" clearly go together, because both are common in spam. That's allowed. The assumption says that once you know an email is spam, seeing "free" tells you nothing more about whether "prize" is in there too. That's still false, of course. Spammers write "free prize" as a phrase. This is the **naive** part.
 
-Flowers break the assumption too. Within each species, longer sepals come with longer petals, with a correlation of 0.75 for versicolor and 0.86 for virginica. (Sepals are the green leaves under the petals, and a correlation of 1 would put every flower exactly on a line.)
+Flowers break the assumption too. Within each species, longer sepals come with longer petals, with a correlation of 0.75 for versicolor and 0.86 for virginica. (On an iris, the sepals are the three large outer parts that look like petals, and a correlation of 1 would put every flower exactly on a line.)
 
 ![Naive Bayes on two related measurements](/images/machine-learning-basics/18f-independence-on-iris.png)
 
@@ -151,8 +151,6 @@ The bottom grows by $\alpha V$ because we've added $\alpha$ for each of the $V$ 
 
 Smoothing matters most for rare words. Adding 1 to a count of 5,000 changes almost nothing, while going from 0 to 1 turns "impossible" into "unlikely". A word that appears in neither class is usually just skipped.
 
-### Practice: A small spam filter
-
 Everything a small filter needs to know fits in one table. We made up ten training emails with a vocabulary of five words. Four of the emails are spam and six are normal, so the priors are 0.4 and 0.6. The table counts how often each word appears.
 
 | | free | prize | now | lunch | meeting | Total |
@@ -162,18 +160,7 @@ Everything a small filter needs to know fits in one table. We made up ten traini
 
 A new email says "free lunch now".
 
-<details class="cm-steps not-content" data-walkthrough="a-small-spam-filter">
-<summary class="cm-steps-head"><span class="cm-steps-title"><span class="cm-steps-label">Step-by-step example:</span> Scoring "free lunch now"</span><span class="cm-collapse-hint" aria-hidden="true"></span><span class="cm-steps-sub">How smoothed word counts turn into a probability of spam.</span></summary>
-<ol class="cm-steps-list">
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 1</span>Without smoothing, both classes score zero. "Lunch" never appears in spam, and "free" never appears in normal mail.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 2</span>Smoothing with α = 1 adds 1 to every count, and each total becomes 6 + 5 = 11.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 3</span>In spam, the three words now have probabilities 4/11, 1/11 and 2/11. Multiplying them together and then by the prior 0.4 gives about 0.00240.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 4</span>In normal mail they have probabilities 1/11, 3/11 and 3/11. With the prior 0.6, the product is about 0.00406.</div></li>
-<li class="cm-step"><div class="cm-step-text"><span class="cm-step-num">Step 5</span>The probability of spam is 0.00240 / (0.00240 + 0.00406) ≈ 37%, so the email goes to the inbox.</div></li>
-</ol>
-</details>
-
-The filter gives that email a 37% chance of being spam, so it goes to the inbox. Swap "lunch" for "prize" and the chance jumps to 84%. The same filter in NumPy adds logs, as a real one would.
+With add-one smoothing, the filter gives that email a 37% chance of being spam, so it goes to the inbox. Swap "lunch" for "prize" and the chance jumps to 84%. The same filter in NumPy adds logs, as a real one would.
 
 ```python
 import numpy as np
@@ -245,9 +232,9 @@ We can see this on images, where neighboring pixels tend to be dark together. We
 | Images given over 99% confidence | 304 | 172 |
 | Highest confidence on a wrong answer | 99.996% | 95.3% |
 
-Judged by accuracy or [AUC](/tutorials/machine-learning-basics/classification-metrics/#roc-curves), they're nearly the same. But on one of its 14 mistakes, naive Bayes was 99.996% sure. If it meant that, it would be wrong about once in 25,000 such cases, and it had only 357 images to go wrong on.
+Judged by accuracy or [AUC](/tutorials/machine-learning-basics/evaluation-metrics/#roc-curves), they're nearly the same. But on one of its 14 mistakes, naive Bayes was 99.996% sure. If it meant that, it would be wrong about once in 25,000 such cases, and it had only 357 images to go wrong on.
 
-So use the ranking if you like, and be suspicious of the probability. If a decision depends on the number itself, [check the calibration](/tutorials/machine-learning-basics/classification-metrics/#calibration) on held-out data first. Platt scaling can repair a lot of this.
+So use the ranking if you like, and be suspicious of the probability. If a decision depends on the number itself, [check the calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) on held-out data first. Platt scaling can repair a lot of this.
 
 ## Generative and discriminative models
 
