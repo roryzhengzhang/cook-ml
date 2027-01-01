@@ -7,7 +7,11 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-This tutorial covers the core ideas of a first machine learning course. It explains how a model learns from data, how to tell whether it learned anything useful, and how the common methods differ.
+Some problems are hard to solve by writing down rules. Most of us can read a messy handwritten 7 at a glance, but it's surprisingly difficult to spell out how we do it. Machine learning takes another route and lets a program work out the pattern from past examples.
+
+This tutorial covers the core ideas of a first machine learning course. It explains how a model learns from data, how to tell whether it learned anything useful, and how the common methods differ. That second question gets a lot of attention here, because a model can look great on the data it was trained on and still fail on anything new.
+
+We start with a little probability, then make some simple predictions and see how to test them. From there we go through the classic methods, including linear models, decision trees and clustering, and look at when each one is a good choice. The last chapter is about neural networks, which are also where [LLM Fundamentals](/tutorials/llm-fundamentals/) picks up.
 
 ## Chapters
 

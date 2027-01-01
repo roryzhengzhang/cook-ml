@@ -79,7 +79,7 @@ The **discount factor** $\gamma$ is between 0 and 1. With $\gamma = 0$ the agent
 
 ![Weight on future rewards](/images/rl-fundamentals/19b-discount-weights.png)
 
-A rough guide is that the agent looks about $1/(1-\gamma)$ steps ahead. That makes 10 steps for $\gamma = 0.9$ and 100 steps for $\gamma = 0.99$. With $\gamma = 0.9$, a reward 100 steps away is multiplied by about 0.00003, so an agent with that setting has no real reason to work toward it.
+A rough guide is that the agent looks about $1/(1-\gamma)$ steps ahead. That makes 10 steps for $\gamma = 0.9$ and 100 steps for $\gamma = 0.99$. With $\gamma = 0.9$, a reward 100 steps away is multiplied by about 0.00003. If nothing else is on offer, the best policy still walks toward it, because a tiny reward beats none. But almost any nearer reward or cost outweighs it, and a signal that small is easily lost when the values have to be learned from noisy experience.
 
 Discounting is partly a convenience. In a task that never ends, the plain sum could be infinite, and the discount keeps it finite. It can also stand for a chance of $1-\gamma$ that everything stops after each step. In short episodes with a clear ending, $\gamma = 1$ is fine.
 

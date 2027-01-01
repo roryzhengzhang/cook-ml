@@ -33,7 +33,7 @@ Solving for $V$ gives $0.25\,V = -1.75$, so $V = -7$. Waiting costs 7 minutes on
 
 With thousands of states, solving all the equations at once gets expensive, and there is an easier way. Start with any guess for the values. Then go through the states and replace each value with the right-hand side of its Bellman equation, computed from the current guesses. Repeat until the numbers stop changing. This is called **iterative policy evaluation**, and one pass over the states is a **sweep**.
 
-Early sweeps are built on bad guesses, so it isn't obvious that this should work. The real rewards in each update are correct, though, and the guessed part is multiplied by $\gamma$. With $\gamma$ below 1, each sweep leaves at most a fraction $\gamma$ of the worst error, so wrong starting values are gradually forgotten. Without a discount, the sweeps still settle if every episode is sure to end, because the part of each value that rests on guesses keeps getting smaller.
+Early sweeps are built on bad guesses, so it isn't obvious that this should work. The real rewards in each update are correct, though, and the guessed part is multiplied by $\gamma$. With $\gamma$ below 1, each sweep leaves at most a fraction $\gamma$ of the worst error, so wrong starting values are gradually forgotten. Without a discount, the sweeps still settle if the policy is sure to finish every episode eventually, because the part of each value that rests on guesses keeps getting smaller.
 
 <details class="cm-collapse" id="contraction">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Why the sweeps converge</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -47,7 +47,7 @@ $$
 \end{aligned}
 $$
 
-The last step holds because an average can't be larger than the largest value in it. Choosing $W = V^\pi$, which a sweep leaves unchanged, shows that the distance to the true values shrinks by $\gamma$ per sweep. An operation like this is called a **contraction**. The same argument works for the version with a maximum in it, which value iteration uses below. With $\gamma = 1$ it needs the extra condition that episodes are sure to end.
+The last step holds because an average can't be larger than the largest value in it. Choosing $W = V^\pi$, which a sweep leaves unchanged, shows that the distance to the true values shrinks by $\gamma$ per sweep. An operation like this is called a **contraction**. The same argument works for the version with a maximum in it, which value iteration uses below. With $\gamma = 1$ this argument no longer works, and we need a condition on the episodes instead. To evaluate one policy, that policy has to be sure to finish. Value iteration asks for less. At least one policy must be sure to finish, and any policy that might go on forever must have a return of minus infinity from some state. The grid world later in this chapter is such a case. An agent could push against a wall forever, but it would pay 1 for every move.
 
 </details>
 
@@ -142,7 +142,7 @@ Two things keep us from using dynamic programming everywhere. It needs the trans
 ## Key takeaways
 
 - The Bellman equation says that a state's value is the expected reward plus the discounted value of the next state.
-- Repeating Bellman updates from any starting guess leads to the true values, as long as there is a discount or every episode is sure to end.
+- Repeating Bellman updates from any starting guess leads to the true values, as long as there is a discount or the policy is sure to finish its episodes.
 - Acting greedily on a policy's values gives a policy that is at least as good.
 - Value iteration combines evaluation and improvement in one update with a maximum in it.
 - When actions are unreliable, the best plan can give up some speed to stay away from disaster.

@@ -25,7 +25,7 @@ We built a small test of this. Half of the logs start at position 0, reach posit
 <p data-answer="/tutorials/rl-fundamentals/offline-rl/#values-outside-the-data" data-from="During online training" data-to="the error never gets corrected.">Why does overestimation hurt an offline agent more than an online one?</p>
 </aside>
 
-Every value-based method asks which action is best, including actions that nobody in the data ever took. For those, the network's answer is a guess. Some guesses will be too high, the maximum picks exactly those, and bootstrapping spreads them around.
+Methods in the style of Q-learning ask which action is best, and they consider actions that nobody in the data ever took. For those, the network's answer is a guess. Some guesses will be too high, the maximum picks exactly those, and bootstrapping spreads them around.
 
 During online training this problem limits itself. The agent goes and tries the action it overrated, gets a disappointing reward, and learns. Offline there is no such test, and the error never gets corrected.
 
@@ -85,7 +85,7 @@ Two actions are equally common in the data for some state, and their values are 
 </ol>
 </details>
 
-That bound is what makes the method safe. The estimate can't go above the highest value given to an action that is in the data.
+That bound is the reason the method is cautious. In a table, the estimate for a state can't go above the highest value given to an action that was taken there. With a neural network the bound is looser. States share the same weights, so an estimate can be pulled up by similar states, and the values of $Q$ it is fitted to can be wrong themselves.
 
 Luck needs some care. In a random environment, a transition can have a high target only because the next state was a lucky one, and an expectile would chase it. IQL avoids this by fitting $V$ to a learned $Q$, which has already averaged over that luck. A very high $\kappa$ is still risky, because $V$ then rests on a few actions and picks up whatever errors $Q$ makes on them.
 
@@ -122,7 +122,7 @@ The right side of the figure above uses this penalty. All 20 repetitions now cho
 <p data-answer="/tutorials/rl-fundamentals/offline-rl/#choosing-an-offline-method" data-from="With good demonstrations" data-to="covers the useful actions somewhere.">When is plain behavior cloning a better choice than offline RL?</p>
 </aside>
 
-The quality of the data matters more than the choice of algorithm. With good demonstrations and no variety, behavior cloning is hard to beat. Offline RL earns its extra complexity when the data is mixed, has rewards, and covers the useful actions somewhere. If nobody ever took the right action in some state, no method can discover it from the log.
+The quality of the data matters more than the choice of algorithm. With good demonstrations and no variety, behavior cloning is hard to beat. Offline RL earns its extra complexity when the data is mixed, has rewards, and covers the useful actions somewhere. If nobody ever took the right action in some state, the log can't confirm that it's right. A network may guess it from similar states, but we have no way to check that guess without trying it.
 
 Judging the result is its own problem. Without running the policy we can't measure its return. Estimating it from the log by [importance sampling](/tutorials/rl-fundamentals/ppo/#importance-sampling) multiplies one ratio per step, and over long episodes the product becomes useless. A learned critic's opinion has the optimism we just spent a chapter worrying about. In practice people compare a few candidates in a small, supervised trial whenever they can, and treat offline scores as a rough filter.
 

@@ -63,7 +63,7 @@ With two actions worth 1 and 0, the best policy under this objective is a softma
 
 ## Soft actor-critic
 
-[Soft actor-critic](https://arxiv.org/abs/1801.01290), or SAC, combines the ideas so far. It has a random actor, twin critics, a replay buffer and the entropy bonus. Its critic target includes the bonus for the next state.
+[Soft actor-critic](https://arxiv.org/abs/1801.01290), or SAC, combines the ideas so far. It has a random actor, twin critics, a replay buffer and the entropy bonus. We describe the [later version](https://arxiv.org/abs/1812.05905), which dropped a separate network for state values and learned to tune the temperature. The critic target includes the bonus for the next state.
 
 $$
 y = r + \gamma \Big[\min_{i=1,2} Q_{\bar\phi_i}(s', a') - \beta \log \pi_\theta(a' \mid s')\Big] \qquad a' \sim \pi_\theta(\cdot \mid s')

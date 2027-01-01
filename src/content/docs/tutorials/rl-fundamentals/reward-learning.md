@@ -36,6 +36,8 @@ Showing the agent what success looks like can be easier than describing it. We c
 
 A fixed classifier doesn't last long against an optimizer. It has only seen normal images, and the agent will find some odd arrangement that scores as a set table and isn't one. The usual fix is to keep adding the states the agent visits to the negative examples and keep training. The classifier then learns to reject each trick as it appears.
 
+This has a side effect. Once the agent really does set the table, its successes go into the negative examples too, and the classifier is taught to doubt them. If the visited states are allowed to pile up, the reward for a true success sinks toward zero. Training on equal numbers of positive and negative examples prevents the worst of it. A perfect classifier then gives a success at least 50%, while failures stay near zero.
+
 Generative adversarial networks work the same way, with one network making fake images and another trying to spot them. [GAIL](https://arxiv.org/abs/1606.03476) applies the idea to demonstrations. A classifier tries to tell the agent's behavior from the expert's, and the agent is rewarded for fooling it.
 
 ## Inverse RL
@@ -119,7 +121,7 @@ This can be measured when the true reward is known. We made up 20 small worlds i
 
 Picking the top scorer out of more candidates is a simple way to optimize harder. Up to about 128 candidates, true reward improves. At 4,096 the reward model is more pleased than ever, and a third of the real gain has been lost. More data doesn't fix it, and the same thing happened with 20,000 comparisons. A small neural network trained on the original 1,000 kept improving over this range, because it could represent the peak. Real reward models have blind spots too, and they are harder to find.
 
-[Experiments with language models](https://arxiv.org/abs/2210.10760) show the same rise and fall in true quality as the reward model is optimized harder.
+[Experiments with language models](https://arxiv.org/abs/2210.10760) show the same rise and fall. Asking people to judge every answer would have been too expensive, so a larger reward model played the part of the true reward.
 
 The standard protection is to limit how far the policy can move from a trusted starting point. Training maximizes the learned reward minus a penalty on the KL divergence from a reference policy. Collecting new comparisons on the policy's current behavior helps as well, since it repairs the reward model where the policy has gone.
 

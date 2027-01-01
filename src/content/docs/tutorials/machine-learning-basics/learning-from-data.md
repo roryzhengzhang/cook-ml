@@ -9,7 +9,7 @@ lastUpdated: 2026-12-29
 
 Many useful predictions depend on patterns that nobody can fully spell out. People pick them up from experience, by seeing enough past cases to judge a new one. Machine learning gives a program a way to do the same with data.
 
-Before a program can learn this way, we have to decide what to record about each case, what makes two cases similar, and how to score a wrong prediction. Then we have to find out whether it does well on cases it has never seen. That last part matters most, since we already know how the old cases turned out.
+Before a program can learn this way, we have to decide what to record about each case, what makes two cases similar, and how to score a wrong prediction. Then we have to find out whether it does well on cases it has never seen. A program can get every old case right just by memorizing the answers, so only new cases show whether it has learned anything.
 
 This chapter works through those decisions with nearest neighbors, a method simple enough to run by hand. It predicts a new case by looking up the most similar old ones. Later chapters use more powerful models, but the same decisions come up every time.
 
@@ -19,7 +19,7 @@ Most programs follow rules that somebody wrote down. This works well when the ru
 
 Other tasks are easy for people and very hard to write rules for. For example, a spam filter could start by blocking any email that says "free money". Spammers switch to "fr3e money", so you add another rule. Then your bank writes to say it will never offer you free money, and the filter throws that away too. The list of rules keeps growing, and so does the list of exceptions.
 
-**Machine learning** starts from examples instead. You collect emails that people have already marked as spam or not spam, and a program works out which patterns separate the two. When spammers change their habits, you can collect newer emails and run it again.
+**Machine learning starts from examples instead.** You collect emails that people have already marked as spam or not spam, and a program works out which patterns separate the two. When spammers change their habits, you can collect newer emails and run it again.
 
 The program can only pick up what the examples show. If your collection has no fake delivery notices, the filter has had no chance to learn what one looks like. When a rule is short and known, writing it down is still the better choice.
 

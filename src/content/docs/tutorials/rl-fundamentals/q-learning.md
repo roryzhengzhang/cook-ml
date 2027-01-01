@@ -41,7 +41,7 @@ $$
 Q(s, a) \leftarrow Q(s, a) + \alpha\,\big(r + \gamma \max_{a'} Q(s', a') - Q(s, a)\big)
 $$
 
-This is a sampled version of [value iteration](/tutorials/rl-fundamentals/dynamic-programming/#value-iteration). It estimates the optimal values directly, even while the agent is behaving in some other way.
+This is a sampled version of [value iteration](/tutorials/rl-fundamentals/dynamic-programming/#value-iteration). It estimates the optimal values directly, even while the agent is behaving in some other way. With a table, the estimates converge to the optimal values if every action keeps being tried in every state and the step sizes shrink suitably. Unlike Sarsa, it doesn't need the exploration to fade out.
 
 ### Practice: One update each way
 
@@ -63,7 +63,7 @@ One says the action was better than we thought, and the other says it was much w
 
 The gap between those two updates reflects a general distinction. **On-policy** methods learn about the policy that is generating the data. **Off-policy** methods learn about one policy while following another. Sarsa is the first kind and Q-learning the second.
 
-Being off-policy is a big practical advantage. Q-learning can learn from old data, from another agent's data or from a human's, because its target never asks what the data collector would have done next. The data still has to include the actions that matter, since nothing can be learned about an action nobody tried. Chapters 6, 10 and 12 all depend on reusing data this way.
+Being off-policy is a big practical advantage. Q-learning can learn from old data, from another agent's data or from a human's, because its target never asks what the data collector would have done next. The data still has to include the actions that matter, since a table learns nothing about an action nobody tried, and a network can only guess from similar cases. Chapters 6, 10 and 12 all depend on reusing data this way.
 
 Learning off-policy does change what is learned. We ran both on the [cliff grid](/tutorials/rl-fundamentals/dynamic-programming/#planning-under-uncertainty) with reliable moves, 10% random exploration and 200 repetitions.
 

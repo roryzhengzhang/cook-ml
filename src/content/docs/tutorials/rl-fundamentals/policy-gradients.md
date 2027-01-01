@@ -134,6 +134,8 @@ After 150,000 steps the version that uses the full return averages about 200 ste
 
 Here is the full version in code. The loss is written so that its gradient is the policy gradient with a minus sign, since optimizers minimize.
 
+One detail is easy to miss. CartPole stops every episode after 500 steps, even when the pole is still up. That isn't a failure, so the return shouldn't be counted as if nothing came after it. When the limit cuts an episode off, the code below starts from the value network's estimate of what was still to come. The runs in the figure used a simpler version that treats the cutoff as an ending.
+
 ```python
 import gymnasium as gym
 import numpy as np
@@ -162,7 +164,10 @@ for iteration in range(30):
             state, reward, terminated, truncated, _ = env.step(action.item())
             rewards.append(reward)
             done = terminated or truncated
-        G, togo = 0.0, []
+        # The 500-step limit isn't a real ending, so estimate the rewards it cut off.
+        with torch.no_grad():
+            G = 0.0 if terminated else value(torch.as_tensor(state)).item()
+        togo = []
         for r in reversed(rewards):
             G = r + gamma * G
             togo.append(G)

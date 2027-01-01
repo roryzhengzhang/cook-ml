@@ -32,10 +32,10 @@ The critic is trained by regression. Its targets can be full returns or bootstra
 ## Advantage estimates
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/rl-fundamentals/actor-critic/#advantage-estimates" data-from="A critic that is wrong" data-to="no amount of data will fix.">What goes wrong if the policy gradient relies entirely on the critic?</p>
+<p data-answer="/tutorials/rl-fundamentals/actor-critic/#advantage-estimates" data-from="A critic that is wrong" data-to="Only a better critic will.">What goes wrong if the policy gradient relies entirely on the critic?</p>
 </aside>
 
-How far to trust the critic is the main design decision. Using the TD error alone gives a low-noise signal. A critic that is wrong about the next state then sends the actor in the wrong direction, and that is an error no amount of data will fix. The full return avoids that problem, but it is very noisy.
+How far to trust the critic is the main design decision. Using the TD error alone gives a low-noise signal. A critic that is wrong about the next state then sends the actor in the wrong direction, and averaging over more episodes won't remove that error. Only a better critic will. The full return avoids that problem, but it is very noisy.
 
 [N-step returns](/tutorials/rl-fundamentals/learning-from-experience/#n-step-returns) interpolate between the two. We collect $n$ real rewards, add the critic's value of the state we reached, and subtract the value of the state we started from. The longer the horizon, the less the critic matters.
 
