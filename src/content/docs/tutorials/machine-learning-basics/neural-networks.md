@@ -64,7 +64,7 @@ In theory, one layer with enough hidden units can get as close as you like to an
 <p data-answer="/tutorials/machine-learning-basics/neural-networks/#activation-functions" data-from="Extra layers add nothing" data-to="whose graph is not a straight line.">Why does a neural network need nonlinear activation functions?</p>
 </aside>
 
-Extra layers add nothing if all they do is take weighted sums. When one layer doubles its input and the next triples it, you could have multiplied by six and skipped a layer. Full weight matrices collapse in the same way, because $(X W_1) W_2 = X (W_1 W_2)$ and the product $W_1 W_2$ is just one more weight matrix. So between the layers we need a nonlinear function, which is one whose graph is not a straight line.
+Extra layers add nothing if all they do is take weighted sums. For example, when one layer doubles its input and the next triples it, you could have multiplied by six and skipped a layer. Full weight matrices collapse in the same way, because $(X W_1) W_2 = X (W_1 W_2)$ and the product $W_1 W_2$ is just one more weight matrix. So between the layers we need a nonlinear function, which is one whose graph is not a straight line.
 
 The function applied to each score before it's passed on is the **activation function**, written $\phi$. A unit's output is then
 
@@ -204,7 +204,7 @@ At the same learning rate of 0.1, momentum is far ahead of the plain version fro
 <p data-answer="/tutorials/machine-learning-basics/neural-networks/#stable-training" data-from="When those factors are mostly below 1" data-to="can ruin the weights.">What causes vanishing and exploding gradients?</p>
 </aside>
 
-Backpropagation multiplies one factor after another, layer by layer. When those factors are mostly below 1, the product shrinks toward nothing by the time it reaches the early layers, which then barely learn. That's a **vanishing gradient**. Factors above 1 cause the opposite trouble, an **exploding gradient**, where a single huge step can ruin the weights. Ten sigmoid layers can shrink a slope by $0.25^{10}$, about one in a million, before we've even counted the weights.
+Backpropagation multiplies one factor after another, layer by layer. When those factors are mostly below 1, the product shrinks toward nothing by the time it reaches the early layers, which then barely learn. That's a **vanishing gradient**. For example, ten sigmoid layers can shrink a slope by $0.25^{10}$, about one in a million, before we've even counted the weights. Factors above 1 cause the opposite trouble, an **exploding gradient**, where a single huge step can ruin the weights.
 
 A lot depends on the starting weights. For one thing, they can't all be equal. When two hidden units match in both the weights coming in and the weights going out, they compute the same value and receive the same gradient, so they stay identical forever. Start every weight at the same number and a whole layer ends up doing the work of one unit. Starting everything at zero is worse still with ReLU. The hidden values and the slopes coming back to them are all zero, so no weight ever moves. Random starting weights avoid both problems.
 
@@ -248,7 +248,7 @@ $$
 
 When the trained network makes predictions, nothing is dropped.
 
-To compare them, we made up 80 points from two crescents, like the ones in [chapter 12](/tutorials/machine-learning-basics/clustering/#dbscan) but overlapping, and trained a network with two hidden layers of 128 units, far more than the job needs. Every version used plain Adam, and for weight decay we added the penalty to the loss.
+To compare them, we made up 80 points from two crescents, like the ones in the section on [DBSCAN](/tutorials/machine-learning-basics/clustering/#dbscan) but overlapping, and trained a network with two hidden layers of 128 units, far more than the job needs. Every version used plain Adam, and for weight decay we added the penalty to the loss.
 
 ![Overfitting and weight decay in a network](/images/machine-learning-basics/18k-overfitting-and-weight-decay.png)
 

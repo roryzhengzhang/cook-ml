@@ -44,7 +44,7 @@ In formulas, $x$ stands for the features of one example and $y$ for its label. A
 
 Someone has to choose the features, and the model can only use what they record. A and B are about the same size as C, yet they rent for hundreds of dollars less. Size can't explain that gap, but age gives a likely reason. A and B are at least 40 years old, while C is only 8. Plenty of other things affect the rent and aren't in the table at all, such as a nice view or a noisy bar downstairs. That's why two apartments of the same size and age can still rent for different amounts.
 
-A feature is also no use if we won't know its value when we need the prediction. The number of days a listing stayed online might say a lot about the rent, but for a new listing that number doesn't exist yet.
+A feature is also no use if we won't know its value when we need the prediction. That rules out the number of days a listing stayed online. It might say a lot about the rent, but for a new listing that number doesn't exist yet.
 
 ## Types of learning
 
@@ -56,7 +56,7 @@ Learning problems differ in what the program has to learn from. Often we already
 
 There are two main kinds of supervised learning. In **regression**, the model predicts an amount, so a guess can be close or far off. Examples include the rent of an apartment, tomorrow's temperature and the number of minutes a delivery will take. **Classification** means picking a category from a fixed list. A spam filter chooses between spam and not spam, and a photo app might decide whether a picture shows a cat, a dog or a rabbit.
 
-A label can be a number and still name a category. The postal code 90211 comes right after 90210, but it isn't "one more" of anything, and a guess that lands between two codes is useless. The digits are names for places, so this is classification.
+A label can be a number and still name a category, such as a postal code. The code 90211 comes right after 90210, but it isn't "one more" of anything, and a guess that lands between two codes is useless. The digits are names for places, so this is classification.
 
 Sometimes there are no labels at all. In **unsupervised learning**, the model gets only the features and looks for structure in them, with no right answers to learn from. For example, a shop may know how often each customer visits and how much they spend, without anyone having sorted those customers into types.
 
@@ -195,7 +195,7 @@ $$
 
 The two disagree most about large misses. For example, suppose one rent prediction is off by \$100 and another by \$300. By absolute error the second mistake is three times as bad. Square the misses, though, and it's nine times as bad, 90,000 against 10,000. Training on squared error therefore favors a model that avoids a few huge misses, even if many of its ordinary predictions get slightly worse.
 
-Which one is right depends on what a mistake costs you. Being an hour late might be far worse than being ten minutes late six times, say because you miss a flight. Squared error fits that case, because one 60-minute delay counts as 3,600 and six 10-minute delays add up to only 600. Absolute error makes more sense when every extra minute costs about the same.
+Which one is right depends on what a mistake costs you. If you have a flight to catch, being an hour late might be far worse than being ten minutes late six times. Squared error fits that case, because one 60-minute delay counts as 3,600 and six 10-minute delays add up to only 600. Absolute error makes more sense when every extra minute costs about the same.
 
 Classification needs something else, because "spam" minus "not spam" means nothing. The simplest choice is to count 1 for a wrong answer and 0 for a right one. Averaged over many emails, that gives the share the model got wrong.
 
@@ -205,7 +205,7 @@ Classification needs something else, because "spam" minus "not spam" means nothi
 <p data-answer="/tutorials/machine-learning-basics/learning-from-data/#baselines" data-from="An error means little until" data-to="has learned very little.">Why should you compare a model with a simple baseline?</p>
 </aside>
 
-An error means little until there is something to compare it with. An average error of \$150 a month sounds decent. If you could get \$155 by quoting the same rent for every apartment in the city, though, your model has learned very little.
+An error means little until there is something to compare it with. An average error of \$150 a month might sound decent, for example, but if you could get \$155 by quoting the same rent for every apartment in the city, your model has learned very little.
 
 A **baseline** is a simple prediction that a real model ought to beat. With rents, that usually means ignoring the features and predicting the same number every time. For a spam filter, the baseline can be to call every email fine. If 95% of them are, that's already right 95% of the time.
 

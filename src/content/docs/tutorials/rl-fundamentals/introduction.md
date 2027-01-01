@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Some skills are hard to teach by showing the right answer. Nobody can write down the exact muscle movements for riding a bicycle, and the rider couldn't follow them anyway. People learn by trying, noticing what happened and adjusting. A wobble or a fall says something went wrong, though it doesn't say which movement caused it.
+Some skills, such as riding a bicycle, are hard to teach by showing the right answer. Nobody can write down the exact muscle movements, and the rider couldn't follow them anyway. People learn by trying, noticing what happened and adjusting. A wobble or a fall says something went wrong, though it doesn't say which movement caused it.
 
 Reinforcement learning gives a program the same way to learn. The program acts, receives a score for how things went, and gradually shifts toward behavior that scores better. That makes it useful for tasks where we can recognize a good result without knowing the steps that lead there.
 
@@ -15,7 +15,7 @@ This chapter gives an overview of the field before any of the algorithms. It cov
 
 ## Learning from rewards
 
-Most machine learning starts from a dataset that already contains the answers. In [supervised learning](/tutorials/machine-learning-basics/learning-from-data/), every example comes with a label, and the model learns to predict it. This breaks down when the task is a long run of decisions. Labeling every position in a chess game with its best move would take an expert at least as good as the player we want, and a great deal of their time.
+Most machine learning starts from a dataset that already contains the answers. In [supervised learning](/tutorials/machine-learning-basics/learning-from-data/), every example comes with a label, and the model learns to predict it. This breaks down when the task is a long run of decisions. In chess, for example, labeling every position with its best move would take an expert at least as good as the player we want, and a great deal of their time.
 
 Scoring the result is often much easier. Anyone who knows the rules can tell who won the game. **Reinforcement learning**, or RL, is learning how to act from scores like this one. The score is a number called the **reward**, and the learner tries to collect as much of it as it can over time.
 
@@ -56,13 +56,13 @@ The two sides take turns. The environment presents a situation, which is called 
 | Heating a building | Temperatures, weather and time of day | Heater settings | Minus the energy cost and the discomfort |
 | Language model | The prompt and the text so far | The next token | A score for the finished answer |
 
-One run from start to finish is an **episode**, such as one game of chess or one written answer. Heating a building has no natural end, so the loop simply keeps going.
+One run from start to finish is an **episode**, such as one game of chess or one written answer. Some tasks, such as heating a building, have no natural end, so the loop simply keeps going.
 
-Drawing the line between the two sides takes some care. A robot's motors belong to its body, yet they count as part of the environment, because the agent can only send them a command and see what happens. The reward sits outside the agent too. If the agent could set its own score, it would have no reason to do the task.
+Drawing the line between the two sides takes some care. A robot's motors, for instance, belong to its body, yet they count as part of the environment, because the agent can only send them a command and see what happens. The reward sits outside the agent too. If the agent could set its own score, it would have no reason to do the task.
 
 ## Rewards and returns
 
-An action that pays off right away can still be a bad choice. In chess, capturing a piece feels like progress and sometimes walks straight into a trap. Going the other way, a heating system that starts early spends energy now and has a warm building when people arrive.
+An action that pays off right away can still be a bad choice, the way capturing a piece in chess feels like progress and sometimes walks straight into a trap. Going the other way, a heating system that starts early spends energy now and has a warm building when people arrive.
 
 For this reason the agent's goal is stated in terms of the total. The rewards collected from some moment onward add up to the **return**, and the agent tries to make it as large as possible on average. A single reward only matters for what it adds to that total. Many problems also count distant rewards a little less than near ones, and the chapter on decision processes explains how.
 
@@ -70,7 +70,7 @@ For this reason the agent's goal is stated in terms of the total. The rewards co
 <p data-answer="/tutorials/rl-fundamentals/introduction/#rewards-and-returns" data-from="The reward should describe" data-to="even lose while doing so.">Why is it risky to give a chess agent extra reward for capturing pieces?</p>
 </aside>
 
-Choosing the rewards is our job, and the agent will take them literally. The reward should describe the result we want. Guesses about how to get there can backfire. A chess agent that earns points for captures may learn to collect pieces before finishing the game, or even lose while doing so.
+Choosing the rewards is our job, and the agent will take them literally. The reward should describe the result we want. Guesses about how to get there can backfire. For example, a chess agent that earns points for captures may learn to collect pieces before finishing the game, or even lose while doing so.
 
 ## Learning by trial and error
 
@@ -92,7 +92,7 @@ One robot could have been lucky, so we trained 500 of them separately and averag
 
 The average rises from about −134 on the first attempt to about −11 by the hundredth. It stays just below the best possible −10 because these robots still make one move in ten at random, in case there is something better to find. With the random moves turned off after 300 attempts, all 500 robots take a best route.
 
-The method behind this is Q-learning, which has [its own chapter](/tutorials/rl-fundamentals/q-learning/). Even in a room this small, the robots needed dozens of attempts. The need for so much experience is one of the main weaknesses of RL.
+The method behind this is Q-learning, which the [Q-Learning](/tutorials/rl-fundamentals/q-learning/) chapter covers. Even in a room this small, the robots needed dozens of attempts. The need for so much experience is one of the main weaknesses of RL.
 
 ## Policies, values and models
 
@@ -126,7 +126,7 @@ If learning from rewards always went as smoothly as in the storeroom, this would
 
 **Exploration.** The agent only learns about actions it has tried. If it settles on the first thing that works, it may never find something better. Trying new things costs reward in the meantime, so it has to strike a balance.
 
-**Credit assignment.** The reward may arrive long after the action that earned it. A chess player who loses on move 60 might have made the mistake on move 20, and the final score doesn't say which move lost the game.
+**Credit assignment.** The reward may arrive long after the action that earned it, just as a chess player who loses on move 60 might have made the mistake on move 20. The final score doesn't say which move lost the game.
 
 **Large problems.** The storeroom has 27 open squares, so the robot can keep a number for every one. Chess has far more positions than any computer could store. The agent then has to generalize from situations it has seen to similar ones, usually with a neural network, and that can make learning unstable.
 

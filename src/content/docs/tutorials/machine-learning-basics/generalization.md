@@ -21,7 +21,7 @@ Training data holds a pattern we'd like to learn mixed with randomness that won'
 
 To watch this happen, we need a case where the right answer is known, so we made one up. Outdoor temperature on a spring day follows a smooth curve, lowest at 4:00 and highest at 16:00. We take one reading in the middle of each hour, each on a different random day, and some days are warmer than others. That moves a typical reading about 1.5 degrees away from the curve.
 
-As [the last chapter showed](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features), a linear model can bend if we give it powers of a feature. The highest power we allow is called the **degree** of the polynomial. With degree $m$, the model is
+As the section on [nonlinear features](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features) showed, a linear model can bend if we give it powers of a feature. The highest power we allow is called the **degree** of the polynomial. With degree $m$, the model is
 
 $$
 \hat{y} = b + w_1 x + w_2 x^2 + \dots + w_m x^m
@@ -143,7 +143,7 @@ Real learning curves are bumpier than these. Look at whether the test error is s
 <p data-answer="/tutorials/machine-learning-basics/generalization/#validation-sets" data-from="the best score is usually also a lucky one" data-to="to score the winner.">Why do you need a validation set as well as a test set?</p>
 </aside>
 
-Building a model involves many choices, like the degree of a polynomial or the number of neighbors. Each one needs data the model wasn't trained on, because training error would always favor the most flexible option. The test set can't be used for this. If we pick the option that scores best on it, its score is no longer a fair estimate for new data, as we saw in [chapter 2](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
+Building a model involves many choices, like the degree of a polynomial or the number of neighbors. Each one needs data the model wasn't trained on, because training error would always favor the most flexible option. The test set can't be used for this. If we pick the option that scores best on it, its score is no longer a fair estimate for new data, as we saw in the section on [training and test sets](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
 
 The trouble is that the best score is usually also a lucky one. Imagine 20 models that only guess on a yes-or-no question, each scored on the same 100 examples. Each is really right 50% of the time. The best of the 20 will still score about 59% on average, just by chance.
 
@@ -185,7 +185,7 @@ Each fold should stand in for the new cases you'll face later, and for some data
 
 In classification, a rare category can go missing from a fold. If 5 patients out of 100 have a disease, a random fold of 20 has almost a one in three chance of containing none of them. **Stratified** folds fix this by giving each fold the same share of every category.
 
-Repeated measurements cause a problem that's easier to overlook. Several scans from one patient look alike, so with some in training and the rest in validation, the model can score well by recognizing the patient. A new patient won't give it that help. **Grouped** folds keep everything from one patient on the same side.
+Repeated measurements cause a problem that's easier to overlook. Several scans from one patient, for example, look alike, so with some in training and the rest in validation, the model can score well by recognizing the patient. A new patient won't give it that help. **Grouped** folds keep everything from one patient on the same side.
 
 If the job is to predict next month from past months, the folds should work that way too. Train on the earlier part and validate on what came after. Shuffled folds would let the model learn from the future.
 

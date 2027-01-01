@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-An agent optimizes the reward it's given, and the reward we give is rarely quite what we meant. Everyone agrees on what a clean kitchen is, and nobody can write the formula. The same goes for a helpful answer or a polite driver.
+An agent optimizes the reward it's given, and the reward we give is rarely quite what we meant. Even when everyone agrees on the goal, such as a clean kitchen, nobody can write the formula. The same goes for a helpful answer or a polite driver.
 
 People are much better at recognizing good behavior than at defining it. Reward learning makes use of that. It builds a reward function from examples, demonstrations or comparisons, and hands the result to the algorithms from earlier chapters. It also creates a new way to fail, because the agent is now optimizing somebody's guess at what we want.
 
@@ -42,7 +42,7 @@ Generative adversarial networks work the same way, with one network making fake 
 
 ## Inverse RL
 
-Demonstrations contain hints about goals as well as actions. If a driver takes a longer route past the school at three in the afternoon, they probably care about something other than time. **Inverse RL** looks for a reward function that would explain the behavior.
+Demonstrations contain hints about goals as well as actions. For example, if a driver takes a longer route past the school at three in the afternoon, they probably care about something other than time. **Inverse RL** looks for a reward function that would explain the behavior.
 
 The problem has no unique answer, since a reward of zero everywhere makes any behavior optimal. Maximum entropy inverse RL narrows this down by assuming that people choose better options more often without being perfect. When the environment itself isn't random, that makes trajectories exponentially more likely the higher their reward.
 

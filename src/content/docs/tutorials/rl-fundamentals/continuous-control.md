@@ -7,13 +7,13 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Real machines give feedback slowly and wear out. An arm that practices for a whole day may collect a hundred thousand steps. PPO would learn from each one for a few passes and then throw it away. Methods that learn from every step many times over are the natural fit, and [replay buffers](/tutorials/rl-fundamentals/deep-q-networks/#replay-buffers) already showed how to do that.
+Real machines give feedback slowly and wear out, so a robot arm that practices for a whole day may collect only a hundred thousand steps. PPO would learn from each one for a few passes and then throw it away. Methods that learn from every step many times over are the natural fit, and [replay buffers](/tutorials/rl-fundamentals/deep-q-networks/#replay-buffers) already showed how to do that.
 
 DQN can't be applied directly, though. It picks the action with the highest value by checking all of them, and a robot's motor can turn at any speed. This chapter keeps the replay buffer and the Q-function and brings back the actor. Its job now is to find the best action so that we never have to search for it.
 
 ## Values for off-policy data
 
-Replaying old data with an actor-critic takes some care. The critic in [chapter 9](/tutorials/rl-fundamentals/actor-critic/) estimates $V^\pi(s)$, and its target uses the reward of the action that was taken. In old data that action came from an old policy, so the target describes that policy and the current one may do something else.
+Replaying old data with an actor-critic takes some care. The critic in [Actor-Critic Methods](/tutorials/rl-fundamentals/actor-critic/) estimates $V^\pi(s)$, and its target uses the reward of the action that was taken. In old data that action came from an old policy, so the target describes that policy and the current one may do something else.
 
 An action value avoids this. $Q(s, a)$ takes the action as an input, so it's fine for the action to come from anyone. The only place where the current policy matters is the next step, and there we can ask the current policy what it would do.
 

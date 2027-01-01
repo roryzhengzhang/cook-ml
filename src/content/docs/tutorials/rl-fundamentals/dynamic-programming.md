@@ -7,13 +7,13 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Trying every possible plan is hopeless even for small problems. With four moves and twenty steps there are about a trillion sequences. What saves us is that plans overlap. Two routes that pass through the same intersection share the same best way home from there, so it only has to be worked out once.
+Trying every possible plan is hopeless even for small problems, since four moves and twenty steps already give about a trillion sequences. What saves us is that plans overlap, the way two routes through the same intersection share the same best way home from there. That part only has to be worked out once.
 
 Dynamic programming makes use of that overlap. It needs a complete description of the environment, including every probability, and few real problems come with one. We study it anyway because the learning methods in later chapters do the same computation with samples in place of known probabilities.
 
 ## The Bellman equation
 
-Averaging over every possible future sounds like an endless calculation. It becomes manageable because the future from the next state on is already summed up by that state's value. Taking $G_t = r_t + \gamma G_{t+1}$ from [the last chapter](/tutorials/rl-fundamentals/markov-decision-processes/#returns-and-discounting) and averaging both sides gives the **Bellman equation**.
+Averaging over every possible future sounds like an endless calculation. It becomes manageable because the future from the next state on is already summed up by that state's value. Taking $G_t = r_t + \gamma G_{t+1}$ from the section on [returns and discounting](/tutorials/rl-fundamentals/markov-decision-processes/#returns-and-discounting) and averaging both sides gives the **Bellman equation**.
 
 $$
 V^\pi(s) = \sum_a \pi(a \mid s) \Big[ r(s, a) + \gamma \sum_{s'} p(s' \mid s, a)\, V^\pi(s') \Big]
@@ -137,7 +137,7 @@ Policy iteration and value iteration are two ends of a range. In between, we can
 
 This back and forth, in which values chase the current policy and the policy chases the current values, is called **generalized policy iteration**. Almost every algorithm in the remaining chapters is a version of it. They replace the exact sweep with something that can be done from experience.
 
-Two things keep us from using dynamic programming everywhere. It needs the transition probabilities, and it visits every state. Backgammon has around $10^{20}$ positions. A robot's joint angles don't even form a list. Chapters 5 and 6 remove the first obstacle and chapter 7 starts on the second.
+Two things keep us from using dynamic programming everywhere. It needs the transition probabilities, and it visits every state. That's out of reach for backgammon, which has around $10^{20}$ positions, and a robot's joint angles don't even form a list. Chapters 5 and 6 remove the first obstacle and chapter 7 starts on the second.
 
 ## Key takeaways
 

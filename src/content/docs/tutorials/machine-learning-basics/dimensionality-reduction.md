@@ -149,7 +149,7 @@ $$
 \text{explained variance ratio of component } j = \frac{\lambda_j}{\lambda_1 + \lambda_2 + \dots + \lambda_d}
 $$
 
-For the [five people](#principal-component-analysis) we measured, the first component has $18 / (18 + 2) = 90\%$ of the variance. We could store one number per person and keep 90% of the spread.
+For the five people from [principal component analysis](#principal-component-analysis), the first component has $18 / (18 + 2) = 90\%$ of the variance. We could store one number per person and keep 90% of the spread.
 
 Images make a better test because they have many more features. We'll use the 1,797 [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5. Each scan is 8 pixels by 8, so it has 64 features, and a pixel's value runs from 0 for blank to 16 for full ink.
 
@@ -166,7 +166,7 @@ Less than half of the components hold almost all the variance. The later ones ad
 
 People often keep enough components to reach 90% or 95%. Here that means 21 or 29. Those cutoffs are habits, and nothing in the data picks them out. You can also plot the shares in order and look for a place where they level off, though with real data the curve often has no clear bend. For a picture you'll keep two components whatever their share is, and then you should say how much they leave out. If the components feed another model, its validation score is a better guide than any of this.
 
-Variance only measures spread. A noisy sensor can vary a great deal without telling you anything useful, and PCA will still give it a component.
+Variance only measures spread, so PCA will give a component to a noisy sensor that varies a great deal without telling you anything useful.
 
 ## Reconstruction
 
@@ -178,7 +178,7 @@ $$
 \hat{x} = \bar{x} + s_1 v_1 + s_2 v_2 + \dots + s_k v_k
 $$
 
-where $s_j$ is the position along component $v_j$. The first of our [five people](#principal-component-analysis) is 4 cm below the average height and 2 cm below the average arm span, which gives a position of $0.707 \times (-4) + 0.707 \times (-2) \approx -4.24$. Moving that far along (0.707, 0.707) from (170, 170) lands on (167, 167). The real person was (166, 168), so we're off by 1 cm in each. The second person, (168, 166), is rebuilt as (167, 167) too. What told them apart was in the component we dropped.
+where $s_j$ is the position along component $v_j$. The first of the five people from [principal component analysis](#principal-component-analysis) is 4 cm below the average height and 2 cm below the average arm span, which gives a position of $0.707 \times (-4) + 0.707 \times (-2) \approx -4.24$. Moving that far along (0.707, 0.707) from (170, 170) lands on (167, 167). The real person was (166, 168), so we're off by 1 cm in each. The second person, (168, 166), is rebuilt as (167, 167) too. What told them apart was in the component we dropped.
 
 The same thing works on the digits. Every image starts as the average of all the scans, and each component adds or removes ink in its own pattern.
 
@@ -251,7 +251,7 @@ Most of the variation is about overall body size, and swimmers come in all sizes
 
 So treat the number of components as a [hyperparameter](/tutorials/machine-learning-basics/generalization/#hyperparameter-search), and always try the model without PCA. If overfitting is the worry, a ridge penalty is often the safer tool, since it shrinks weights while looking at the labels.
 
-A model built on components is also harder to explain than one built on the original features. A weight on "0.4 times income minus 0.3 times age plus 18 other things" means little to anyone.
+A model built on components is also harder to explain, because a weight on "0.4 times income minus 0.3 times age plus 18 other things" means little to anyone.
 
 ## t-SNE and UMAP
 

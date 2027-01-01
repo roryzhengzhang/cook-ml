@@ -186,13 +186,13 @@ In practice the two combine. A typical pipeline retrieves and [reranks](#hybrid-
 
 ### Conversation memory
 
-A chat application's conversation history can grow longer than the model's context window. On each turn, the application chooses which earlier messages and records go into the prompt alongside the latest request. A support chat might need the last few messages to interpret "send it there", and also need order 4471 from an exchange that has already been removed from the prompt.
+A chat application's conversation history can grow longer than the model's context window. On each turn, the application chooses which earlier messages and records go into the prompt alongside the latest request. In a support chat, that choice might have to cover the last few messages, to interpret "send it there", and also order 4471 from an exchange already removed from the prompt.
 
 - A **sliding window** keeps the most recent turns that fit. It preserves their exact wording, and older decisions fall out as new turns arrive. Keeping complete message groups also preserves each retained tool request with its result.
 - A **rolling summary** compresses older turns into a short record of decisions, open questions and constraints. It keeps older facts available at a fixed cost. However, summaries can omit a correction or turn a tentative statement into a fact, especially when each new summary rewrites the previous one.
 - **External memory** keeps records outside the prompt. A structured order record can supply the exact order ID, while retrieval can bring back the original passage where the user changed the delivery address. Retrieval can miss a record, and stale records can conflict. Source references and timestamps let the application check where a detail came from and which version is current.
 
-Most applications combine all three under a token budget. A 4,096-token window might reserve 512 tokens for the answer and split the rest among system instructions, the summary, recent messages and retrieved records, measured against the rendered chat template. The model sees only what is in the prompt, so an older fact kept in external memory helps only once the application puts it back in.
+Most applications combine all three under a token budget. With a 4,096-token window, that budget might reserve 512 tokens for the answer and split the rest among system instructions, the summary, recent messages and retrieved records, measured against the rendered chat template. The model sees only what is in the prompt, so an older fact kept in external memory helps only once the application puts it back in.
 
 ## Tool calling
 

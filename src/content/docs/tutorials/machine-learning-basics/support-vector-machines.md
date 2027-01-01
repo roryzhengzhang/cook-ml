@@ -173,7 +173,7 @@ Logistic regression never ignores a point completely, because cross entropy neve
 <p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#kernels" data-from="Training and prediction only ever use" data-to="without building the new features.">What is the kernel trick?</p>
 </aside>
 
-For some classes, no straight line comes close to separating them, and allowing slack only means accepting a lot of mistakes. We could add new features by hand, as we did with [squares and interactions](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features) in linear regression, but the number of possible features grows quickly.
+For some classes, no straight line comes close to separating them, and allowing slack only means accepting a lot of mistakes. We could add new features by hand, as we did for linear regression in the section on [nonlinear features](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features), but the number of possible features grows quickly.
 
 Think about which rooms feel comfortable. The good ones are near some ideal temperature and humidity, and the bad ones are all around them, because a room can be too cold, too hot, too dry or too damp. In the made-up data below, both features are measured as a difference from the ideal and scaled. On the 100 rooms in the plot below, a linear SVM gets 60% right, which is no better than calling every room uncomfortable.
 
@@ -282,4 +282,4 @@ An SVM separates only two classes at a time, so with ten digits the library trai
 - A kernel gives the dot product of expanded features without building them. The RBF kernel turns distance into similarity, and $\gamma$ controls how far each support vector reaches.
 - Kernel SVMs compare pairs of examples, so they work best on small and medium datasets with scaled features.
 
-Everything in this chapter depended on a sensible distance, and some tables don't have one. Nobody can say how far apart "renter" and "homeowner" are. The next chapter splits such tables with simple questions and then combines hundreds of those models into one.
+Everything in this chapter depended on a sensible distance, and some tables don't have one, since nobody can say how far apart "renter" and "homeowner" are. The next chapter splits such tables with simple questions and then combines hundreds of those models into one.

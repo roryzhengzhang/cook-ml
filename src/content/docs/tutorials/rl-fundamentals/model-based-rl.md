@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-People try things in their heads before doing them. You can tell that a stack of boxes will fall without toppling it. Every method since chapter 5 has given that up and learned only from what really happened, which is a big part of why they need so much experience.
+People try things in their heads before doing them, which is how you can tell that a stack of boxes will fall without toppling it. Every method since chapter 5 has given that up and learned only from what really happened, which is a big part of why they need so much experience.
 
 Model-based methods learn to predict the environment and then use the predictions. A good model lets the agent practice without acting and adapt when the goal changes, since the physics stays the same.
 
@@ -107,7 +107,7 @@ In board games such as chess the rules are known, so the model is perfect and th
 
 ## World models
 
-Predicting every pixel of the next camera image is hard and mostly unnecessary. The pattern of the carpet doesn't affect whether the robot reaches the door. **World models** compress observations into a small internal state and learn to predict how that state changes. A common way to train the compression is to ask the internal state to rebuild the current image and predict the reward. Looking ahead then happens entirely in the small state, with no future images to draw.
+Predicting every pixel of the next camera image is hard and mostly unnecessary, because details such as the pattern of the carpet don't affect whether the robot reaches the door. **World models** compress observations into a small internal state and learn to predict how that state changes. A common way to train the compression is to ask the internal state to rebuild the current image and predict the reward. Looking ahead then happens entirely in the small state, with no future images to draw.
 
 The agent can then practice inside the learned model. The Dreamer methods train an actor and a critic entirely on imagined sequences of internal states, and [DreamerV3](https://arxiv.org/abs/2301.04104) used one set of settings across many quite different domains.
 
@@ -117,7 +117,7 @@ What to keep in the internal state is still an open question. A model trained to
 
 A model is most valuable when real steps are expensive, the dynamics are simple enough to learn, and the goal changes from time to time. It also gives you something to inspect, since you can look at what the agent expected to happen.
 
-Model-free methods tend to win when experience is cheap or when the world is harder to predict than the task is to do. Catching a ball takes one simple reaction, and modeling the air flow around it would be a waste of effort. In the long run, model-based agents can also end up a little worse, limited by whatever their model can't capture.
+Model-free methods tend to win when experience is cheap or when the world is harder to predict than the task is to do. Catching a ball, for example, takes one simple reaction, and modeling the air flow around it would be a waste of effort. In the long run, model-based agents can also end up a little worse, limited by whatever their model can't capture.
 
 ## Key takeaways
 

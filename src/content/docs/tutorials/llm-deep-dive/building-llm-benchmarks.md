@@ -32,7 +32,7 @@ An assistant that never touches an order scores zero on both measures. That's wh
 
 The four requests below form our dataset. To turn it into a **benchmark**, we also need to say how the assistant runs, how we check its work and how we combine the results.
 
-For a model comparison, freeze the system prompt, tool descriptions, retry policy, user simulator and budget. For a product comparison, let each team choose its own setup under a common cost and time limit. Label that result as a system comparison. Giving B a retry loop changes the question.
+For a model comparison, freeze the system prompt, tool descriptions, retry policy, user simulator and budget. For a product comparison, let each team choose its own setup under a common cost and time limit. Label that result as a system comparison, because a change like giving B a retry loop changes the question.
 
 ## Turn one incident into a task family
 
@@ -52,7 +52,7 @@ Here is what the assistant sees in two conversations. In both, the customer has 
 
 This is a **contrast pair**. We changed one fact and the correct action flipped. Now try “Sure, please do” in E1. The words changed again, but this time the action should stay the same.
 
-For a question-answering benchmark, the same idea works without a store simulator. Give the model a policy that says “Exchanges are allowed through day 30.” Ask whether day 30 qualifies, then change it to day 31. Accept a clear “yes” or “no” under a fixed answer format. If you also care about the explanation, grade it separately. A model can guess “yes” while citing a nonexistent 60-day rule.
+For a question-answering benchmark, the same idea works without a store simulator. Give the model a policy that says “Exchanges are allowed through day 30.” Ask whether day 30 qualifies, then change it to day 31. Accept a clear “yes” or “no” under a fixed answer format. If you also care about the explanation, grade it separately, because a model can guess “yes” while citing a nonexistent 60-day rule.
 
 ### Which examples belong in the test set?
 
@@ -238,7 +238,7 @@ The assistant writes, “Order 512 is ready. It hasn't shipped.” A customer mi
 
 [IFEval](https://arxiv.org/abs/2311.07911) chooses instructions that a program can check. It reports results at two levels. Our reply gets **2/3 at the instruction level** and **0/1 at the prompt level**. The first tells us which skill broke down. The second tells us how often a downstream system could use the whole reply.
 
-Even sentence counting has edge cases. What does the checker do with “Mr. Lee”? IFEval also reports a loose score that accepts certain transformed versions of the response. Before adopting a transformation, run it through your actual consumer. Stripping a friendly opening line may be harmless for a human reader, but a JSON parser will still see it.
+Even sentence counting has edge cases, such as the period in “Mr. Lee”. IFEval also reports a loose score that accepts certain transformed versions of the response. Before adopting a transformation, run it through your actual consumer. Stripping a friendly opening line may be harmless for a human reader, but a JSON parser will still see it.
 
 ### RULER
 
@@ -284,7 +284,7 @@ You release a test in January. By June, the questions, solutions and walkthrough
 
 Freshness introduces its own problem. Suppose A scores 70 on January's questions and B scores 76 on June's. Now run A on June's questions. If A gets 80, B actually trails A by four points on the shared set. The original six-point gain mixed two changes.
 
-Keep a dated copy of each release and rerun a reference model on every batch. Record when the underlying material first became public. An old problem copied into a new document is still an old problem.
+Keep a dated copy of each release and rerun a reference model on every batch. Record when the underlying material first became public. That way, an old problem copied into a new document still counts as an old problem.
 
 ### BrowseComp
 
@@ -292,7 +292,7 @@ Try writing a search question backwards. Start with a museum accession number. F
 
 That asymmetry drives [BrowseComp](https://arxiv.org/abs/2504.12516). Authors start from a known fact and construct an indirect question with a short, verifiable answer. The main challenge is finding a path through scattered clues. If a single unusual phrase retrieves the answer immediately, a supposedly difficult search problem collapses.
 
-Give a second author the clues without the answer. Ask them to find another object that fits. If they do, add a distinguishing clue or accept both answers. For a product that promises citations, save the supporting pages too. An exact accession number earns answer credit even if the page cited alongside it describes a different painting.
+Give a second author the clues without the answer. Ask them to find another object that fits. If they do, add a distinguishing clue or accept both answers. For a product that promises citations, save the supporting pages too. Otherwise an exact accession number earns answer credit even if the page cited alongside it describes a different painting.
 
 ### HumanEval
 
@@ -316,7 +316,7 @@ Ask a reviewer to solve the issue from the public description alone. If their pa
 
 A chart library receives a bug report that says “The labels overlap like this.” The screenshot shows a narrow window and a rotated axis. Remove the image and two clues disappear.
 
-[SWE-bench Multimodal v2](https://www.swebench.com/multimodal.html) brings visual evidence into repository repair. The September 2026 release retained 480 tasks for reproducible evaluation, removing known flaky or ungradeable cases. A test that passes on one run and fails on the next can make a perfectly repeatable patch look unreliable.
+[SWE-bench Multimodal v2](https://www.swebench.com/multimodal.html) brings visual evidence into repository repair. The September 2026 release retained 480 tasks for reproducible evaluation, removing known flaky or ungradeable cases. Flaky cases matter because a test that passes on one run and fails on the next can make a perfectly repeatable patch look unreliable.
 
 There are two places to check the images. First, did the agent actually receive the screenshot? Second, did the test environment load the visual assets needed to evaluate the fix? A broken image URL and a missing test fixture require different repairs.
 
@@ -328,7 +328,7 @@ What if the user wants a working environment and has no interest in a patch? Ima
 
 [Terminal-Bench 2.0](https://arxiv.org/abs/2601.11868) packages tasks with an initial environment, instructions, a reference solution and executable checks. The agent operates through a terminal. The evaluator runs tests against the environment the agent leaves behind. A published task such as `sqlite-with-gcov` illustrates how specific the required build can be.
 
-For the utility example, run the check from a new working directory on an input the agent hasn't seen. First try it on the untouched environment, where it should fail. Then run the reference solution from a clean start several times. If it fails intermittently because a dependency disappeared, pin that dependency before comparing agents. Record timeouts separately in the failure analysis. A slow build and a wrong build call for different fixes.
+For the utility example, run the check from a new working directory on an input the agent hasn't seen. First try it on the untouched environment, where it should fail. Then run the reference solution from a clean start several times. If it fails intermittently because a dependency disappeared, pin that dependency before comparing agents. Record timeouts separately in the failure analysis, since a slow build and a wrong build call for different fixes.
 
 ### τ-Bench 2.0
 

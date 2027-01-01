@@ -35,7 +35,7 @@ The tree never adds dollars to percentages. It only asks which side of a cutoff 
 
 Categories can work too, with questions such as "is this person self-employed?" Some libraries, including scikit-learn, want them turned into numbers first, often with [one-hot encoding](/tutorials/machine-learning-basics/linear-regression/#categorical-features).
 
-Rectangles are a poor fit for some patterns. If the true boundary runs diagonally, the tree has to imitate it with a staircase, which takes a lot of questions. Trees also can't follow a trend past the data they've seen. Ask a house price tree about a mansion twice as large as any house in its table, and it gives the average of whichever leaf the mansion lands in.
+Rectangles are a poor fit for some patterns. If the true boundary runs diagonally, the tree has to imitate it with a staircase, which takes a lot of questions. Trees also can't follow a trend past the data they've seen. So if you ask a house price tree about a mansion twice as large as any house in its table, it gives the average of whichever leaf the mansion lands in.
 
 ## Split criteria
 

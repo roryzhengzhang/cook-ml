@@ -85,7 +85,7 @@ A petal of 5 cm has a density of 0.273 under the versicolor curve and 0.437 unde
 
 That 50-50 prior only reflects how the flowers were collected. In a field where versicolor is four times as common, the two densities are weighted by 0.8 and 0.2. The same petal then has just a 29% chance of being virginica, and the cutoff moves up to 5.18 cm.
 
-With several features, we also have to say how they move together. Flowers with long petals tend to have wide ones. The **covariance matrix** holds the spread of every feature along with a number for each pair that says how strongly the two rise and fall together. In a plot of two features, it makes the bell's outline an ellipse that can stretch and tilt. **Gaussian discriminant analysis** fits one of these bells to each class and then uses Bayes' rule to pick the class. With $d$ features, $\mu$ is now a list of means and $\Sigma$ is the covariance matrix, and the density is
+With several features, we also have to say how they move together. In flowers, for example, long petals tend to be wide as well. The **covariance matrix** holds the spread of every feature along with a number for each pair that says how strongly the two rise and fall together. In a plot of two features, it makes the bell's outline an ellipse that can stretch and tilt. **Gaussian discriminant analysis** fits one of these bells to each class and then uses Bayes' rule to pick the class. With $d$ features, $\mu$ is now a list of means and $\Sigma$ is the covariance matrix, and the density is
 
 $$
 P(x \mid y) = \frac{1}{(2\pi)^{d/2} \, |\Sigma|^{1/2}} \exp\left( -\tfrac{1}{2} (x - \mu)^\top \Sigma^{-1} (x - \mu) \right)
@@ -131,7 +131,7 @@ The **multinomial** version treats an email as a bag of words. It ignores the or
 
 The **Bernoulli** version only asks whether each word appears. For every word in the vocabulary, it stores the share of spam emails that contain it. Words that are missing count as evidence as well. If most of your normal mail contains your name, an email without it looks a little more like spam. Short messages often suit this version. With longer ones, how often a word appears usually tells you something, so the multinomial one tends to do better.
 
-Both versions multiply a lot of small numbers, and computers handle that badly. A hundred words with probability 0.0001 each should give $10^{-400}$, but ordinary floating-point numbers can't go that low and the result is stored as 0. If every class gets 0, there's nothing left to compare. Logarithms fix this, just as they did for [cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy). The product turns into a sum, and the class with the largest sum is still the winner.
+Both versions multiply a lot of small numbers, and computers handle that badly. For example, a hundred words with probability 0.0001 each should give $10^{-400}$, but ordinary floating-point numbers can't go that low and the result is stored as 0. If every class gets 0, there's nothing left to compare. Logarithms fix this, just as they did for [cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy). The product turns into a sum, and the class with the largest sum is still the winner.
 
 $$
 \log P(y) + \sum_{j=1}^{d} x_j \log P(\text{word } j \mid y)
@@ -159,7 +159,7 @@ $$
 
 The bottom grows by $\alpha V$ because we've added $\alpha$ for each of the $V$ words, and that keeps the probabilities adding up to 1. With $\alpha = 1$ this is often called Laplace smoothing. In a large vocabulary that can be too much, because all those pretend words start to outnumber the real ones. People often try smaller values and choose one on [validation data](/tutorials/machine-learning-basics/generalization/#validation-sets). The Bernoulli model counts emails instead of words. It adds $\alpha$ to the number of emails that contain the word and divides by the number of emails plus $2\alpha$, because each word has two outcomes, present or absent.
 
-Smoothing matters most for rare words. Adding 1 to a count of 5,000 changes almost nothing, while going from 0 to 1 turns "impossible" into "unlikely". A word that appears in neither class is usually just skipped, because the training data can't say which class it points to.
+Smoothing matters most for rare words, because adding 1 to a count of 5,000 changes almost nothing, while going from 0 to 1 turns "impossible" into "unlikely". A word that appears in neither class is usually just skipped, because the training data can't say which class it points to.
 
 Everything a small filter needs to know fits in one table. We made up ten training emails with a vocabulary of five words. Four of the emails are spam and six are normal, so the priors are 0.4 and 0.6. The table counts how often each word appears.
 

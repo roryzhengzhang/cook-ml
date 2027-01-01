@@ -70,7 +70,7 @@ print(episodes_to_goal(20) < 50)   # True
 
 ## Novelty in large state spaces
 
-Counting stops working when no state is ever seen twice. Two camera images of the same hallway differ in thousands of pixels, and every count would be 1. We need a stand-in that says how familiar something is.
+Counting stops working when no state is ever seen twice. With camera images, for instance, two views of the same hallway differ in thousands of pixels, so every count would be 1. We need a stand-in that says how familiar something is.
 
 [Pseudo-counts](https://arxiv.org/abs/1606.01868) use a density model, which says how likely a given state is, based on the states seen so far. If seeing a state once more barely changes its predicted likelihood, the state must already be familiar, and it gets a high count. Similar states then share their familiarity.
 
@@ -80,7 +80,7 @@ Counting stops working when no state is ever seen twice. Two camera images of th
 
 Another natural signal is surprise. If the agent has a [model of the environment](/tutorials/rl-fundamentals/model-based-rl/#learning-a-model), it can reward itself for reaching places where the model predicts badly. This pulls it toward whatever it doesn't understand yet and is often called **curiosity**.
 
-Some things can't be predicted no matter how long you study them. An agent rewarded for surprise can get stuck in front of a television showing static, since each frame is new and unpredictable. This is known as the **noisy TV problem**. One answer is to reward disagreement within an [ensemble](/tutorials/rl-fundamentals/model-based-rl/#model-uncertainty) in place of the error itself. All members eventually agree that the static is unpredictable, and the disagreement goes away.
+Some things can't be predicted no matter how long you study them, such as the static on a television. An agent rewarded for surprise can get stuck in front of it, since each frame is new and unpredictable. This is known as the **noisy TV problem**. One answer is to reward disagreement within an [ensemble](/tutorials/rl-fundamentals/model-based-rl/#model-uncertainty) in place of the error itself. All members eventually agree that the static is unpredictable, and the disagreement goes away.
 
 Any bonus also changes the objective. An agent with too large a bonus may prefer sightseeing to doing its job. The bonus is usually made to fade, or one policy explores and another is trained on the real reward alone.
 

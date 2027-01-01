@@ -19,7 +19,7 @@ A model takes every number at face value, and many numbers in a table don't mean
 
 Start with what one row stands for. In a hospital table it might be a patient, a visit or a single blood test, and the answer decides how you [split the data](/tutorials/machine-learning-basics/generalization/#cross-validation). Look for rows that appear twice, because a copy in the training set and another in the test set gives the model an answer it has already seen.
 
-Then look at each column by itself. The smallest and largest values catch a lot. An age of 999 or a temperature of −999 often means "not recorded", and a model will treat it as a very old person or an impossibly cold day. If half the heights are around 1.75 and the other half around 175, two sources used different units. The most common values are worth a look too, since a spike at January 1, 1970 is usually a blank date that a computer filled in.
+Then look at each column by itself. The smallest and largest values catch a lot, such as an age of 999 or a temperature of −999. Numbers like these often mean "not recorded", and a model will treat them as a very old person or an impossibly cold day. If half the heights are around 1.75 and the other half around 175, two sources used different units. The most common values are worth a look too, since a spike at January 1, 1970 is usually a blank date that a computer filled in.
 
 Finally, ask when each column gets filled in. A column completed only after the outcome is known can give the answer away, and it will still be empty when the model has to predict. This is [leakage](/tutorials/machine-learning-basics/generalization/#data-leakage), and no amount of cleaning will make such a column usable.
 
@@ -33,7 +33,7 @@ Most models calculate with every cell, for example by multiplying it by a weight
 
 Sometimes a value is lost by pure accident, like a dropped test tube. The rows that are left are then a fair sample, just a smaller one. Whether a value is missing can also depend on something else you recorded. If younger customers skip a question more often and you know everyone's age, age can help fill in the gaps.
 
-The awkward case is when the blank depends on the missing value itself. People with high incomes may be less willing to write them down, so the largest values are the ones most likely to be gone. No calculation on the remaining column can show you this. You have to know something about how the data was collected.
+The awkward case is when the blank depends on the missing value itself. For example, people with high incomes may be less willing to write them down, so the largest values are the ones most likely to be gone. No calculation on the remaining column can show you this. You have to know something about how the data was collected.
 
 The three cases have standard names, and the first two are easy to mix up.
 
@@ -72,7 +72,7 @@ For a category, the blank can simply be a category of its own, called "unknown".
 <p data-answer="/tutorials/machine-learning-basics/data-preparation/#outliers" data-from="The 400 inflates" data-to="they only depend on the order.">Why are quartiles safer than the standard deviation for finding outliers?</p>
 </aside>
 
-One wild number can pull a mean, a fitted line or a scale far away from where the rest of the data sits. We saw a [mistyped rent](/tutorials/machine-learning-basics/linear-regression/#residual-analysis) do that to a regression. To deal with such values you first have to find them, and the obvious method has a flaw.
+One wild number can pull a mean, a fitted line or a scale far away from where the rest of the data sits. The section on [residual analysis](/tutorials/machine-learning-basics/linear-regression/#residual-analysis) showed a mistyped rent doing that to a regression. To deal with such values you first have to find them, and the obvious method has a flaw.
 
 That method computes the mean and the standard deviation and flags anything more than three standard deviations away. Take ten delivery times in minutes: 24, 26, 27, 29, 30, 31, 33, 35, 38 and 400. The last one is clearly strange, yet it's only 2.84 standard deviations from the mean. The 400 inflates the standard deviation from 4.5 to 117 and drags the mean from 30 to 67, so it no longer looks extreme. With ten values, nothing can ever be more than 2.85 standard deviations out, however extreme it is. That limit is for a standard deviation that divides by $n - 1$. NumPy divides by $n$ unless told otherwise, and then the limit is exactly 3.
 
@@ -94,7 +94,7 @@ If the extreme values are real but you don't want them to dominate, you have som
 <p data-answer="/tutorials/machine-learning-basics/data-preparation/#skewed-features" data-from="Any method that adds, multiplies or measures distance" data-to="how we think about such numbers.">When does it help to take the logarithm of a feature?</p>
 </aside>
 
-Many quantities have a long tail. Incomes, city sizes, prices and follower counts are mostly small, with a few values that are hundreds of times larger. Any method that adds, multiplies or measures distance gets most of its result from those few, and differences among the other values hardly count.
+Many quantities have a long tail, such as incomes, city sizes, prices and follower counts. Most of the values are small, and a few are hundreds of times larger. Any method that adds, multiplies or measures distance gets most of its result from those few, and differences among the other values hardly count.
 
 Here are 5,000 made-up accounts with a median of about 2,900 followers and a maximum near 108,000.
 
@@ -114,7 +114,7 @@ The logarithm of zero doesn't exist, so for counts people use $\log(1 + x)$. Neg
 
 [One-hot encoding](/tutorials/machine-learning-basics/linear-regression/#categorical-features) gives each category a column, which works for five neighborhoods and becomes unwieldy for 20,000 postal codes. Most of those columns would be nearly empty. Merging rare codes into "other" throws away what we know about them.
 
-**Target encoding** replaces each category with one number, the average label of its training rows. A postal code becomes the average rent there. Thousands of columns shrink to one that still tells the model which areas are expensive.
+**Target encoding** replaces each category with one number, the average label of its training rows, so a postal code becomes the average rent there. Thousands of columns shrink to one that still tells the model which areas are expensive.
 
 Small categories need protection, because an average over two rows is mostly noise. The usual fix mixes it with the overall average $\bar{y}$.
 

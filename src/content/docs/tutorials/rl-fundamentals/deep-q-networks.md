@@ -147,7 +147,7 @@ The code stores `terminated` and ignores `truncated` in the target. An episode t
 Several additions are common enough that "DQN" today usually includes some of them.
 
 - **Double DQN** lets the current network choose the next action and the target network score it. This is [double Q-learning](/tutorials/rl-fundamentals/q-learning/#maximization-bias) using a second network that is already there, and it [reduces overestimation](https://arxiv.org/abs/1509.06461) for almost no extra cost.
-- **N-step targets** use a few real rewards before bootstrapping, for the reasons given in [chapter 5](/tutorials/rl-fundamentals/learning-from-experience/#n-step-returns). With old data the extra rewards came from an older policy. Most implementations ignore the mismatch, and the results are usually fine.
+- **N-step targets** use a few real rewards before bootstrapping, for the reasons given in the section on [n-step returns](/tutorials/rl-fundamentals/learning-from-experience/#n-step-returns). With old data the extra rewards came from an older policy. Most implementations ignore the mismatch, and the results are usually fine.
 - [Prioritized replay](https://arxiv.org/abs/1511.05952) samples surprising transitions more often.
 - **Dueling networks** split the last layers into a state value and an advantage per action, which helps when many actions are about equally good.
 
@@ -156,7 +156,7 @@ The [Rainbow](https://arxiv.org/abs/1710.02298) paper combined six improvements 
 <details class="cm-collapse" id="distributional-rl">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Distributional RL</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
-An average hides a lot. An action that always returns 5 and one that returns 0 or 10 with equal chance have the same Q-value. [Distributional RL](https://arxiv.org/abs/1707.06887) predicts the whole distribution of returns. One version gives the network a probability for each of 51 fixed return levels and trains it with cross entropy against a shifted and discounted copy of the next state's distribution.
+An average hides a lot. For example, an action that always returns 5 and one that returns 0 or 10 with equal chance have the same Q-value. [Distributional RL](https://arxiv.org/abs/1707.06887) predicts the whole distribution of returns. One version gives the network a probability for each of 51 fixed return levels and trains it with cross entropy against a shifted and discounted copy of the next state's distribution.
 
 The agent still acts on the mean, so it isn't obvious why this helps. A common explanation is that predicting a distribution gives the network a richer training signal and better behaved gradients than predicting one number.
 

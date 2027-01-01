@@ -55,7 +55,7 @@ In the [figure](#fig-collective-primitives), four GPUs each hold a vector of fou
 - **All-gather** does the reverse of a scatter. Each GPU starts with one chunk and ends with all of them.
 - **All-to-all** sends chunk $k$ of every GPU to GPU $k$, so GPU 2 ends with $(2, 20, 200, 2000)$, a transpose of the data. Mixture of experts training uses it to send tokens to the GPUs that hold their experts, which [Mixture of Experts](/tutorials/llm-deep-dive/mixture-of-experts-at-scale/#expert-parallelism) develops.
 
-Two facts come up in every later section. First, an all-reduce is a reduce-scatter followed by an all-gather. In the [figure](#fig-collective-primitives), the reduce-scatter row ends exactly where the all-gather row starts. Second, the cost follows from that. For a vector of $S$ bytes on $p$ GPUs, a reduce-scatter, an all-gather or an all-to-all sends $(p-1)S/p$ bytes per GPU, and an all-reduce sends twice that, $2(p-1)S/p$. No algorithm can send less. GPU 2 cannot produce 2222 without receiving 2, 200 and 2000, three quarters of a vector, and every byte one GPU receives another GPU has to send.
+Two facts come up in every later section. First, an all-reduce is a reduce-scatter followed by an all-gather. In the [figure](#fig-collective-primitives), the reduce-scatter row ends exactly where the all-gather row starts. Second, the cost follows from that. For a vector of $S$ bytes on $p$ GPUs, a reduce-scatter, an all-gather or an all-to-all sends $(p-1)S/p$ bytes per GPU, and an all-reduce sends twice that, $2(p-1)S/p$. No algorithm can send less. In the figure, for instance, GPU 2 cannot produce 2222 without receiving 2, 200 and 2000, three quarters of a vector, and every byte one GPU receives another GPU has to send.
 
 Time is bytes divided by link speed, and the links differ by almost an order of magnitude. Throughout this chapter, as a teaching assumption, the 8 H100s of one node are joined by **NVLink**, NVIDIA's direct GPU-to-GPU link, at about 450 GB/s per GPU in each direction. Nodes are joined by **InfiniBand**, a data-center network, at about 50 GB/s per GPU. The same bytes therefore move about nine times faster inside a node than between nodes, and that ratio shapes every layout in the chapter.
 
@@ -67,7 +67,7 @@ The ring runs in two phases, the two halves of an all-reduce. In the first, each
 
 ![Ring all reduce paths](/images/llm-deep-dive/16c-ring-all-reduce-paths.png)
 
-Every step waits until all transfers have arrived, so the slowest link sets the time of every step. One degraded cable slows the whole all-reduce, not just the two GPUs at its ends, which is the straggler problem the [data parallelism](#data-parallelism) section returns to.
+Every step waits until all transfers have arrived, so the slowest link sets the pace and one degraded cable slows the whole all-reduce. This is the straggler problem the [data parallelism](#data-parallelism) section returns to.
 
 ### Practice: Ring all-reduce on four GPUs
 

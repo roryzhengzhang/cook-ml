@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Machine learning models make predictions from incomplete information. The size and age of an apartment don't fully determine its rent, and a patient's symptoms can fit more than one illness. Since a model usually can't be certain of the answer, we want it to tell us how likely each possible answer is. **Probability** gives us a way to express that as a number and to calculate with it.
+Machine learning models make predictions from incomplete information. For example, the size and age of an apartment don't fully determine its rent, and a patient's symptoms can fit more than one illness. Since a model usually can't be certain of the answer, we want it to tell us how likely each possible answer is. **Probability** gives us a way to express that as a number and to calculate with it.
 
 **Statistics** deals with a related problem. We usually see only some of the cases, perhaps a few hundred customers out of millions, and we'd like to say something about all of them. To do that, we have to work out how much of what we see is a real pattern and how much depends on which customers happened to end up in our table.
 
@@ -221,7 +221,7 @@ $$
 
 The order of the two events matters, because the one after the bar decides which cases we keep. If you hear that the train was late and want to guess the weather, you need $P(\text{rain} \mid \text{late})$. That's 20 out of 35, or 57%. The 40% is measured among rainy days and the 57% among late trains. Mixing up the two is one of the most common mistakes people make with probabilities. To calculate one from the other, you also need to know how common rain and late trains are. [Bayes' rule](/tutorials/machine-learning-basics/naive-bayes/#bayes-rule) shows how to combine them.
 
-Many of the models in later chapters try to learn a conditional probability. Given the words in an email, how likely is it to be spam?
+Conditional probability matters in machine learning because many classifiers are built to estimate one. They look for $P(y \mid x)$, the probability of a label $y$ given the features $x$. In a spam filter, $x$ is the words in an email and $y$ says whether it's spam. [Logistic regression](/tutorials/machine-learning-basics/logistic-regression/) learns this probability directly, and [naive Bayes](/tutorials/machine-learning-basics/naive-bayes/) works it out with Bayes' rule.
 
 ## Independence
 
@@ -237,9 +237,9 @@ $$
 P(A \text{ and } B) = P(A) \, P(B)
 $$
 
-Ten heads in a row with a fair coin has a probability of $0.5^{10}$, about 1 in 1,000. Many models are fitted by looking for the settings that make the whole table most probable. We usually treat the rows as independent, so that probability is the product of the probabilities of the rows.
+So the probability of ten heads in a row with a fair coin is $0.5^{10}$, about 1 in 1,000. Many models are fitted by looking for the settings that make the whole table most probable. We usually treat the rows as independent, so that probability is the product of the probabilities of the rows.
 
-It's also an easy assumption to get wrong. If a disk has a 1% chance of failing in a given year, two independent disks would both fail in only 1 year out of 10,000. But if they sit in the same computer, one power surge can take out both, and that will happen far more often than 1 in 10,000. Rows in a table can be tied together in the same way. Ten photos of one patient don't tell you as much as photos of ten patients.
+It's also an easy assumption to get wrong. If a disk has a 1% chance of failing in a given year, two independent disks would both fail in only 1 year out of 10,000. But if they sit in the same computer, one power surge can take out both, and that will happen far more often than 1 in 10,000. Rows in a table can be tied together in the same way, so ten photos of one patient tell you less than one photo each of ten patients.
 
 Independence only says whether two things are related at all. Often we also want to know how strongly. Two quantities that tend to rise and fall together are said to be **correlated**. Height and weight are an example, since taller people tend to be heavier. The **correlation** is a number between −1 and 1 that measures how closely they follow a straight line.
 
@@ -247,7 +247,7 @@ $$
 \rho = \frac{\mathbb{E}\left[(X - \mu_X)(Y - \mu_Y)\right]}{\sigma_X \, \sigma_Y}
 $$
 
-The top is called the **covariance**. The product inside it is positive when $X$ and $Y$ are on the same side of their means, and negative when they're on opposite sides. Dividing by the two standard deviations removes the units and keeps the result between −1 and 1. The correlation is negative when one tends to fall as the other rises, and 0 when there's no straight-line trend either way. A correlation of 0 doesn't prove independence, because the quantities could still be linked by a curve. And a strong correlation doesn't say that one causes the other, as we'll see with [ice cream sales](/tutorials/machine-learning-basics/linear-regression/#coefficient-interpretation).
+The top is called the **covariance**. The product inside it is positive when $X$ and $Y$ are on the same side of their means, and negative when they're on opposite sides. Dividing by the two standard deviations removes the units and keeps the result between −1 and 1. The correlation is negative when one tends to fall as the other rises, and 0 when there's no straight-line trend either way. A correlation of 0 doesn't prove independence, because the quantities could still be linked by a curve. And a strong correlation doesn't say that one causes the other. The section on [correlation and causation](/tutorials/machine-learning-basics/linear-regression/#correlation-and-causation) explains why.
 
 ## Sampling error
 
@@ -255,9 +255,9 @@ The top is called the **covariance**. The product inside it is positive when $X$
 <p data-answer="/tutorials/machine-learning-basics/probability-and-statistics/#sampling-error" data-from="Averages of many independent values are close to normal" data-to="aren&#x27;t too wild.">What does the central limit theorem say?</p>
 </aside>
 
-Nearly every number we compute from data is an estimate, since a different set of rows would have given a different one. We can't remove that uncertainty, but we can say how large it is.
+We often want to know something about a large group, such as all the voters in a country, but we can only collect data from a small part of it. The result from that sample will usually be a little off, and another sample would give a slightly different one. **Sampling error** is the gap between a sample's result and the true value for the whole group. We need to know how large it's likely to be before we can trust a poll, or say that one model is really better than another.
 
-Collecting more data helps, because of the **law of large numbers**. As the sample grows, its average gets close to the true expected value and stays there. The law says nothing about how soon that happens, or about small samples, which can be far off.
+Collecting more data makes the result more accurate. The **law of large numbers** says that the average of a sample gets close to the true expected value as the sample grows. It doesn't say how large the sample has to be, and a small one can still be far off.
 
 To say how far off an average is likely to be, we need to know how much it varies from one sample to the next. Imagine drawing many samples of $n$ independent cases and writing down the average of each one. The standard deviation of those averages is called the **standard error**.
 
@@ -291,7 +291,7 @@ None of this helps if the sample is lopsided, meaning that some kinds of people 
 <p data-answer="/tutorials/machine-learning-basics/probability-and-statistics/#hypothesis-tests" data-from="Then it asks how often a result" data-to="can&#x27;t tell you how likely that is.">What does a p-value tell you, and what doesn&#x27;t it tell you?</p>
 </aside>
 
-Sometimes the question is whether there is anything to explain at all. A new version of a website sells a bit more, or a model scores a bit higher, and the difference might be nothing but chance.
+Sometimes the question is whether there is anything to explain at all. When a new version of a website sells a bit more, or a model scores a bit higher, the difference might be nothing but chance.
 
 A **hypothesis test** checks whether chance alone could explain a result. It starts from the **null hypothesis**, the assumption that there is no real effect. Then it asks how often a result at least as extreme as ours would turn up if that assumption were true. This probability is the **p-value**. A small one means the result would be rare by chance alone, which counts as evidence against the null hypothesis.
 

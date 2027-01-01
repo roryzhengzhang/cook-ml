@@ -186,7 +186,7 @@ Basic self-attention uses the contents of the token vectors to decide what each 
 
 That limits what attention can infer about word order. In “dog bites man” and “man bites dog”, swapping the nouns changes who did the biting. Yet the output for “bites” is identical in both sentences because its query sees the same keys and values. The outputs for “dog” and “man” move with those tokens.
 
-The [causal mask](#the-causal-mask) gives a decoder some information about order. A token near the start sees a short prefix, and a token farther along sees a longer one. [Some decoders](https://arxiv.org/abs/2305.19466) can learn positional cues from that pattern during training.
+The [causal mask](#the-causal-mask) gives a decoder some information about order, because a token near the start sees a shorter prefix than one farther along. [Some decoders](https://arxiv.org/abs/2305.19466) can learn positional cues from that pattern during training.
 
 An explicit position signal gives attention a direct way to use where a token sits and how far away another token is. The next two sections cover the two main approaches. One adds a position vector to each token’s embedding. The other rotates queries and keys so that their scores depend on the tokens’ relative positions.
 
@@ -233,7 +233,7 @@ Adding position vectors changes the query to $(x_i + P_i)W_Q$, so the score mixe
 <p data-answer="/tutorials/llm-fundamentals/attention-and-positional-information/#rotary-position-embedding" data-from="RoPE groups the coordinates of each projected query" data-to="leaves the offset unchanged">How does RoPE make attention scores depend on relative position?</p>
 </aside>
 
-For many relationships in text, the distance between two tokens matters more than where they sit. A verb right before a pronoun relates to it the same way at the start of a text or deep inside it. **Rotary position embedding**, or [RoPE](https://arxiv.org/abs/2104.09864), makes that relative offset part of the attention score. For example, “lit” is one token before “it” in both “she lit it” and “in the attic she lit it”, so RoPE gives that pair the same positional effect in both.
+For many relationships in text, the distance between two tokens matters more than where they sit, so a verb right before a pronoun relates to it the same way anywhere in the text. **Rotary position embedding**, or [RoPE](https://arxiv.org/abs/2104.09864), makes that relative offset part of the attention score. For example, “lit” is one token before “it” in both “she lit it” and “in the attic she lit it”, so RoPE gives that pair the same positional effect in both.
 
 RoPE groups the coordinates of each projected query and key into pairs and treats each pair as a point in a plane. For one pair, it rotates the query $q$ at position $i$ by the angle $i\omega$ and the key $k$ at position $j$ by $j\omega$, where $\omega$ is that pair’s rotation per token and $R(\alpha)$ is a rotation by angle $\alpha$.
 

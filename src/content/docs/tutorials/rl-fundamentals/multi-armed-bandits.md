@@ -145,7 +145,7 @@ print(true_values.argmax(), N.argmax())   # 6 6
 
 ## Contextual bandits
 
-In most real choices there is something to look at before deciding. A news site knows a little about the reader, and the best headline for one reader is the wrong one for another. A **contextual bandit** shows the agent a context $x$ before each round, and the value of an arm now depends on it, $q(x, a)$.
+In most real choices there is something to look at before deciding. A news site, for example, knows a little about the reader, and the best headline for one reader is the wrong one for another. A **contextual bandit** shows the agent a context $x$ before each round, and the value of an arm now depends on it, $q(x, a)$.
 
 With a handful of contexts we could keep a separate table for each. With many, we need a model that predicts reward from the context and the arm, which brings back ordinary supervised learning. The difference is in the data. The model only ever sees rewards for the headlines it chose to show, so its blind spots come from its own past choices.
 

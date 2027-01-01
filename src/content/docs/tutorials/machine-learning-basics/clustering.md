@@ -9,13 +9,13 @@ lastUpdated: 2026-12-31
 
 Labeling data takes time and money, because somebody has to read the emails, examine the scans or wait a year to see who cancels. A lot of the time nobody has done any of that, and all you have is a big table of features. There may still be something to find in it, because similar cases often bunch together.
 
-Clustering looks for those bunches. [Chapter 2](/tutorials/machine-learning-basics/learning-from-data/#types-of-learning) introduced it as a kind of unsupervised learning, where no column tells us the answer. That makes it easy to get going, but it's hard to know when you're done. Most clustering methods will hand you groups no matter what, and there's no test set to say whether they're the right ones.
+Clustering looks for those bunches. The section on [types of learning](/tutorials/machine-learning-basics/learning-from-data/#types-of-learning) introduced it as a kind of unsupervised learning, where no column tells us the answer. That makes it easy to get going, but it's hard to know when you're done. Most clustering methods will hand you groups no matter what, and there's no test set to say whether they're the right ones.
 
 This chapter covers four methods, each with its own definition of a group. We'll spend the most time on K-means, which is the one people usually try first. The last section is about deciding whether to believe the result.
 
 ## Grouping without labels
 
-A table with thousands of rows is too much to take in one row at a time. If the rows fall into a handful of groups, you can describe each group instead, and maybe treat each one differently. A store might send one offer to its regulars and another to people who come twice a year and spend a lot. Biologists use the same idea to sort thousands of cells into types.
+A table with thousands of rows is too much to take in one row at a time. If the rows fall into a handful of groups, you can describe each group instead, and maybe treat each one differently. For example, a store might send one offer to its regulars and another to people who come twice a year and spend a lot. Biologists use the same idea to sort thousands of cells into types.
 
 What makes this odd is that there is no right answer to check. Ask one person to sort a store's customers and you might get bargain hunters and big spenders. Someone else would split them into weekday and weekend shoppers. Both are sensible, and which one is better depends on what you plan to do with the groups.
 
@@ -214,7 +214,7 @@ All of this gets expensive on big tables. The standard approach uses the distanc
 <p data-answer="/tutorials/machine-learning-basics/clustering/#dbscan" data-from="Groups in real data don&#x27;t have to be round." data-to="an end off each crescent">When would you choose DBSCAN over K-means?</p>
 </aside>
 
-Groups in real data don't have to be round. Stores follow roads and earthquakes follow fault lines, and the average position of points along a curve may not be near any of them. There are also points that belong to no group at all, and the methods so far put them in a cluster anyway unless you add a step to weed them out.
+Groups in real data don't have to be round. Stores follow roads, for instance, and earthquakes follow fault lines. The average position of points along a curve may not be near any of them. There are also points that belong to no group at all, and the methods so far put them in a cluster anyway unless you add a step to weed them out.
 
 ![Two crescents and twelve scattered points](/images/machine-learning-basics/18i-two-crescents.png)
 

@@ -56,7 +56,7 @@ Using a tested library is wise for a first attempt. Writing an algorithm yoursel
 <p data-answer="/tutorials/rl-fundamentals/rl-in-practice/#debugging-an-agent" data-from="A good first step" data-to="there&#x27;s no point going further.">How can you tell a bug in the algorithm from a problem that is too hard?</p>
 </aside>
 
-Since bugs hide so well, testing has to be deliberate. A good first step is to run the code on something tiny that is known to be solvable. A good PPO implementation solves CartPole in minutes. Compare your score with published results for the same algorithm and the same number of steps. If yours is far below, the problem is in the code or the settings, and there's no point going further.
+Since bugs hide so well, testing has to be deliberate. A good first step is to run the code on something tiny that is known to be solvable, such as CartPole, which a good PPO implementation solves in minutes. Compare your score with published results for the same algorithm and the same number of steps. If yours is far below, the problem is in the code or the settings, and there's no point going further.
 
 Then make the real problem easier until the agent succeeds, and add the difficulty back one piece at a time. Start near the goal, remove the randomness, or give it the true state in place of an image. The step where it breaks tells you where to look.
 
@@ -70,7 +70,7 @@ Some numbers are more informative than the reward curve.
 | The critic explains none of the variation in returns | The advantages are mostly noise |
 | Reward going up while behavior looks wrong | Reward hacking |
 
-The first row has an easy check. With a discount $\gamma$ and rewards between $-r_{\max}$ and $r_{\max}$, no return can be larger in size than $r_{\max}/(1-\gamma)$. The runaway DQN in [chapter 7](/tutorials/rl-fundamentals/deep-q-networks/#what-each-part-contributes) passed that limit by a factor of more than a million.
+The first row has an easy check. With a discount $\gamma$ and rewards between $-r_{\max}$ and $r_{\max}$, no return can be larger in size than $r_{\max}/(1-\gamma)$. The runaway DQN in [Deep Q-Networks](/tutorials/rl-fundamentals/deep-q-networks/#what-each-part-contributes) passed that limit by a factor of more than a million.
 
 Above all, watch the agent. A few videos often show the problem right away.
 
@@ -80,7 +80,7 @@ Some mistakes show up again and again. Time limits get treated as true endings. 
 
 RL results vary a lot between runs that differ only in their random seed. Initial weights, early exploration and the environment all depend on it, and small early differences grow, because the policy decides what data comes next.
 
-To see how misleading this can be, we trained the REINFORCE agent with reward to go from [chapter 8](/tutorials/rl-fundamentals/policy-gradients/#reinforce-on-cartpole) on CartPole 40 times, changing only the seed.
+To see how misleading this can be, we trained the REINFORCE agent with reward to go from [Policy Gradients](/tutorials/rl-fundamentals/policy-gradients/#reinforce-on-cartpole) on CartPole 40 times, changing only the seed.
 
 ![The same algorithm with different seeds](/images/rl-fundamentals/19q-seed-variation.png)
 
@@ -96,7 +96,7 @@ We trained each agent for 60,000 steps and scored it by its average over the las
 
 With three seeds each, half of all comparisons show a gap of more than 20% between two copies of the same algorithm. In about half of those, the copy we happen to call the new method comes out ahead, and we could report a "20% improvement" that doesn't exist. A paper called [Deep Reinforcement Learning that Matters](https://arxiv.org/abs/1709.06560) raised this problem, and [later work](https://arxiv.org/abs/2108.13264) recommends reporting intervals and robust averages.
 
-In practice this means running as many seeds as you can afford, showing all of them or an interval, and never reporting the best one. Both methods in a comparison deserve the same tuning effort. A new method tuned for a week will beat a baseline left on its default settings, and that says nothing about the method.
+In practice this means running as many seeds as you can afford, showing all of them or an interval, and never reporting the best one. Both methods in a comparison deserve the same tuning effort, because a new method tuned for a week will beat a baseline left on its default settings. That says nothing about the method.
 
 A **bootstrap interval** is a simple way to show the uncertainty. The name has nothing to do with the bootstrapping in TD learning. To compute one, we draw a new set of runs from the ones we have, with repeats allowed, take the mean, and do this many times. The range that holds the middle 95% of those means is the interval.
 
@@ -118,11 +118,11 @@ We picked five of the 40 scores, from the lowest to the highest, to have somethi
 
 The score during training isn't the score you want. It includes exploration, and it's measured on the situations the agent practiced in. Evaluate separately, with exploration off if the final policy won't explore, and on starting conditions it hasn't seen.
 
-An average also hides the failures that matter most. A delivery robot that succeeds 98% of the time and drives into a pond the other 2% isn't a 98% success. Look at the worst cases and at each kind of situation on its own.
+An average also hides the failures that matter most, so a delivery robot that succeeds 98% of the time and drives into a pond the other 2% isn't a 98% success. Look at the worst cases and at each kind of situation on its own.
 
 Moving to the real system works best in stages. Let the policy make suggestions while the current system stays in control, and compare the two. Then give it limited authority with hard safety limits outside the policy, such as a speed cap enforced by separate code. A penalty in the reward only discourages a behavior. A limit in the code prevents it.
 
-The world will keep changing after that. Customers react to new prices and parts wear down. Keep logging states, actions, the probability of each action and the outcomes. Those logs show when performance drifts, and they're the dataset for the next version.
+The world will keep changing after that, as customers react to new prices and parts wear down. Keep logging states, actions, the probability of each action and the outcomes. Those logs show when performance drifts, and they're the dataset for the next version.
 
 ## Where to go next
 

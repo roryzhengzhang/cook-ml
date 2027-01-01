@@ -57,7 +57,7 @@ The same loop works for recall, F1 or AUC, which is why the bootstrap is so hand
 
 A metric tells you how often the model is wrong and nothing about why. Without knowing why, people tend to try whatever they've heard about most recently, usually a bigger model. Reading the mistakes takes an afternoon and often points somewhere else.
 
-**Error analysis** means going through a sample of wrong predictions by hand and sorting them into kinds. Let the kinds come from what you see, and expect to regroup them once or twice. Suppose filter B from the [bootstrap example](#bootstrap-confidence-intervals) also got 46 of 500 validation emails wrong, and we read all 46.
+**Error analysis** means going through a sample of wrong predictions by hand and sorting them into kinds. Let the kinds come from what you see, and expect to regroup them once or twice. Suppose filter B from [bootstrap confidence intervals](#bootstrap-confidence-intervals) also got 46 of 500 validation emails wrong, and we read all 46.
 
 | What went wrong | Emails |
 | --- | --- |
@@ -80,7 +80,7 @@ Do all of this on [validation data](/tutorials/machine-learning-basics/generaliz
 <p data-answer="/tutorials/machine-learning-basics/evaluation-in-practice/#performance-by-group" data-from="Both groups improved" data-to="now half the traffic.">Can accuracy go up in every group and still go down overall?</p>
 </aside>
 
-An average is dominated by the biggest group, and a model can do well on average while failing some people almost every time. A speech recognizer that struggles with one accent may lose only a point overall. For a person with that accent, it just doesn't work.
+An average is dominated by the biggest group, and a model can do well on average while failing some people almost every time. A speech recognizer that struggles with one accent, for example, may lose only a point overall. For a person with that accent, it just doesn't work.
 
 So compute the metric separately for each group that matters. A **slice** is a part of the data whose cases have something in common, such as the same language, device, region or age group. Error analysis is a good source of ideas, since any pattern you notice in the mistakes can become a slice.
 
@@ -105,7 +105,7 @@ When the slices are groups of people, a gap can mean that the model treats some 
 
 Everything so far has been **offline** evaluation, which scores a model on data that was already collected. It's cheap and safe, and it can't tell you how people will respond.
 
-One reason is that the metric is only a stand-in. A shop may want sales but score its model on predicted clicks, and people click on plenty of things they never buy. Another reason is that the data was shaped by whatever was running before. The old system chose what people saw, so a product it never showed never had a chance to be clicked. A new model that would have recommended it gets no credit.
+One reason is that the metric is only a stand-in. For example, a shop may want sales but score its model on predicted clicks, and people click on plenty of things they never buy. Another reason is that the data was shaped by whatever was running before. The old system chose what people saw, so a product it never showed never had a chance to be clicked. A new model that would have recommended it gets no credit.
 
 Before launch, you can try the new model on real traffic without affecting anyone. In **shadow mode**, it gets the same requests as the old model, but its answers are only recorded and users never see them. That catches crashes, slow answers and strange inputs. To learn whether people are better off, you need an **A/B test**. Each user is assigned at random to the old version or the new one, and after a while you compare what happened. Because chance did the assigning, the two groups differ only in the version they got, apart from luck.
 
@@ -133,9 +133,9 @@ Watch a few other numbers during the test as well, such as complaints, refunds a
 
 A model assumes that new cases resemble its training data, but the world keeps changing. Prices rise, new phones come out, and spammers learn how to get past your filter. The general name for this is **distribution shift**, and it comes in a few forms.
 
-The simplest is a change in the inputs. A delivery model trained in summer meets its first snow, and it has to guess about conditions it hasn't seen. The balance of the classes can also change. If a disease goes from 10% of patients to 1%, precision drops and the probabilities come out too high, as we saw with [rare positives](/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves).
+The simplest is a change in the inputs. When a delivery model trained in summer meets its first snow, for instance, it has to guess about conditions it hasn't seen. The balance of the classes can also change. If a disease goes from 10% of patients to 1%, precision drops and the probabilities come out too high. The section on [precision-recall curves](/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves) works through the numbers.
 
-The hardest form is **concept drift**, where the relationship between inputs and labels changes. In 2019 a spam filter could reasonably be suspicious of a message about face masks. In 2020 many such messages were ordinary notices from schools and employers. The inputs can look perfectly normal while the right answer for them has changed, and only the labels give it away.
+The hardest form is **concept drift**, where the relationship between inputs and labels changes. For example, in 2019 a spam filter could reasonably be suspicious of a message about face masks. In 2020 many such messages were ordinary notices from schools and employers. The inputs can look perfectly normal while the right answer for them has changed, and only the labels give it away.
 
 In symbols, the first is a change in $P(x)$, the second a change in $P(y)$, and the third a change in $P(y \mid x)$. Each of the three shows up in a different way.
 
@@ -151,9 +151,9 @@ We simulated concept drift, the last row of the table. The rule linking two feat
 
 The model trained once starts at 83% and is close to guessing after a year. One that is retrained every month stays at 83%, but it gets 3,000 fresh, correct labels from the month before, which is a luxury. Real drift is rarely this steady. It can sit still for a year and then jump in a week.
 
-Noticing a shift is hard, because labels often arrive late. Whether a loan gets repaid takes years to find out. In the meantime you can watch what is available right away, such as the distribution of each feature, the share of missing values and the average prediction. If the share of payments flagged as fraud triples overnight, something happened, even if you can't say yet whether it's fraud or a broken data feed.
+Noticing a shift is hard, because labels often arrive late, as with loans, where it takes years to find out whether one gets repaid. In the meantime you can watch what is available right away, such as the distribution of each feature, the share of missing values and the average prediction. If the share of payments flagged as fraud triples overnight, something happened, even if you can't say yet whether it's fraud or a broken data feed.
 
-Retraining on fresh data is the usual cure. You have to be careful, though, because the model helps to create that data. A bank only learns whether a loan is repaid if it approved it, so the applicants its model rejected never show up with a label. Some companies let a small random share of cases through so that they have a sample the model didn't choose. And a retrained model is a new model, so it should have to beat the current one on recent data before it takes over.
+Retraining on fresh data is the usual cure. You have to be careful, though, because the model helps to create that data. For example, a bank only learns whether a loan is repaid if it approved it, so the applicants its model rejected never show up with a label. Some companies let a small random share of cases through so that they have a sample the model didn't choose. And a retrained model is a new model, so it should have to beat the current one on recent data before it takes over.
 
 ## Key takeaways
 

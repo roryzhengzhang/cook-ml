@@ -34,7 +34,7 @@ Most of these names are probably new. Each one is explained in its own section b
 
 Training needs a loss that changes smoothly as the weights move, so that gradient descent has a slope to follow. Metrics that count right and wrong answers, or look only at order, don't change that way. Nudge a weight slightly and usually no answer flips, so accuracy stays exactly where it was and its slope is zero. So we train on something smooth, such as cross entropy, and use the metric afterward to compare models. The number you minimize and the one you report don't have to be the same.
 
-Pick one main metric before you start comparing. If five metrics count equally, almost every model is best at one of them and you can't say which model to choose. The other metrics can act as limits. For example, you might take the most accurate model among those that answer in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because a score means little until you know what a trivial method gets. An accuracy of 90% is poor if giving the same answer every time already gets 95%.
+Pick one main metric before you start comparing. If five metrics count equally, almost every model is best at one of them and you can't say which model to choose. The other metrics can act as limits. For example, you might take the most accurate model among those that answer in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because a score means little until you know what a trivial method gets. Even an accuracy of 90% is poor if giving the same answer every time already gets 95%.
 
 ## Accuracy and rare events
 
@@ -153,7 +153,7 @@ A macro score can change a lot by chance when a class is tiny, because each case
 <p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#threshold-selection" data-from="The usual cutoff of 0.5 makes sense" data-to="These averages are called expected costs.">How should you choose a classification threshold?</p>
 </aside>
 
-A probability only becomes a decision when we pick a cutoff, and that choice trades one kind of mistake for the other. We saw that the [threshold can be moved](/tutorials/machine-learning-basics/logistic-regression/#decision-boundaries). A lower one flags more cases, so recall can only go up or stay the same. Precision usually goes down, because the extra cases have lower scores and fewer of them are really positive.
+A probability only becomes a decision when we pick a cutoff, and that choice trades one kind of mistake for the other. The section on [decision boundaries](/tutorials/machine-learning-basics/logistic-regression/#decision-boundaries) showed that the threshold can be moved. A lower one flags more cases, so recall can only go up or stay the same. Precision usually goes down, because the extra cases have lower scores and fewer of them are really positive.
 
 The usual cutoff of 0.5 makes sense when both mistakes are equally bad. In disease screening they aren't. A false alarm means a second test and an anxious week. Missing a sick person can mean they go untreated until it's much harder to help.
 
@@ -231,7 +231,7 @@ Recall is measured among the sick, and the false positive rate among the healthy
 
 The right-hand plot is a **precision-recall curve**. It uses the same sliding threshold and shows the precision you get at each level of recall. Random scores give a precision close to the share of positives, so the baseline is no longer a fixed 0.5. It's 10% for the first group and 1% for the second.
 
-To get one number from this curve, people often use **average precision**. Walk down the list from the highest score, write down the precision each time you reach a real positive, and average what you wrote. In the [list of seven emails](#roc-curves) we used for AUC, the spam sits at positions 1, 3 and 5. The precisions there are $1/1$, $2/3$ and $3/5$, which average to about 0.76.
+To get one number from this curve, people often use **average precision**. Walk down the list from the highest score, write down the precision each time you reach a real positive, and average what you wrote. In the list of seven emails from [ROC curves](#roc-curves), the spam sits at positions 1, 3 and 5. The precisions there are $1/1$, $2/3$ and $3/5$, which average to about 0.76.
 
 Use this curve when positives are rare and someone has to act on each alarm. Just don't compare average precision across datasets with different shares of positives. Ours fell from 0.68 to 0.27 with the same model. And if you've balanced your test set by throwing away negatives, its precision will look much better than what you'll get in real use.
 
@@ -249,7 +249,7 @@ $$
 P(\text{yes} \mid \hat{p} = p) = p
 $$
 
-Collect all the days when a forecaster said 30%, and it should have rained on about 30% of them. One rainy day can't show that a 30% forecast was wrong. You need a lot of days.
+Among all the days when a forecaster said 30%, for example, it should have rained on about 30%. One rainy day can't show that a 30% forecast was wrong. You need a lot of days.
 
 A **reliability diagram** does this check for the whole range. We group the forecasts into bins, such as 0 to 10% and 10 to 20%, and compare the average forecast in each bin with how often it rained. To try it, we simulated 5,000 days and two forecasters. One is careful, and the other takes the careful forecasts and pushes them toward 0 or 1.
 
@@ -269,7 +269,7 @@ Lower is better. The careful forecaster gets 0.183, and the overconfident one ge
 
 Oddly, always saying 38% is calibrated. It's also useless for deciding when to carry an umbrella. Good forecasts need to be calibrated and also to differ from day to day.
 
-A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, because the new probabilities normally keep the cases in the same order. It can also go out of date. If the disease becomes rarer, as it did in our [screening example](#precision-recall-curves), people who score 0.2 will be sick much less than 20% of the time.
+A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, because the new probabilities normally keep the cases in the same order. It can also go out of date. If the disease becomes rarer, as in the section on [precision-recall curves](#precision-recall-curves), people who score 0.2 will be sick much less than 20% of the time.
 
 ## Percentage errors
 
@@ -277,7 +277,7 @@ A badly calibrated model can often be repaired without retraining it. **Platt sc
 <p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#percentage-errors" data-from="It breaks when a true value is zero" data-to="one that guesses low.">What are the problems with MAPE?</p>
 </aside>
 
-For predicted amounts, [MAE and RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics) are in the units of the label, which makes it hard to average over things of different sizes. Being off by 20 loaves is a bad day for a small bakery and nothing at all for a supermarket chain.
+For predicted amounts, [MAE and RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics) are in the units of the label. That makes it hard to average over things of different sizes, because being off by 20 loaves is a bad day for a small bakery and nothing at all for a supermarket chain.
 
 The **mean absolute percentage error**, or MAPE, divides each miss by the true value before averaging.
 
@@ -285,7 +285,7 @@ $$
 \text{MAPE} = \frac{1}{n} \sum_i \frac{\left|y^{(i)} - \hat{y}^{(i)}\right|}{\left|y^{(i)}\right|}
 $$
 
-"We're off by 12% on average" is easy to say in a meeting, and that explains much of its popularity. It breaks when a true value is zero, and it becomes enormous when one is close to zero. Selling 1 loaf after predicting 10 is an error of 900%.
+"We're off by 12% on average" is easy to say in a meeting, and that explains much of its popularity. It breaks when a true value is zero, and it becomes enormous when one is close to zero, so selling 1 loaf after predicting 10 is an error of 900%.
 
 It also leans to one side. A guess that is too low can be off by at most 100%, since it can't go below zero loaves. A guess that is too high has no upper limit. So if you choose between models by MAPE, you'll tend to end up with one that guesses low.
 
@@ -306,10 +306,10 @@ It still reads as a percentage, single small values can't blow it up, and the be
 ## Quantile predictions
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#quantile-predictions" data-from="Tell each customer the median" data-to="nine times out of ten.">When would you predict a quantile instead of an average?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#quantile-predictions" data-from="tells each customer the median" data-to="nine times out of ten.">When would you predict a quantile instead of an average?</p>
 </aside>
 
-A single number for an amount hides how far off it might be, and some decisions depend on exactly that. Tell each customer the median delivery time and about half of the orders will arrive late. For a promise, you want a time that is long enough nine times out of ten.
+A single number for an amount hides how far off it might be, and some decisions depend on exactly that. If a shop tells each customer the median delivery time, for example, about half of the orders will arrive late. For a promise, you want a time that is long enough nine times out of ten.
 
 That number is called the 90% **quantile**. The median is the 50% quantile. A model can be trained to predict any quantile $q$ by charging different prices for the two directions of error.
 
@@ -333,7 +333,7 @@ An interval has two things to check. **Coverage** is the share of new cases that
 <p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#ranking-metrics" data-from="Search engines, shops and video sites" data-to="So ranking metrics take the position of each result into account.">Why does search need its own metrics?</p>
 </aside>
 
-Search engines, shops and video sites answer with an ordered list, and most people only look at the top. A relevant page in tenth place is often as useless as if it weren't there. So ranking metrics take the position of each result into account.
+Search engines, shops and video sites answer with an ordered list. Since most people only look at the top, a relevant page in tenth place is often as useless as if it weren't there. So ranking metrics take the position of each result into account.
 
 The simplest one cuts the list off. **Precision at k** is the share of the first $k$ results that are relevant, and **recall at k** is the share of all relevant items that made it into the first $k$.
 

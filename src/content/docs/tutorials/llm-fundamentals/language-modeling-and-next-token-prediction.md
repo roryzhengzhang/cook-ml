@@ -218,7 +218,7 @@ In [the figure](#fig-bits-per-byte), Model A spends 12.0 nats on six tokens and 
 <p data-answer="/tutorials/llm-fundamentals/language-modeling-and-next-token-prediction/#mode-covering-and-mode-seeking" data-from="Maximum likelihood minimizes forward KL" data-to="This is mode seeking.">Forward or reverse KL: which covers modes and which seeks them?</p>
 </aside>
 
-Perplexity tells us how well a model fits text. The next question is what training on this loss actually makes the model learn. A model that gives “sat” a 60% chance after “the cat” does better on the training text “the cat sat” than one that gives it 30%. **Maximum likelihood** training picks the parameters that give the whole training corpus the highest probability.
+Perplexity tells us how well a model fits text. The next question is what training on this loss actually makes the model learn. If the training text says “the cat sat”, a model that gives “sat” a 60% chance after “the cat” does better on it than one that gives it 30%. **Maximum likelihood** training extends that comparison to the whole training corpus and picks the parameters that give it the highest probability.
 
 By the chain rule, the log of that probability is a sum of per-token log probabilities. The average loss is that sum with its sign flipped, divided by the number of tokens. Any change that raises the probability of the training text therefore lowers the loss, so minimizing cross entropy with one-hot targets is maximum likelihood.
 

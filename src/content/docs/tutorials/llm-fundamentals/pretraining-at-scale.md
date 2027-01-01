@@ -248,7 +248,7 @@ The rule stops working past the **critical batch size**, which [McCandlish et al
 
 The size of the corpus also changes which regularizers are worth using. **Dropout** randomly zeros some activations during training. With a dropout probability of 0.1, about one in ten activations is zeroed on each pass and the rest are multiplied by $1/0.9$ to preserve their expected value. Evaluation uses all activations at their usual scale.
 
-Many large pretraining runs use dropout of 0. A vast corpus seen once or a few times already exposes the model to varied examples, so the extra noise often provides little benefit. By contrast, a much smaller fine-tuning set may repeat across several passes, giving the model more opportunity to memorize it. [PaLM](https://arxiv.org/html/2204.02311#S5) used zero dropout in pretraining and 0.1 in most fine-tuning runs. The example story model uses zero in both phases.
+Many large pretraining runs use dropout of 0. A vast corpus seen once or a few times already exposes the model to varied examples, so the extra noise often provides little benefit. By contrast, a much smaller fine-tuning set may repeat across several passes, giving the model more opportunity to memorize it. [PaLM](https://arxiv.org/html/2204.02311#S5) followed this pattern, with zero dropout in pretraining and 0.1 in most fine-tuning runs. The example story model uses zero in both phases.
 
 ## Mixed precision
 

@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Many organizations already have years of recorded decisions and their results. Hospitals keep treatment records, and delivery companies know every route their drivers took and how long it lasted. This data says a lot about which decisions work, and in many of these settings an untrained agent would never be allowed to experiment.
+Many organizations already have years of recorded decisions and their results, such as a hospital's treatment records or a delivery company's log of every route its drivers took and how long it lasted. This data says a lot about which decisions work, and in many of these settings an untrained agent would never be allowed to experiment.
 
 **Offline RL** learns a policy from a fixed dataset of states, actions, rewards and next states, without collecting anything new. [Off-policy methods](/tutorials/rl-fundamentals/continuous-control/#values-for-off-policy-data) such as SAC already learn from old data, so it may seem that we could fill the replay buffer with the log and press start. That usually fails badly, because the agent can never test its guesses.
 
@@ -45,7 +45,7 @@ $$
 \max_\theta\; \mathbb{E}_{(s, a) \sim D}\big[\lambda\, Q(s, \mu_\theta(s)) - (\mu_\theta(s) - a)^2\big]
 $$
 
-where $D$ is the dataset, $\mu_\theta(s)$ is the actor's single action as in [chapter 11](/tutorials/rl-fundamentals/continuous-control/#deterministic-policy-gradients), and $\lambda$ balances improvement against imitation. This $\lambda$ has nothing to do with the one in GAE. Despite being a small change to an existing method, it did about as well as much more complicated ones when it came out.
+where $D$ is the dataset, $\mu_\theta(s)$ is the actor's single action as in the section on [deterministic policy gradients](/tutorials/rl-fundamentals/continuous-control/#deterministic-policy-gradients), and $\lambda$ balances improvement against imitation. This $\lambda$ has nothing to do with the one in GAE. Despite being a small change to an existing method, it did about as well as much more complicated ones when it came out.
 
 Staying close to the data helps less when the data is poor, since imitating a bad driver limits how good you can get.
 

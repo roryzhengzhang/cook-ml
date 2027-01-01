@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Value methods take a detour. They learn how good everything is and then read off what to do. Sometimes the behavior is much simpler than the values behind it. Balancing a broom on your hand comes down to moving toward the side it's falling, and you can do that without predicting how many seconds it will stay up.
+Value methods take a detour. They learn how good everything is and then read off what to do. Sometimes the behavior is much simpler than the values behind it. To balance a broom on your hand, for example, you just move toward the side it's falling, without predicting how many seconds it will stay up.
 
 Policy gradient methods skip the detour. The policy is a network whose weights are adjusted so that good behavior becomes more likely. That works with continuous actions and with random policies, and it optimizes the thing we care about. The price is a noisy gradient, and most of this chapter is about making it less noisy.
 

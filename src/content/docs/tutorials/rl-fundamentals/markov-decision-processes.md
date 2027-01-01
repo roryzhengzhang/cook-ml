@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-A bandit agent can judge an action by the reward it brings, because nothing else depends on it. Most decisions do have lasting effects. Studying tonight costs an evening and pays off next week, and judging it by tonight's enjoyment gets it wrong.
+A bandit agent can judge an action by the reward it brings, because nothing else depends on it. Most decisions do have lasting effects, such as studying tonight, which costs an evening and pays off next week. Judging that choice by tonight's enjoyment gets it wrong.
 
 To compare actions like that, we need a precise way to say what the situation is, what the agent can do about it, and how the situation changes as a result. The introduction described states, returns, policies and value functions in words. Here they get exact definitions, and questions like "how good is it to be here?" get exact answers.
 
@@ -28,12 +28,12 @@ The environment isn't obliged to be fair or predictable. It can respond randomly
 Planning ahead only works if the state contains what matters for the future. A state has the **Markov property** when knowing it makes the earlier history useless for predicting what comes next. A chess position nearly qualifies, since it doesn't matter how the pieces got there. A few rules, such as castling, do depend on history, so that information has to be stored with the board.
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/rl-fundamentals/markov-decision-processes/#states-and-observations" data-from="A single photo of a ball in the air" data-to="which way it is going.">Why is one video frame usually a poor state for a ball game?</p>
+<p data-answer="/tutorials/rl-fundamentals/markov-decision-processes/#states-and-observations" data-from="What the agent sees is often less" data-to="which way it is going.">Why is one video frame usually a poor state for a ball game?</p>
 </aside>
 
-What the agent sees is often less than the full state. A single photo of a ball in the air shows where it is and hides which way it is going. We call what the agent receives an **observation**, written $o_t$, and a problem where observations leave things out is **partially observed**. Common fixes are to stack several recent frames together or to give the agent a memory that summarizes what it has seen.
+What the agent sees is often less than the full state, just as a single photo of a ball in the air shows where it is and hides which way it is going. We call what the agent receives an **observation**, written $o_t$, and a problem where observations leave things out is **partially observed**. Common fixes are to stack several recent frames together or to give the agent a memory that summarizes what it has seen.
 
-Defining the state is a design decision. If the state leaves out the battery level, no algorithm can learn to recharge in time. For the next few chapters we assume the agent sees a good state.
+Defining the state is a design decision, and no algorithm can learn to recharge in time if the state leaves out the battery level. For the next few chapters we assume the agent sees a good state.
 
 ## Transitions and rewards
 
@@ -51,13 +51,13 @@ Here is one we'll use again in the next chapter. You are at a bus stop and want 
 
 There is only one state where a decision is needed, and the problem is already interesting. Waiting one more minute always costs something, and whether it's worth it depends on how the future plays out.
 
-The reward is how we tell the agent what we want, and agents take it literally. A vacuum robot that is paid for each bit of dirt it picks up could do very well by dumping the dirt out and collecting it again. It's safer to reward the outcome you care about than the behavior you imagine will lead there. Chapter 15 looks at what to do when the outcome is hard to write down.
+The reward is how we tell the agent what we want. Agents take it literally, so a vacuum robot that is paid for each bit of dirt it picks up could do very well by dumping the dirt out and collecting it again. It's safer to reward the outcome you care about than the behavior you imagine will lead there. Chapter 15 looks at what to do when the outcome is hard to write down.
 
 ## Policies
 
 The thing we're trying to find is a way of behaving. A **policy** $\pi$ maps each state to a choice of action. It can be **deterministic**, always doing the same thing in the same state, or **stochastic**, giving each action a probability $\pi(a \mid s)$.
 
-Randomness is useful for more than exploration. Always throwing rock is a terrible plan in rock paper scissors, and any fixed plan can be figured out by an opponent. In a fully observed MDP with no opponent, though, there is always a deterministic policy that is as good as any other.
+Randomness is useful for more than exploration. In rock paper scissors, for instance, always throwing rock is a terrible plan, because an opponent can figure out any fixed plan. In a fully observed MDP with no opponent, though, there is always a deterministic policy that is as good as any other.
 
 Running a policy produces a **trajectory**, the sequence of states, actions and rewards $s_0, a_0, r_0, s_1, a_1, r_1, \dots$ Its probability multiplies the policy's choices with the environment's responses.
 
@@ -143,10 +143,10 @@ $$
 which says how much better an action is than the policy's usual behavior in that state. Suppose a policy picks between two actions with equal probability, and they are worth 8 and 4. The state is worth 6, so the first action has an advantage of 2 and the second has $-2$. A positive advantage is a hint about how to improve.
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/rl-fundamentals/markov-decision-processes/#value-functions" data-from="Values always belong to a policy." data-to="because the second player will waste it.">Can the same state have two different values?</p>
+<p data-answer="/tutorials/rl-fundamentals/markov-decision-processes/#value-functions" data-from="Values always belong to a policy" data-to="because the second player will waste it.">Can the same state have two different values?</p>
 </aside>
 
-Values always belong to a policy. A winning chess position is worth a lot to a strong player and much less to a beginner, because the second player will waste it. When people speak of the value of a state without naming a policy, they usually mean the **optimal value** $V^*(s)$, the best that any policy could achieve from there.
+Values always belong to a policy, so a winning chess position is worth a lot to a strong player and much less to a beginner, because the second player will waste it. When people speak of the value of a state without naming a policy, they usually mean the **optimal value** $V^*(s)$, the best that any policy could achieve from there.
 
 ## Key takeaways
 

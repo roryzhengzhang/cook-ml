@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-We rarely know the probabilities that govern a problem. What we usually have is experience, or at least the ability to go and get some. You don't know the odds of being stuck in traffic on a given road, and you still have a decent sense of how long the trip takes.
+We rarely know the probabilities that govern a problem. What we usually have is experience, or at least the ability to go and get some. It's the same with driving, where you don't know the odds of being stuck in traffic on a given road and still have a decent sense of how long the trip takes.
 
 This chapter estimates the value of a fixed policy from episodes alone. We don't try to improve the policy yet. Keeping it fixed lets us concentrate on a question that comes back in every deep RL algorithm. Should an estimate wait for the real outcome, or can it learn from another estimate?
 

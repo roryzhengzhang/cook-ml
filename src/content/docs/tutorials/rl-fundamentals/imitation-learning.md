@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Trial and error is a slow way to learn something that other people already do well. Nobody learns to drive by trying random steering angles and being told at the end of the trip how it went. For many tasks it's also unsafe, and for others nobody can write down a reward at all.
+Trial and error is a slow way to learn something that other people already do well. That's why nobody learns to drive by trying random steering angles and being told at the end of the trip how it went. For many tasks it's also unsafe, and for others nobody can write down a reward at all.
 
 If we have recordings of someone doing the task, we can try to copy them. Imitation learning turns a decision problem back into something close to supervised learning. That makes it simple and stable, and most robot learning today starts this way.
 
@@ -25,7 +25,7 @@ It's the right thing to try first when good demonstrations are available. If it 
 
 ## Compounding errors
 
-Supervised learning assumes that test data looks like training data. A cloned policy breaks that assumption by acting. A small mistake takes it to a state slightly unlike anything in the demonstrations, where its predictions are a little worse, so the next mistake is larger. An expert driver stays near the center of the lane, and the recordings therefore contain almost nothing about getting back to it.
+Supervised learning assumes that test data looks like training data. A cloned policy breaks that assumption by acting. A small mistake takes it to a state slightly unlike anything in the demonstrations, where its predictions are a little worse, so the next mistake is larger. In driving, for example, the expert stays near the center of the lane, so the recordings contain almost nothing about getting back to it.
 
 Suppose a policy has a 1% chance of a mistake at each step, and a single mistake puts it somewhere it can't recover from. The chance of getting through 100 steps is $0.99^{100}$, or about 37%. On a test set of expert states, the same policy would score 99%.
 

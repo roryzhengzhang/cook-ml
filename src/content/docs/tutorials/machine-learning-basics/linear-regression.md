@@ -107,9 +107,9 @@ print(round(b), round(w_size, 2), round(w_age, 2))  # 660 2.07 -15.09
 print(round(b + w_size * 750 + w_age * 5))          # 2135
 ```
 
-The apartments are [the six from chapter 2](/tutorials/machine-learning-basics/learning-from-data/#features-and-labels). Their table has shrunk to three numbers. The model starts at \$660, adds about \$2.07 per square foot, and takes off about \$15 for each year of age. For the 750-square-foot, 5-year-old apartment it predicts about \$2,135. Nearest neighbors said \$1,900 after scaling, and six rows are too few to say which guess is better.
+The apartments are the six from the section on [features and labels](/tutorials/machine-learning-basics/learning-from-data/#features-and-labels). Their table has shrunk to three numbers. The model starts at \$660, adds about \$2.07 per square foot, and takes off about \$15 for each year of age. For the 750-square-foot, 5-year-old apartment it predicts about \$2,135. Nearest neighbors said \$1,900 after scaling, and six rows are too few to say which guess is better.
 
-The normal equation breaks down when one column can be built from the others. Suppose the table lists size in square feet and again in square meters. You could move weight from one column to the other without changing a single prediction, so there are endless best answers and the equation can't choose. The same thing happens when there are more weights to find than rows to learn from. Library functions such as `np.linalg.lstsq` still return an answer in these cases, but they can't tell you which of two identical columns deserves the credit. Cost is a limit too. With 100,000 features, $X^\top X$ has ten billion entries.
+The normal equation breaks down when one column can be built from the others. Suppose the table lists size in square feet and again in square meters. You could move weight from one column to the other without changing a single prediction, so there are endless best answers and the equation can't choose. The same thing happens when there are more weights to find than rows to learn from. Library functions such as `np.linalg.lstsq` still return an answer in these cases, but they can't tell you which of two identical columns deserves the credit. Cost is a limit too, since $X^\top X$ has ten billion entries when there are 100,000 features.
 
 ## Gradient descent
 
@@ -169,7 +169,7 @@ Scaling doesn't change the predictions we end up with here, since the weights ad
 <p data-answer="/tutorials/machine-learning-basics/linear-regression/#categorical-features" data-from="in every row the three columns add up to 1" data-to="let that category be the reference.">Why do you drop one column when one-hot encoding for a linear model?</p>
 </aside>
 
-A weighted sum needs numbers to multiply, and plenty of useful features are words. Neighborhoods and car brands are names, and you can't multiply a name by a weight.
+A weighted sum needs numbers to multiply, and plenty of useful features are words, such as neighborhoods and car brands. You can't multiply a name by a weight.
 
 It's tempting to number the categories. If downtown is 1, riverside is 2 and hillside is 3, though, the model has to treat hillside as three times whatever downtown is. We made up that order, but the model has no way to know that.
 
@@ -292,7 +292,7 @@ Units matter as well. Measure size in square meters and the coefficient becomes 
 <p data-answer="/tutorials/machine-learning-basics/linear-regression/#correlated-features" data-from="So correlated features can leave predictions in good shape" data-to="or combine them.">How do strongly correlated features affect a linear model?</p>
 </aside>
 
-"Everything else the same" is hard to apply when two features move together. Large apartments have more rooms, so the data contains few cases where one changes and the other doesn't.
+"Everything else the same" is hard to apply when two features move together. Large apartments have more rooms, for example, so the data contains few cases where one changes and the other doesn't.
 
 To see the effect, we made up 60 apartments whose rent depends on size alone and gave the model both size and number of rooms. Then we refitted it 1,000 times, each time on 60 rows drawn at random from the same table, with repeats allowed. In the middle 90% of the fits, the coefficient for rooms ran from −190 to +86 dollars per room. Some versions say a room adds rent and others say it takes rent away, yet for a typical 900-square-foot apartment, the predictions stayed between \$2,051 and \$2,125. When the coefficient for rooms goes up, the one for size goes down to make up for it. So correlated features can leave predictions in good shape while making single coefficients almost meaningless. When you do need to read the coefficients, it usually helps to drop one of the pair or combine them.
 

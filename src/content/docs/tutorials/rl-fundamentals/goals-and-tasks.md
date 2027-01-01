@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Training a separate agent for every small variation of a job is wasteful. A robot that learned to put a cup on the left shelf should not have to start over for the right one. Most of what it knows about cups, arms and shelves still applies.
+Training a separate agent for every small variation of a job is wasteful. A robot that learned to put a cup on the left shelf, for example, should not have to start over for the right one. Most of what it knows about cups, arms and shelves still applies.
 
 This chapter collects several ways to share what's learned. Each topic has its own large literature, and we'll stick to the main idea behind each.
 
@@ -25,7 +25,7 @@ The drawback is that such a reward is as sparse as it gets. Early on the agent r
 <p data-answer="/tutorials/rl-fundamentals/goals-and-tasks/#hindsight-relabeling" data-from="A failed attempt at one goal" data-to="a success to learn from.">How can an agent learn from an episode in which it never reached its goal?</p>
 </aside>
 
-A failed attempt at one goal is a successful attempt at another. If you throw a ball at a basket and hit the lamp, you've learned something about how to hit the lamp. [Hindsight experience replay](https://arxiv.org/abs/1707.01495), or HER, stores each transition twice or more. One copy has the original goal. The others pretend that the goal was a state the agent reached at that step or later in the same episode. The reward is then computed again for the new goal, so the step that arrives there gets a 1 and the steps before it get 0. The episode now contains a success to learn from.
+A failed attempt at one goal is a successful attempt at another, so if you throw a ball at a basket and hit the lamp, you've learned something about how to hit the lamp. [Hindsight experience replay](https://arxiv.org/abs/1707.01495), or HER, stores each transition twice or more. One copy has the original goal. The others pretend that the goal was a state the agent reached at that step or later in the same episode. The reward is then computed again for the new goal, so the step that arrives there gets a 1 and the steps before it get 0. The episode now contains a success to learn from.
 
 Nothing about this is dishonest. The transition really happened, and the reward is computed correctly for the new goal. The method does need an [off-policy algorithm](/tutorials/rl-fundamentals/q-learning/#on-policy-and-off-policy-learning), because the actions were chosen with a different goal in mind. There is a catch when moves have random results. Some of the new goals were reached by luck, and the agent can come to think they're easier to reach than they are.
 
@@ -73,7 +73,7 @@ Relabeling assumes we can tell which goal a state satisfies. That's easy for pos
 
 ## Multi-task RL
 
-Goals describe states to reach, and some tasks can't be described that way. Wiping a table is about the motion along the way as much as the final state, and it has little in common with opening a drawer. **Multi-task RL** trains one policy on all of them, with a task description as input. Formally this is still a single MDP whose state includes the task, so every algorithm so far applies.
+Goals describe states to reach, and some tasks can't be described that way. Wiping a table, for instance, is about the motion along the way as much as the final state, and it has little in common with opening a drawer. **Multi-task RL** trains one policy on all of them, with a task description as input. Formally this is still a single MDP whose state includes the task, so every algorithm so far applies.
 
 What changes is the difficulty of balancing. Tasks compete for the network's capacity, and their gradients can point in opposite directions. One with large rewards can drown out the rest. It helps to rescale the rewards of each task to a similar size, to practice more on the tasks that lag behind, and to use a larger network.
 

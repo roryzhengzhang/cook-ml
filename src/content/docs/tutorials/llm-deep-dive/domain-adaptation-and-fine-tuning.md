@@ -40,7 +40,7 @@ The audit says what is missing. The kind of shift says why, and which fix can re
 
 ![Domain shift kinds](/images/llm-deep-dive/16g-domain-shift-kinds.png)
 
-Each fix follows from what the shift changes. Reading more filings shows the model how "liability" is used, but never says that a sentence containing it is not gloomy. Concept shift and task shift are therefore the two that unlabeled text cannot fix, and only labeled examples carry the new mapping. Temporal shift breaks facts rather than skills. In the [figure's illustrative temporal panel](#fig-domain-shift-kinds), an answer from the weights alone loses most of its accuracy within one quarter of the training cutoff, while an answer read from a retrieved filing holds steady. Real data usually mixes several kinds, which is why the audit comes first.
+Each fix follows from what the shift changes. Reading more filings, for example, shows the model how "liability" is used, but never says that a sentence containing it is not gloomy. Concept shift and task shift are therefore the two that unlabeled text cannot fix, and only labeled examples carry the new mapping. Temporal shift breaks facts rather than skills. In the [figure's illustrative temporal panel](#fig-domain-shift-kinds), an answer from the weights alone loses most of its accuracy within one quarter of the training cutoff, while an answer read from a retrieved filing holds steady. Real data usually mixes several kinds, which is why the audit comes first.
 
 <details class="cm-collapse" id="examples-of-each-shift-in-finance">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Label, concept and temporal shift in published finance cases</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -49,7 +49,7 @@ Concept shift in finance has a classic measurement. Loughran and McDonald found 
 
 Label shift is easiest to see in a classifier of earnings-call guidance trained in a calm year, when perhaps 15 percent of companies cut guidance. If the language of calls within each guidance class stays similar, a downturn that raises the fraction of cuts to 42 percent is pure label shift, and correcting the class priors updates the predicted probabilities. A downturn can also change how companies describe their results, and then the prior correction fixes only part of the shift.
 
-Temporal shift includes conventions as well as figures. The leasing standard ASC 842 moved operating leases onto the balance sheet, so a retailer's reported liabilities jumped with no change in its business. It took effect for public companies in fiscal years beginning after December 15, 2018.
+Temporal shift includes conventions as well as figures, such as accounting rules. When the leasing standard ASC 842 moved operating leases onto the balance sheet, a retailer's reported liabilities jumped with no change in its business. The standard took effect for public companies in fiscal years beginning after December 15, 2018.
 
 </details>
 
