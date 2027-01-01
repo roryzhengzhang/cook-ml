@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Tables tend to get wider over time, because recording one more column is cheap. The trouble shows up later. Nobody can plot two hundred columns, models take longer to train on them, and plenty of the columns turn out to say nearly the same thing.
+Data with many features is hard to work with. Nobody can plot two hundred columns, models take longer to train on them, and plenty of the columns turn out to say nearly the same thing.
 
 That repetition is also what lets us shrink the table. When two columns rise and fall together, one number can often do the job of both. **Dimensionality reduction** replaces many features with a few new ones while trying to keep what matters in the data. The number of features is also called the number of **dimensions**, which is where the name comes from.
 
@@ -16,7 +16,7 @@ That repetition is also what lets us shrink the table. When two columns rise and
 ## The curse of dimensionality
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#the-curse-of-dimensionality" data-from="Distances also start to look alike." data-to="it's hardly nearer than anything else.">Why does nearest neighbors struggle when there are 100 unrelated features?</p>
+<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#the-curse-of-dimensionality" data-from="But many methods rely on examples being close" data-to="hardly nearer than anything else.">What is the curse of dimensionality?</p>
 </aside>
 
 Extra features seem harmless, since a model could always ignore the useless ones. But many methods rely on examples being close to each other, and closeness gets harder to come by as features are added. The name for this family of problems is the **curse of dimensionality**.
@@ -31,19 +31,19 @@ and at $d = 10$ that comes to 0.63. Our "local" neighborhood now stretches acros
 
 ![Space and distance with more features](/images/machine-learning-basics/18j-curse-of-dimensionality.png)
 
-Distances also start to look alike. We scattered 1,000 random points in a cube and measured how far each was from a new point, then repeated this for 200 new points. With 2 features, the nearest point was on average only 3% as far away as a typical one. With 100 features it was 82% as far. There is still a nearest neighbor, but it's hardly nearer than anything else.
+Distances also start to look alike. Each distance adds up the squared differences in all the features, and with many of them the large and small differences balance out to nearly the same total. We scattered 1,000 random points in a cube and measured how far each was from a new point, then repeated this for 200 new points. With 2 features, the nearest point was on average only 3% as far away as a typical one. With 100 features it was 82% as far. There is still a nearest neighbor, but it's hardly nearer than anything else.
 
-This hurts [nearest neighbors](/tutorials/machine-learning-basics/learning-from-data/#nearest-neighbors), and it hurts clustering methods that use distance. A column that has nothing to do with the label makes it worse, because it adds its own random differences to every distance.
+This is a problem for [nearest neighbors](/tutorials/machine-learning-basics/learning-from-data/#nearest-neighbors) and for clustering methods that use distance, because the points they treat as close may not be very similar. A column that has nothing to do with the label makes it worse, because it adds its own random differences to every distance.
 
-Real data is usually kinder than random points in a cube. Its features are related, so the examples fill only a small part of the space. In a photo, for instance, neighboring pixels tend to have similar brightness. That leaves room to describe the data with fewer numbers.
+Real data usually suffers less from this than random points in a cube. Its features are related, so the examples fill only a small part of the space. In a photo, for instance, neighboring pixels tend to have similar brightness. That leaves room to describe the data with fewer numbers.
 
 ## Principal component analysis
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#principal-component-analysis" data-from="This may sound like least squares" data-to="at a right angle to the line.">How is the first principal component different from a regression line?</p>
+<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#principal-component-analysis" data-from="This may sound like least squares" data-to="at a right angle to the line.">How is PCA different from linear regression?</p>
 </aside>
 
-When features overlap, we could simply delete some of them. That's easy, but anything only those columns knew is gone. **Principal component analysis**, or PCA, builds new features by blending the old ones, and it puts as much of the variation as it can into the first few.
+When several features carry much of the same information, we could simply delete some of them. That's easy, but we'd also lose whatever the deleted columns didn't share with the rest. **Principal component analysis**, or PCA, builds new features by blending the old ones, and it puts as much of the variation as it can into the first few.
 
 Height and arm span are a good pair to try it on. Tall people usually have long arms, so the two columns mostly repeat each other. We made up 80 people like this.
 
@@ -51,7 +51,7 @@ Height and arm span are a good pair to try it on. Tall people usually have long 
 
 The points lie close to a slanted line. If you know where someone falls along that line, you know roughly how tall they are and how far they can reach. The second number, how far they sit to the side of the line, is small for almost everyone.
 
-PCA finds this line by looking for the direction in which the points are most spread out. First it subtracts each feature's mean, so the cloud is centered at zero. A direction is a list of weights $v$, one per feature, scaled so that the squares of the weights add up to 1. Drawn as an arrow, it then has length 1. The position of an example along that direction is
+PCA finds this line by looking for the direction in which the points are most spread out. First it subtracts each feature's mean, so the cloud is centered at zero. A direction is a list of weights $v$, one per feature, scaled so that the squares of the weights add up to 1. Drawn as an arrow, it then has length 1. Without that rule, we could raise the variance in any direction just by using larger weights. The position of an example along that direction is
 
 $$
 s = v \cdot (x - \bar{x})
@@ -59,11 +59,11 @@ $$
 
 where $\bar{x}$ holds the feature means. Turn the line through every angle and the variance of these positions goes up and down, as in the plot on the right. The angle with the highest variance gives the **first principal component**. For our 80 people it is at 48 degrees, so height and arm span get nearly equal weight.
 
-There is another way to look at the same line. Replacing each person by their position on the line moves the point a little, and those moves are the thin segments in the plot. The line with the most variance is also the one that makes the sum of their squared lengths smallest. To see why, think of a right triangle. Its long side runs from the average to the person, and the other two sides are the part along the line and the part off to the side. The long side stays the same however we turn the line, so by Pythagoras, when the squared part along the line grows, the squared part to the side has to shrink by the same amount.
+There is another way to look at the same line. Replacing each person by their position on the line moves the point a little, and those moves are the thin segments in the left panel. The line with the most variance is also the one that makes the sum of their squared lengths smallest. To see why, think of a right triangle. Its long side runs from the average to the person, and the other two sides are the part along the line and the part off to the side. The long side stays the same however we turn the line, so by Pythagoras, when the squared part along the line grows, the squared part to the side has to shrink by the same amount.
 
 This may sound like [least squares](/tutorials/machine-learning-basics/linear-regression/#least-squares), but regression measures misses straight up and down, in the label. PCA has no label, so it measures them at a right angle to the line.
 
-With more than two features we can keep going. The second component is the direction with the most variance among those perpendicular to the first. The third is perpendicular to both, and so on. There can be as many components as features, and their positions are uncorrelated with each other in the data we fitted.
+With more than two features we can keep going. The second component is the direction with the most variance among those perpendicular to the first. The third is perpendicular to both, and so on. There can be as many components as features, and their positions are uncorrelated with each other in the data we fitted. That way a later component doesn't repeat what an earlier one already captured.
 
 Nobody has to try every angle, because the directions can be computed from the [covariance matrix](/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis) we used in chapter 9. Its entry for a pair of features is their **covariance**, which says how much the two move together. You multiply their centered values for each example, add up the products and divide by $n - 1$. With the variances on the diagonal, the whole matrix is
 
@@ -71,13 +71,13 @@ $$
 S = \frac{1}{n-1} X_c^\top X_c
 $$
 
-where $X_c$ is the feature matrix after subtracting the means. The principal components are its **eigenvectors**, the directions that $S$ stretches without turning. In symbols,
+where $X_c$ is the feature matrix after subtracting the means. The variance along a direction $v$ works out to $v^\top S v$. The directions PCA is looking for turn out to be the **eigenvectors** of $S$, which are the directions that $S$ stretches without turning. In symbols,
 
 $$
 S v = \lambda v
 $$
 
-and the stretch factor $\lambda$, called the **eigenvalue**, is exactly the variance along $v$. Earlier chapters used the same letter for the strength of a penalty, and the two are unrelated.
+and the stretch factor $\lambda$, called the **eigenvalue**, is exactly the variance along $v$, because $v^\top S v = \lambda \, v^\top v$ and $v$ has length 1. Earlier chapters used the same letter for the strength of a penalty, and the two are unrelated.
 
 The result also depends on the units. If we recorded arm span in meters and left height in centimeters, arm span would barely vary at all, and the first component would be almost pure height. [Standardizing](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) the features first is the usual fix when their units differ. When they already share a unit, as pixels do, you can leave them alone.
 
@@ -110,7 +110,7 @@ print(rebuilt.round(1)[0])               # [167. 167.]
 
 The variance is 18 along the first direction and only 2 along the second. Each original feature had a variance of 10, and the total is 20 either way. PCA has moved most of it into one number.
 
-The sign line is there because a line has no front or back. If $v$ is a principal direction, so is $-v$, and two libraries may give you opposite signs for the same data. The last two lines turn one number back into two.
+The sign line is there because a line has no front or back. Both $v$ and $-v$ describe the same principal direction, so two libraries may give you opposite signs for the same data. The last two lines of code turn each person's one number back into a height and an arm span. The section on [reconstruction](#reconstruction) explains how.
 
 <details class="cm-collapse" id="pca-through-svd">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">PCA through SVD</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -121,7 +121,7 @@ $$
 X_c = U D V^\top
 $$
 
-The columns of $U$ have length 1 and are perpendicular to each other, and so are the columns of $V$. $D$ is zero everywhere except on its diagonal, which holds the **singular values** in decreasing order.
+In both $U$ and $V$, the columns have length 1 and are perpendicular to each other. $D$ is zero everywhere except on its diagonal, which holds the **singular values** in decreasing order.
 
 To see the link to PCA, put this into the covariance matrix. Because $U^\top U$ is the identity matrix, $U$ drops out.
 
@@ -139,7 +139,15 @@ Skipping the covariance matrix avoids some rounding error, since squaring the da
 
 ## Explained variance
 
-Before we can drop components, we need to know how much each one carries. PCA gives us the variance along every component, and dividing by the total turns those into shares. They're called the **explained variance ratios**.
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#explained-variance" data-from="People often keep enough components" data-to="a better guide than any of this.">How do you choose how many principal components to keep?</p>
+</aside>
+
+Before we can drop components, we need to know how much each one carries. PCA gives us the variance along every component, and dividing by the total turns those into shares. They're called the **explained variance ratios**. If $\lambda_j$ is the variance along component $j$,
+
+$$
+\text{explained variance ratio of component } j = \frac{\lambda_j}{\lambda_1 + \lambda_2 + \dots + \lambda_d}
+$$
 
 For the [five people](#principal-component-analysis) we measured, the first component has $18 / (18 + 2) = 90\%$ of the variance. We could store one number per person and keep 90% of the spread.
 
@@ -162,10 +170,6 @@ Variance only measures spread. A noisy sensor can vary a great deal without tell
 
 ## Reconstruction
 
-<aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#reconstruction" data-from="The squared error of the reconstruction" data-to="the other 10.6%.">If 20 components keep 89.4% of the variance, how large is the reconstruction error?</p>
-</aside>
-
 A percentage doesn't tell you what was lost. To see that, we can turn the few numbers we kept back into a full example and compare it with the original. This is called **reconstruction**.
 
 Start from the average of all the examples and move along each direction by the position we stored. With $k$ components,
@@ -182,11 +186,11 @@ The same thing works on the digits. Every image starts as the average of all the
 
 Two components give little more than a smudge. By 20 the 3, the 4 and the 8 are all readable, if a bit soft. With all 64 we get the original back exactly, because nothing was dropped.
 
-The squared error of the reconstruction is tied directly to explained variance. Twenty components keep 89.4% of the variance, and the squared error left over is the other 10.6%. No other set of 20 directions would give a smaller squared error on these images.
+The squared error of the reconstruction comes entirely from the components we dropped, so its share matches their share of the variance. Twenty components keep 89.4% of the variance, and the squared error left over is the other 10.6%. No other set of 20 directions would give a smaller squared error on these images.
 
 Keeping only 20 components saves space, too. The full table has $1797 \times 64 = 115{,}008$ numbers. Twenty positions per image, plus the 20 directions and the mean, take 37,284. That's about a third as many.
 
-PCA can only add up fixed patterns, and that limits it. If the same digit is shifted one pixel to the right, it's the same shape to us, but PCA may need several components to describe the move.
+PCA can only add up fixed patterns, and that limits it. If a digit is shifted one pixel to the right, it's the same shape to us. But the ink is now in different pixels, and PCA may need several components to describe the move.
 
 <details class="cm-collapse" id="matrix-factorization-for-recommendations">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Matrix factorization for recommendations</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -219,7 +223,7 @@ A new movie with no ratings has nothing to fit, so this method can't place it. T
 ## PCA before a model
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#pca-before-a-model" data-from="Most of the variation is about overall body size" data-to="gets 93% by itself.">Can a component with only 7% of the variance matter more than one with 93%?</p>
+<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#pca-before-a-model" data-from="PCA can also make a model much worse." data-to="gets 93% by itself.">Can PCA hurt a model&#x27;s accuracy?</p>
 </aside>
 
 A model with fewer inputs trains faster and has fewer weights to fit. Dropping the smallest components can also remove some noise. So it's common to run PCA first and hand the positions to another model.
@@ -251,9 +255,13 @@ A model built on components is also harder to explain than one built on the orig
 
 ## t-SNE and UMAP
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/dimensionality-reduction/#t-sne-and-umap" data-from="That happens because t-SNE adjusts" data-to="can&#x27;t say whether those are truly different ways of writing it.">What shouldn&#x27;t you read into a t-SNE plot?</p>
+</aside>
+
 Sometimes all we want is a picture, to see whether the data has groups or to spot examples that look out of place. Two principal components may not be enough for that. They kept 28.5% of the variance in the digits, and the map they give has several digits piled on top of each other.
 
-**t-SNE** gives up on preserving large distances and concentrates on neighbors. Every example gives each of the others a share between 0 and 1, and its shares add up to 1. Close examples get large shares and distant ones get almost none. It does something similar for the points on a flat map. The map has far less room than 64 dimensions, though, and points that were only moderately far apart would get crowded together. So the map's shares follow a slightly different rule, which lets those points sit farther apart. Then t-SNE moves the points on the map by [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent) until the two sets of shares agree as well as they can. Examples that were neighbors in 64 dimensions should end up as neighbors on the map.
+**t-SNE** gives up on preserving large distances and concentrates on neighbors. For every example, it gives each of the others a share that says how close a neighbor it is. The shares for one example add up to 1, with large shares for close examples and almost nothing for distant ones. t-SNE then computes shares in a similar way for the points on a flat map. The map has far less room than 64 dimensions, though, and points that were only moderately far apart would get crowded together. So the map's shares follow a slightly different rule, which lets those points sit farther apart. Finally, t-SNE moves the points on the map by [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent) until the two sets of shares agree as well as they can. Examples that were neighbors in 64 dimensions should end up as neighbors on the map.
 
 ![PCA and t-SNE maps](/images/machine-learning-basics/18j-pca-and-t-sne-maps.png)
 

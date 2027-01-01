@@ -26,6 +26,21 @@ def distributions():
     save(fig, '18n-two-distributions', 'A count and a measurement')
 
 
+def density_heights():
+    fig, axs = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True)
+    for ax, b, c, t in ((axs[0], .5, PLUM, PLUM), (axs[1], 2, ROSE, ROSE_T)):
+        h = 1 / b
+        ax.fill_between([0, b], [h, h], color=c, alpha=.35, lw=0)
+        ax.plot([-.25, 0, 0, b, b, 2.25], [0, 0, h, h, 0, 0], color=c, lw=2.3)
+        ax.axhline(1, color='#8a8a8a', lw=1, ls='--')
+        ax.set(title=f'Any value from 0 to {b}', xlabel='value', ylabel='density', xlim=(-.25, 2.25), ylim=(0, 2.3), xticks=[0, .5, 1, 1.5, 2], yticks=[0, .5, 1, 1.5, 2])
+        ax.yaxis.set_tick_params(labelleft=True)
+        print('uniform to', b, 'height', h, 'area', h * b)
+    axs[0].text(.58, 1.5, 'area = 2 × 0.5 = 1', color=PLUM)
+    axs[1].text(1, .22, 'area = 0.5 × 2 = 1', color=ROSE_T, ha='center')
+    save(fig, '18n-density-above-one', 'Two densities with the same area')
+
+
 def spread():
     for n, w in (('A', [8, 9, 10, 11, 12]), ('B', [1, 2, 10, 18, 19])):
         print('bus', n, 'mean', np.mean(w), 'variance', np.var(w), 'sd', np.std(w).round(2), 'sd n-1', np.std(w, ddof=1).round(2))
@@ -72,6 +87,6 @@ def coin():
 
 
 if __name__ == '__main__':
-    for f in (distributions, spread, dependence, sampling, coin):
+    for f in (distributions, density_heights, spread, dependence, sampling, coin):
         print(f'-- {f.__name__}')
         f()

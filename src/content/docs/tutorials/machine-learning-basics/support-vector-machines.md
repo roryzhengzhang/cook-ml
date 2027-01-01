@@ -19,7 +19,7 @@ To prefer the boundary with the most room, we first have to measure the room. Th
 
 As in [logistic regression](/tutorials/machine-learning-basics/logistic-regression/#decision-boundaries), the boundary is the set of points where the score $z = w \cdot x + b$ is zero. The sign of the score picks the class. In this chapter the labels are $y = +1$ and $y = -1$ instead of 1 and 0. This keeps the formulas short, because a prediction is right exactly when $y$ and $z$ have the same sign, which means $y z > 0$.
 
-The score isn't a distance yet. Multiply $w$ and $b$ by ten and every score becomes ten times larger, while the boundary stays where it was. Dividing by the length of $w$ takes that effect out:
+The score isn't a distance yet. Multiply $w$ and $b$ by ten and every score becomes ten times larger, while the boundary stays where it was. What we need is how much the score changes per unit of distance. Moving one unit straight away from the boundary changes the score by the length of $w$, so dividing by that length turns a score into a distance:
 
 $$
 \text{distance from } x \text{ to the boundary} = \frac{|w \cdot x + b|}{\lVert w \rVert}, \qquad \lVert w \rVert = \sqrt{w_1^2 + w_2^2 + \cdots + w_d^2}
@@ -31,6 +31,10 @@ One option is to ignore softness and call a peach ripe when its redness is above
 
 ## Maximum margin classifiers
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#maximum-margin-classifiers" data-from="A new ripe peach has to be more than 2 points away" data-to="could be enough.">Why does a wider margin help on new examples?</p>
+</aside>
+
 Trying lines by hand won't get us far. We want to state "the widest gap" as a problem that a computer can solve.
 
 Since rescaling $w$ and $b$ doesn't move the boundary, we're free to choose the scale. The convenient choice makes the closest points score exactly $+1$ or $-1$. Put that score into the distance formula and the margin is simply $1 / \lVert w \rVert$. The widest margin therefore belongs to the smallest weights that still give every training point a score of at least 1 on its own side:
@@ -41,7 +45,9 @@ $$
 
 Squaring the length and halving it doesn't change which $w$ is best. It just makes the slope easier to work with. The whole problem is shaped like a bowl, so there is a single best boundary and a solver won't get stuck on a worse one.
 
-For the peaches, the answer is $w = (0.3, 0.4)$ and $b = -3.5$. The length of $w$ is $\sqrt{0.09 + 0.16} = 0.5$, which puts the margin at $1 / 0.5 = 2$.
+For the peaches, the answer is $w = (0.3, 0.4)$ and $b = -3.5$. The length of $w$ is $\sqrt{0.09 + 0.16} = 0.5$, which puts the margin at $1 / 0.5 = 2$. The right panel of the figure below shows this boundary, and the left panel shows the redness rule from before.
+
+<div id="peaches-figure"></div>
 
 ![Two boundaries without training errors](/images/machine-learning-basics/18g-two-boundaries.png)
 
@@ -54,7 +60,7 @@ Distances also depend on units, just as they did for nearest neighbors. If redne
 ## Soft margins
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#soft-margins" data-from="Getting that one peach right" data-to="ten times narrower than before.">What can go wrong when an SVM insists on classifying every training point correctly?</p>
+<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#soft-margins" data-from="sets the price of slack" data-to="no longer on just the closest few.">What does the parameter C control in an SVM?</p>
 </aside>
 
 Requiring every training point to clear the gap is strict. If the classes overlap, no boundary can do it and the problem has no solution. Even when one exists, a single odd example can decide where it goes.
@@ -75,7 +81,7 @@ The number $C$ sets the price of slack, and we can use it to check whether the o
 
 ![The same peaches under three values of C](/images/machine-learning-basics/18g-soft-margins.png)
 
-With $C = 0.01$, slack is so cheap that ten of the thirteen peaches end up inside the gap or past it. Only the odd one is misclassified. The boundary now depends on nearly all the points, though, and no longer on just the closest few.
+In the right panel, $C = 0.01$ makes slack so cheap that the SVM accepts a lot of it in return for a much wider margin. Ten of the thirteen peaches end up inside the gap or past it. Only the odd one is misclassified. The boundary now depends on nearly all the points, though, and no longer on just the closest few.
 
 As in scikit-learn's logistic regression, $C$ works in the opposite direction from $\lambda$ in [ridge regression](/tutorials/machine-learning-basics/generalization/#ridge-regression). A large $\lambda$ holds the weights down, while a large $C$ lets them grow to fit the training data. We can't read the right value off a plot of the training set, so it's normally picked by [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation).
 
@@ -89,7 +95,13 @@ $$
 L(y, z) = \max(0,\; 1 - y z)
 $$
 
-Put it in place of $\xi_i$ and the conditions after "such that" disappear. What remains is a squared penalty on the weights plus $C$ times the total loss. Logistic regression with a ridge penalty has the same form, with cross entropy as the loss.
+Put it in place of $\xi_i$ and the conditions after "such that" disappear. What remains is a squared penalty on the weights plus $C$ times the total loss:
+
+$$
+\min_{w,\,b} \; \frac{1}{2} \lVert w \rVert^2 + C \sum_{i=1}^{n} \max\left(0,\; 1 - y^{(i)} z^{(i)}\right)
+$$
+
+Logistic regression with a ridge penalty has the same form, with cross entropy as the loss.
 
 Being right isn't always enough to get a loss of zero. Take three points with signed scores of 2, 0.5 and −1. The first is clear of the gap and costs nothing. The second is on the correct side but inside the gap, so its loss is 0.5. The third is on the wrong side and has a loss of 2.
 
@@ -97,7 +109,7 @@ Being right isn't always enough to get a loss of zero. Take three points with si
 
 [Cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy) can be written with the signed score too. Logistic regression gives the correct class a probability of $\sigma(yz)$, so the loss is $-\log \sigma(yz)$. For the same three points that comes to about 0.13, 0.47 and 1.31. The two losses agree that the third point is the worst, and both grow in nearly a straight line as mistakes get worse. They treat the first point differently. Cross entropy can still be lowered by raising its score further, while its hinge loss is already zero.
 
-The drawback is that an SVM score isn't a probability. A score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) step afterward.
+One drawback of the SVM is that its score isn't a probability. Hinge loss only asks for a score of at least 1 on the correct side, so nothing in training ties the size of the score to how often the prediction is right. A score of 2 tells you the point is clear of the gap, but you can't turn that into "90% sure" without fitting a separate [calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) step afterward.
 
 To train the model, we step downhill on the penalty and on the loss of every point that still has some. The penalty shrinks $w$ a little. Each point with $yz$ below 1 adds a small multiple of $y\,x$ to $w$ and the same multiple of $y$ to $b$, which raises that point's signed score. At exactly 1 the hinge has a corner and no single slope, and it's fine to use zero there.
 
@@ -127,25 +139,25 @@ check = SVC(kernel="linear", C=1.0).fit(X, y)
 print("scikit-learn", check.coef_[0].round(2), check.intercept_[0].round(2))
 ```
 
-After rounding, both lines print the same weights, 0.3 and 0.4, with an intercept of $-3.5$. The steps have to shrink because of that corner in the loss. With a fixed step size, the boundary would keep jittering around the best one.
+After rounding, both lines print the same weights, 0.3 and 0.4, with an intercept of $-3.5$. The steps have to shrink because of that corner in the loss. Near the best boundary the slope doesn't fade to zero. It jumps each time a point crosses a score of 1, so with a fixed step size the boundary would keep jittering around the best one.
 
 ## Support vectors
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#support-vectors" data-from="A point that's clear of the gap has no loss" data-to="the boundary would come out the same.">Which training points could you delete without changing an SVM's boundary?</p>
+<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#support-vectors" data-from="A point that&#x27;s clear of the gap has no loss" data-to="inside it, or on the wrong side.">Which training points determine an SVM&#x27;s boundary?</p>
 </aside>
 
 It's useful to know which training examples a model actually depends on. They're the first ones to check for wrong labels. An SVM makes them easy to find, because many of the training points have no effect on the boundary.
 
-The best boundary is a balance. The penalty pulls the weights toward zero, and the training points push back. A point that's clear of the gap has no loss and a flat slope, so it doesn't push at all. Nine of the twelve peaches from the first figure are like that. You could delete all nine and train again, and the boundary would come out the same.
+The best boundary is a balance. The penalty pulls the weights toward zero, and the training points push back. A point that's clear of the gap has no loss and a flat slope, so it doesn't push at all. Nine of the twelve peaches from [the first figure](#peaches-figure) are like that. You could delete all nine and train again, and the boundary would come out the same.
 
-The points that do push are called **support vectors**. They sit on the edge of the gap, inside it, or on the wrong side. A point exactly on the edge has no loss yet, but it would start to have some if the gap grew any wider. That's enough for it to hold the boundary in place. The weights are built entirely from the support vectors:
+The **support vectors** are the training points that do push, so they alone determine the boundary. They sit on the edge of the gap, inside it, or on the wrong side. A point exactly on the edge has no loss yet, but it would start to have some if the gap grew any wider. That's enough for it to hold the boundary in place. Each push is a multiple of $y\,x$, as in the training step above. At the best boundary the pushes exactly balance the pull of the penalty, which is $w$ itself, so the weights are the sum of the pushes:
 
 $$
 w = \sum_{i} \alpha_i \, y^{(i)} x^{(i)}
 $$
 
-Here $\alpha_i$ says how hard point $i$ pushes. It's zero for every point clear of the gap, and it can never go above $C$. With a small $C$, the cap limits how far one odd example can drag the boundary. A very large $C$ hardly limits anything. The odd peach needed an $\alpha$ of 12.5 to end up on the right side, which $C = 1000$ allows and $C = 1$ doesn't.
+Here $\alpha_i$ says how hard point $i$ pushes. It's zero for every point clear of the gap. It can never go above $C$, because the hinge loss is never steeper than 1 and $C$ multiplies it. With a small $C$, the cap limits how far one odd example can drag the boundary. A very large $C$ hardly limits anything. The odd peach needed an $\alpha$ of 12.5 to end up on the right side, which $C = 1000$ allows and $C = 1$ doesn't.
 
 The original twelve peaches have three support vectors. The ripe one at $(7, 6)$ has $\alpha = 0.125$. The unripe ones at $(3, 4)$ and $(7, 1)$ have 0.075 and 0.05. Adding them up gives back the weights we found earlier:
 
@@ -158,12 +170,12 @@ Logistic regression never ignores a point completely, because cross entropy neve
 ## Kernels
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#kernels" data-from="Training and prediction only ever use" data-to="without building the new features.">How can an SVM use thousands of extra features without ever computing them?</p>
+<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#kernels" data-from="Training and prediction only ever use" data-to="without building the new features.">What is the kernel trick?</p>
 </aside>
 
 For some classes, no straight line comes close to separating them, and allowing slack only means accepting a lot of mistakes. We could add new features by hand, as we did with [squares and interactions](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features) in linear regression, but the number of possible features grows quickly.
 
-Think about which rooms feel comfortable. The good ones are near some ideal temperature and humidity, and the bad ones are all around them, because a room can be too cold, too hot, too dry or too damp. In the made-up data below, both features are measured as a difference from the ideal and scaled. On the 100 rooms in the plot, a linear SVM gets 60% right, which is no better than calling every room uncomfortable.
+Think about which rooms feel comfortable. The good ones are near some ideal temperature and humidity, and the bad ones are all around them, because a room can be too cold, too hot, too dry or too damp. In the made-up data below, both features are measured as a difference from the ideal and scaled. On the 100 rooms in the plot below, a linear SVM gets 60% right, which is no better than calling every room uncomfortable.
 
 ![A ring before and after squaring the features](/images/machine-learning-basics/18g-ring-and-squared-features.png)
 
@@ -175,7 +187,7 @@ $$
 z = \sum_i \alpha_i \, y^{(i)} \left( x^{(i)} \cdot x \right) + b
 $$
 
-The dot in $x^{(i)} \cdot x$ is the same calculation as in $w \cdot x$, this time between two examples. You multiply matching features and add up the results, and the total is called a **dot product**. The new point $x$ enters the score only through its dot products with training points. The same turns out to be true while the $\alpha$ values are being learned. Training and prediction only ever use the features through dot products between pairs of examples. Suppose we expand each example into a longer list that includes the squares and products. If there's a cheaper way to get the dot product of two of those lists, we can have the curved boundary without building the new features.
+The dot in $x^{(i)} \cdot x$ stands for a **dot product**, where you multiply matching features and add up the results. It's the same calculation as in $w \cdot x$, this time between two examples. The new point $x$ enters the score only through its dot products with training points. The same is true while the $\alpha$ values are being learned. The deep dive on [the dual problem](#the-dual-problem) shows the formula for that step. Training and prediction only ever use the features through dot products between pairs of examples. Suppose we expand each example into a longer list that includes the squares and products. If there's a cheaper way to get the dot product of two of those lists, we can have the curved boundary without building the new features.
 
 For squares and products there is such a shortcut, which is to square the ordinary dot product. Take $x = (1, 2)$ and $x' = (3, 1)$. Their dot product is $1 \times 3 + 2 \times 1 = 5$, and squaring it gives 25. The long way starts by expanding each point to $(x_1^2,\; x_2^2,\; \sqrt{2}\,x_1 x_2)$. Then the dot product is
 
@@ -193,12 +205,12 @@ $$
 
 You can often read a kernel as a measure of similarity. Each support vector votes for its own class, and its vote counts for more when the kernel rates the new point as similar. That reading is loose for the squared dot product, which also grows when the points are simply far from zero. It fits the next section's kernel better.
 
-With a kernel, there may be no short list of weights to look at anymore. The model is its support vectors, and it has to keep them.
+Because we never build the expanded features, we don't get a list of weights for them either. To make a prediction, the model has to keep every support vector along with its label and its $\alpha$.
 
 <details class="cm-collapse" id="the-dual-problem">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">The dual problem</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
 
-The soft margin problem has one unknown per feature, plus the intercept and the slacks. It can be rewritten with one unknown $\alpha_i$ per training point, and this second version is called the **dual**:
+The soft margin problem has one unknown per feature, plus the intercept and the slacks. The **dual** is an equivalent way to write it, with one unknown $\alpha_i$ per training point:
 
 $$
 \max_{\alpha} \; \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j \, y^{(i)} y^{(j)} \left( x^{(i)} \cdot x^{(j)} \right) \quad \text{such that} \quad 0 \le \alpha_i \le C, \;\; \sum_i \alpha_i y^{(i)} = 0
@@ -216,6 +228,10 @@ Not every similarity function can be used as a kernel. If $K$ really is a dot pr
 
 ## The RBF kernel
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#the-rbf-kernel" data-from="When γ is 0.01" data-to="looks like on a map.">How does gamma affect an RBF kernel SVM?</p>
+</aside>
+
 Squares only help when the boundary really has that kind of shape, and we rarely know the shape in advance. A more general kernel makes similarity depend on distance alone, so that nearby points count a lot and faraway ones hardly at all. The usual choice is the **RBF kernel**, short for radial basis function and also called the Gaussian kernel:
 
 $$
@@ -232,7 +248,7 @@ To see what the reach does, we made up 150 more rooms, with enough noise that th
 
 ![RBF boundaries for three values of gamma](/images/machine-learning-basics/18g-rbf-gamma.png)
 
-When $\gamma$ is 0.01, every point looks similar to every other one, and at this $C$ the model calls all rooms uncomfortable. Raising $C$ to 100 would let it draw a sensible boundary even with that long reach. When $\gamma$ is 30, the reach is so short that the comfortable area breaks up into small islands, many of them around a single room. Training accuracy climbs to 98% and test accuracy drops to 76%, barely above the 73% you'd get by always answering "uncomfortable". The islands are what [overfitting](/tutorials/machine-learning-basics/generalization/#overfitting-and-underfitting) looks like on a map.
+When $\gamma$ is 0.01, every room looks similar to every other one, so the score barely changes from room to room. At this $C$ the model calls all rooms uncomfortable, which is the more common label. Raising $C$ to 100 would let it draw a sensible boundary even with that long reach, because larger $\alpha$ values magnify the small differences. When $\gamma$ is 30, the reach is so short that the comfortable area breaks up into small islands, many of them around a single room. Training accuracy climbs to 98% and test accuracy drops to 76%, barely above the 73% you'd get by always answering "uncomfortable". The islands are what [overfitting](/tutorials/machine-learning-basics/generalization/#overfitting-and-underfitting) looks like on a map.
 
 The middle value reaches 89% on the test rooms. The noise we added keeps even the true boundary from doing much better than that.
 
@@ -241,14 +257,14 @@ Because gamma and $C$ affect each other, they're usually searched together by cr
 ## Training cost
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#training-cost" data-from="A kernel compares examples in pairs" data-to="100,000 examples need 80 GB.">Why does ten times more data make a kernel SVM far more than ten times as expensive?</p>
+<p data-answer="/tutorials/machine-learning-basics/support-vector-machines/#training-cost" data-from="A kernel compares examples in pairs" data-to="compared with every support vector.">Why do kernel SVMs scale poorly to large datasets?</p>
 </aside>
 
 Kernels save us from building features, but their cost grows quickly with the number of examples.
 
 A kernel compares examples in pairs, so $n$ training examples have $n^2$ similarities. Stored as 8-byte numbers, the full table for 10,000 examples takes 0.8 GB, and 100,000 examples need 80 GB. Good solvers recompute parts of it as needed, but the work still grows at least roughly with the square of $n$.
 
-Prediction can be slow too, because each new example is compared with every support vector. When classes overlap, more data keeps adding support vectors. On our noisy rooms, with $\gamma = 0.3$, 1,000 training examples led to 275 support vectors and 8,000 led to 1,980. So about a quarter of the data had to come along each time, and a prediction on the larger set costs about seven times as much.
+Prediction can be slow too, because each new example is compared with every support vector. When classes overlap, some share of any new examples will fall inside the gap or on the wrong side, and every one of those is a support vector. The number therefore keeps growing with the data. On our noisy rooms, with $\gamma = 0.3$, 1,000 training examples led to 275 support vectors and 8,000 led to 1,980. So about a quarter of the data had to come along each time, and a prediction on the larger set costs about seven times as much.
 
 A linear SVM avoids most of this. It can add up its support vectors into one list of weights and throw the examples away. Solvers built for the linear case scale to much larger datasets. They suit text well, since a table of [word counts](/tutorials/machine-learning-basics/naive-bayes/#word-count-models) has so many columns that a straight boundary often does the job.
 

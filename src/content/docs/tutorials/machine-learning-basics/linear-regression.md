@@ -7,11 +7,11 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-A model that keeps every example has two drawbacks. It gets slower as the data grows, because each new question means another search through the table. It also can't tell you much about the pattern it's using. Nearest neighbors has no answer if you ask how much one feature is worth.
+In many problems, the amount we want to predict goes up or down steadily with each feature. A larger apartment usually rents for more, for example, and an older one for less. We can then predict the amount by adding up the effects of the features, with one number per feature to say how large its effect is.
 
-Often the labels follow the features in a fairly steady way, and then we don't need the whole table. A few numbers can describe the trend, and a prediction takes a moment of arithmetic.
+**Linear regression** learns those numbers from data. Compared with nearest neighbors, it has two advantages. A prediction takes only a few multiplications, while nearest neighbors has to search the whole table every time. The numbers also tell us how much each feature is worth, which nearest neighbors can't do.
 
-**Linear regression** is the simplest way to do this. We'll find those numbers in two ways, first with a formula and then by taking small steps downhill. After that we'll prepare columns that aren't plain numbers, measure how good a fit is, and look at what the weights can and can't tell you.
+We'll find the numbers in two ways, first with a formula and then by taking small steps downhill. After that we'll prepare columns that aren't plain numbers, measure how good a fit is, and look at what the weights can and can't tell you.
 
 ## The linear model
 
@@ -36,10 +36,10 @@ The assumption can be wrong, of course. If the first 300 square feet of an apart
 ## Least squares
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/linear-regression/#least-squares" data-from="If we simply added them up" data-to="Squaring prevents that">Why not pick the line whose residuals add up to zero?</p>
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#least-squares" data-from="If we simply added them up" data-to="Squaring prevents that">Why does least squares square the residuals?</p>
 </aside>
 
-Real data almost never falls exactly on a line, so every line we could draw will miss some of the points. We need a way to say which misses are the least bad.
+Real data almost never falls exactly on a line, so every line we could draw will miss some of the points. We need a way to score each line, so that we can pick the one that fits best.
 
 The miss on one example is its **residual**, the true label minus the prediction, $y - \hat{y}$. It's positive when the label is above the line and negative when it's below. If an apartment rents for \$2,000 and the line says \$1,900, the residual is \$100. If we simply added them up, a miss of +100 and a miss of −100 would cancel, and a terrible line could look perfect. Squaring prevents that, and it gives us the [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions) from chapter 2.
 
@@ -49,7 +49,7 @@ $$
 \sum_{i=1}^{n} \left(y^{(i)} - \hat{y}^{(i)}\right)^2
 $$
 
-Here $n$ is the number of training examples, and $y^{(i)}$ and $\hat{y}^{(i)}$ are the label and the prediction for example $i$. Dividing the sum by $n$ gives the mean squared error, or MSE. The same line comes out best either way.
+Here $n$ is the number of training examples, and $y^{(i)}$ and $\hat{y}^{(i)}$ are the label and the prediction for example $i$. Dividing the sum by $n$ gives the mean squared error, or MSE. The same line comes out best either way, because $n$ is the same for every line we compare.
 
 With one feature, we can work out the answer using something we already know. Suppose the slope $w$ were fixed. Then the intercept would be one constant added to every prediction, and [the best constant under squared error is a mean](/tutorials/machine-learning-basics/learning-from-data/#baselines). Here it's the mean of $y - wx$, which gives
 
@@ -69,9 +69,13 @@ For a small case, take the points (1, 2), (2, 3) and (3, 5). The line has to com
 
 ![Residuals of two lines](/images/machine-learning-basics/18b-residuals-of-two-lines.png)
 
-That line gets two points right and misses the third by 1, so its total is 1. Least squares misses all three, each by a little, and its total is only about 0.17. Once they're squared, a miss of 1 costs nine times as much as a miss of 1/3, so it's worth giving up two perfect answers to avoid the big one.
+The line through the first two points, on the left, gets both of them right and misses the third by 1, so its total is 1. Least squares misses all three, each by a little, and its total is only about 0.17. Once they're squared, a miss of 1 costs nine times as much as a miss of 1/3, so it's worth giving up two perfect answers to avoid the big one.
 
 ## Several features
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#several-features" data-from="The normal equation breaks down" data-to="than rows to learn from.">When does the normal equation have no single answer?</p>
+</aside>
 
 One feature rarely explains a label well. With more of them, the weights have to be worked out together, because features overlap. If larger apartments also tend to be older, the weight for size depends on how much of the difference we've already put down to age.
 
@@ -110,7 +114,7 @@ The normal equation breaks down when one column can be built from the others. Su
 ## Gradient descent
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/linear-regression/#gradient-descent" data-from="One learning rate has to serve every weight" data-to="crawls along the other.">Why does gradient descent take longer when features have very different scales?</p>
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#gradient-descent" data-from="One learning rate has to serve every weight" data-to="4 steps are enough.">Why does feature scaling speed up gradient descent?</p>
 </aside>
 
 Linear regression has an exact formula. Most models later in this tutorial don't, and even here the formula can be too expensive. So we want a method that starts anywhere and keeps improving.
@@ -125,7 +129,7 @@ $$
 \frac{\partial L}{\partial b} = \frac{2}{n} \sum_{i=1}^{n} \left(\hat{y}^{(i)} - y^{(i)}\right)
 $$
 
-The symbol $\partial$ marks the slope in one direction. Each example contributes its error, now the prediction minus the label, times its feature value. That's because a nudge to $w_j$ moves that prediction by $x_j$ times as much. All the slopes together are called the **gradient**. To go downhill, we move each parameter against its slope:
+The symbol $\partial$ marks the slope in one direction. Each example contributes its error, now the prediction minus the label, times its feature value. That's because a nudge to $w_j$ moves that prediction by $x_j$ times as much. All the slopes together are called the **gradient**. A positive slope means that raising the parameter raises the loss, so we lower it. With a negative slope, we raise it. Subtracting the slope does the right thing in both cases:
 
 $$
 w_j \leftarrow w_j - \eta \frac{\partial L}{\partial w_j}
@@ -145,11 +149,11 @@ A rate of 0.01 heads the right way but is still far from 1.5 after six steps. Wi
 
 ### Mini-batches
 
-Each step so far has used every training example. With ten million rows, that's a lot of work for one small move. We can estimate the slope from a random handful of rows instead, called a **mini-batch**. The estimate is a bit off, but we get to take many more steps for the same work.
+Each step so far has used every training example. With ten million rows, that's a lot of work for one small move. A **mini-batch** is a small random set of rows, and we can estimate the slope from it instead. The estimate is a bit off, but we get to take many more steps for the same work.
 
 ### Scaling and speed
 
-One learning rate has to serve every weight, and features on different scales make that awkward. The loss curves steeply along the weight of a widely spread feature, so the rate has to be small enough not to overshoot there. That same small rate then crawls along the other.
+One learning rate has to serve every weight, and features on different scales make that awkward. A small change to the weight of a widely spread feature moves some predictions a lot, so the loss curves steeply in that direction and the rate has to be small enough not to overshoot. With that same small rate, the weight of a narrowly spread feature barely moves at each step.
 
 We made up 200 apartments with one to four bedrooms and ages from 0 to 15 years. Each plot is a map seen from above, and every ring joins weights that give the same loss.
 
@@ -162,7 +166,7 @@ Scaling doesn't change the predictions we end up with here, since the weights ad
 ## Categorical features
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/linear-regression/#categorical-features" data-from="in every row the three columns add up to 1" data-to="without changing any prediction.">Three neighborhoods, three one-hot columns and an intercept. What goes wrong?</p>
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#categorical-features" data-from="in every row the three columns add up to 1" data-to="let that category be the reference.">Why do you drop one column when one-hot encoding for a linear model?</p>
 </aside>
 
 A weighted sum needs numbers to multiply, and plenty of useful features are words. Neighborhoods and car brands are names, and you can't multiply a name by a weight.
@@ -181,12 +185,12 @@ Now each neighborhood can have its own weight. That causes a problem if the mode
 
 The usual fix is to drop one column and let that category be the reference. Suppose rents average \$2,400 downtown, \$1,900 in riverside and \$1,600 in hillside, and neighborhood is the only feature. With downtown dropped, least squares gives an intercept of 2,400, a riverside weight of −500 and a hillside weight of −800. Each weight is now a difference from downtown.
 
-Some categories have thousands of values, such as postal codes, and many of the columns will then contain only a row or two with a 1. Weights learned from so little data aren't worth much, so people often merge the rare values into an "other" column. It also gives you somewhere to put a value that never appeared in training.
+Some categories have thousands of values, such as postal codes, and many of the columns will then contain only a row or two with a 1. A weight learned from one or two rows mostly reflects whatever was unusual about those rows, so people often merge the rare values into an "other" column. It also gives you somewhere to put a value that never appeared in training.
 
 ## Nonlinear features
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/linear-regression/#nonlinear-features" data-from="Once the squares have been computed" data-to="we never square a weight.">How can a model that draws a curve still be called linear?</p>
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#nonlinear-features" data-from="If we add a second column holding the temperature squared" data-to="we never square a weight.">Can linear regression fit a curve?</p>
 </aside>
 
 Many relationships bend, and no choice of weights will bend a straight line. We can change what we feed the model, though.
@@ -205,15 +209,29 @@ where $t$ is the temperature in °C. The typical miss falls to about 2 kWh.
 
 This is still linear regression. Once the squares have been computed, they're another column of numbers. The prediction is a weighted sum of the columns, and we never square a weight. "Linear" refers to the weights, so the normal equation and gradient descent work exactly as before.
 
-Multiplying two features gives an **interaction**, which lets the effect of one depend on the other. An extra square foot probably adds more rent downtown than it does elsewhere. Add a column equal to size times the downtown column, and its weight becomes the extra rate per square foot that applies only downtown.
+Sometimes the effect of one feature depends on another. An extra square foot, for example, probably adds more rent downtown than it does elsewhere. An **interaction** is a new column that multiplies two features, and it lets the model learn a difference like this. Add a column equal to size times the downtown column, and the model becomes
+
+$$
+\hat{y} = b + w_1 \, \text{size} + w_2 \, \text{downtown} + w_3 \, (\text{size} \times \text{downtown})
+$$
+
+Elsewhere the downtown column is 0, so a square foot adds $w_1$. Downtown it adds $w_1 + w_3$, which makes $w_3$ the extra rate per square foot.
 
 You have to think of these columns yourself. Squares also get out of hand outside the range of the data, since our curve keeps climbing past both ends, however extreme the temperature you type in. And each new column makes it easier for the model to fit the random part of the training labels, which is the main subject of the next chapter.
 
 ## Regression metrics
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#regression-metrics" data-from="Training R² is even less trustworthy" data-to="the first model scored 0.55">Why can R² on the training data be misleading?</p>
+</aside>
+
 Once a model is fitted, someone will ask how good it is. The answer should be a number that's easy to read and reflects the mistakes they care about.
 
 The **mean absolute error**, or MAE, is the average size of a miss. The **root mean squared error**, or RMSE, is the square root of the mean squared error. Taking the root brings it back to the units of the label, but large misses still count for more.
+
+$$
+\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} \left| y^{(i)} - \hat{y}^{(i)} \right| \qquad \text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2}
+$$
 
 Suppose two apps each predict five deliveries. The first is off by 4 minutes every time. The second is off by 1 minute four times and by 16 minutes once.
 
@@ -230,11 +248,11 @@ $$
 R^2 = 1 - \frac{\sum_i \left(y^{(i)} - \hat{y}^{(i)}\right)^2}{\sum_i \left(y^{(i)} - \bar{y}\right)^2}
 $$
 
-The bottom is the squared error you'd get by always predicting the mean. A perfect model scores 1. One that does no better than the mean scores 0, and on new data a bad model can go below 0.
+The bottom is the squared error you'd get by always predicting the mean, so the fraction is the share of that error the model still makes. A perfect model scores 1. One that does no better than the mean scores 0, and on new data a bad model can go below 0.
 
 R² has no units, so people like to compare it across projects, and that often misleads. Say a rent model has an RMSE of \$120. Across a whole city, where rents have a standard deviation of \$500, that's an R² of $1 - 120^2/500^2$, or 0.94. In one neighborhood where they vary by only \$150, the same \$120 gives $1 - 120^2/150^2 = 0.36$.
 
-Training R² is even less trustworthy, because adding a column can never lower it. We made 30 rows with one useful feature and got a training R² of 0.55. Then we added 20 columns of random numbers, and it rose to 0.93. On 2,000 new rows, the first model scored 0.55 and the padded one −0.32. Whichever metric you pick, report it on [a test set](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
+Training R² is even less trustworthy, because adding a column can never lower it. Least squares could always give the new column a weight of zero and keep the old fit, so it only uses the column when that reduces the training error. We made 30 rows with one useful feature and got a training R² of 0.55. Then we added 20 columns of random numbers, and it rose to 0.93. On 2,000 new rows, the first model scored 0.55 and the padded one −0.32. Whichever metric you pick, report it on [a test set](/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets).
 
 Here are the three metrics side by side.
 
@@ -252,13 +270,13 @@ A single score can't tell you what kind of mistakes a model makes. Some of them 
 
 The curve comes from the electricity data with temperature as the only feature. The model guesses too low on cold and hot days and too high on mild ones. A squared column fixes it, as we saw.
 
-In the funnel, misses grow with the predicted rent. One RMSE for all apartments would overstate the typical miss for the cheap ones and understate it for the expensive ones. When errors grow in proportion to the amount, predicting the logarithm of the rent often evens them out.
+In the funnel, misses grow with the predicted rent. One RMSE for all apartments would overstate the typical miss for the cheap ones and understate it for the expensive ones. When errors grow in proportion to the amount, predicting the logarithm of the rent often evens them out, because the logarithm turns equal percentages into equal differences.
 
 Turning such a prediction back into dollars takes some care. Undoing the logarithm gives something close to the median rent, and the average is usually higher, because a few expensive apartments pull it up. That's fine if you want a typical rent. If you need totals or averages to come out right, compare the converted predictions with real rents on held-out data and scale them up to match.
 
 The last plot has one bad row. We took 25 made-up apartments and added a 26th with a rent of \$2,260 that was typed as \$226. Least squares gives a huge miss so much weight that the line tilts toward that row, and the weight for size drops from 2.03 to 1.39 dollars per square foot.
 
-An outlier deserves a look before you do anything about it. A typing mistake should be corrected. If it turns out to be a real apartment with a strange lease, deleting it gives you a nicer plot and an error estimate that is too low. Fitting once with the row and once without it shows how much it matters.
+An **outlier** is a value far away from the rest, like this one. Find out where it came from before you do anything about it. A typing mistake should be corrected. If it turns out to be a real apartment with a strange lease, deleting it gives you a nicer plot and an error estimate that is too low. Fitting once with the row and once without it shows how much it matters.
 
 ## Coefficient interpretation
 
@@ -270,9 +288,13 @@ Units matter as well. Measure size in square meters and the coefficient becomes 
 
 ### Correlated features
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/linear-regression/#correlated-features" data-from="So correlated features can leave predictions in good shape" data-to="or combine them.">How do strongly correlated features affect a linear model?</p>
+</aside>
+
 "Everything else the same" is hard to apply when two features move together. Large apartments have more rooms, so the data contains few cases where one changes and the other doesn't.
 
-To see the effect, we made up 60 apartments whose rent depends on size alone and gave the model both size and number of rooms. Then we refitted it 1,000 times, each time on 60 rows drawn at random from the same table, with repeats allowed. In the middle 90% of the fits, the coefficient for rooms ran from −190 to +86 dollars per room. Some versions say a room adds rent and others say it takes rent away, yet for a typical 900-square-foot apartment, the predictions stayed between \$2,051 and \$2,125. So correlated features can leave predictions in good shape while making single coefficients almost meaningless. When you do need to read the coefficients, it usually helps to drop one of the pair or combine them.
+To see the effect, we made up 60 apartments whose rent depends on size alone and gave the model both size and number of rooms. Then we refitted it 1,000 times, each time on 60 rows drawn at random from the same table, with repeats allowed. In the middle 90% of the fits, the coefficient for rooms ran from −190 to +86 dollars per room. Some versions say a room adds rent and others say it takes rent away, yet for a typical 900-square-foot apartment, the predictions stayed between \$2,051 and \$2,125. When the coefficient for rooms goes up, the one for size goes down to make up for it. So correlated features can leave predictions in good shape while making single coefficients almost meaningless. When you do need to read the coefficients, it usually helps to drop one of the pair or combine them.
 
 ### Correlation and causation
 
@@ -282,9 +304,9 @@ The classic example is that drownings go up when ice cream sales go up. We simul
 
 Once we add temperature to the model, the coefficient for 100 cones falls to −0.2, which is close to zero. Among days that are equally hot, ice cream tells us almost nothing. That worked because we had thought of the weather and measured it. With real data there can always be something you missed.
 
-Adding every column you have isn't the answer either, because some of them make things worse. Suppose you want to know how much exercise lowers blood pressure, and you add body weight to the model. Part of the benefit of exercise may come through losing weight, and holding weight fixed hides that part. A column that is affected by both the feature and the label is a problem too, since adding it can create a link between them where there was none. Good columns to add are those that influence both the feature and the label, as the weather did here.
+Adding every column you have isn't the answer either, because some of them make things worse. Suppose you want to know how much exercise lowers blood pressure, and you add body weight to the model. Part of the benefit of exercise may come through losing weight, and holding weight fixed hides that part. A column that is affected by both the feature and the label is a problem too, since adding it can create a link between them where there was none. Suppose people visit a clinic either for a sports injury or for high blood pressure. Among its patients, those without an injury mostly have high blood pressure, so exercise can seem to prevent it even if it does nothing. Good columns to add are those that influence both the feature and the label, as the weather did here.
 
-The cleanest evidence comes from an experiment, where you change the feature yourself for a randomly chosen group and compare it with the rest.
+The cleanest evidence comes from an experiment, where you change the feature yourself for a randomly chosen group and compare it with the rest. Because chance decides who is in the group, other influences such as the weather or people's habits are about the same on both sides.
 
 ## Key takeaways
 

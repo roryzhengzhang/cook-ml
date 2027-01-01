@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-The tables that businesses and hospitals keep are messy. Amounts sit next to categories, one column often matters only because of what another one says, and an effect can switch on all at once when a value passes some limit. For example, spending 45% of your income on debt may sink you on a modest salary and hardly matter on a very large one. A weighted sum has trouble with all of this. It gives every feature a single weight, and that weight applies everywhere.
+A linear model works well when each feature has a steady effect of its own, but many real tables don't behave that way. Amounts sit next to categories, one column often matters only because of what another one says, and an effect can switch on all at once when a value passes some limit. For example, spending 45% of your income on debt may sink you on a modest salary and hardly matter on a very large one. A weighted sum has trouble with all of this. It gives every feature a single weight, and that weight applies everywhere.
 
 You can help a linear model along by adding squares, interactions and one-hot columns by hand, but then you have to guess which ones are needed. A decision tree finds cutoffs and combinations by itself, by asking the data a sequence of simple questions.
 
@@ -16,7 +16,7 @@ A single tree is easy to read and not very accurate. Most of this chapter is abo
 ## Decision trees
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#decision-trees" data-from="The tree never adds dollars to percentages." data-to="leaves the same training examples on each side.">Why doesn't a decision tree need feature scaling?</p>
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#decision-trees" data-from="The tree never adds dollars to percentages." data-to="leaves the same training examples on each side.">Why doesn&#x27;t a decision tree need feature scaling?</p>
 </aside>
 
 A loan officer might look at income first, and ask about debts only when the income is on the low side. A **decision tree** makes predictions in the same way. It starts with one yes-or-no question about one feature, and the answer decides which question comes next. When the questions run out, you have a prediction.
@@ -29,7 +29,7 @@ Take someone who earns \$60,000 and spends 45% of it on debt. Their income is un
 
 Every box in the tree is a **node**, and the one at the top, where everybody starts, is called the **root**. You end up in a **leaf**, which is a box with no more questions. For classification, a leaf predicts the most common label among its training examples. In regression it predicts their average.
 
-Every question cuts the plane along a straight line parallel to one axis, so the leaves are rectangles. Debt only comes up for people in the middle income range. To get that from a linear model, somebody would have had to think of the combination first.
+The right panel of the figure shows the same tree as a map of income and debt. Every question cuts the map along a straight line parallel to one axis, so the leaves are rectangles. Debt only comes up for people in the middle income range. To get that from a linear model, somebody would have had to think of the combination first.
 
 The tree never adds dollars to percentages. It only asks which side of a cutoff a value falls on. Measuring income in cents, or taking its logarithm, moves the cutoff and leaves the same training examples on each side. That's why trees don't need [feature scaling](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling).
 
@@ -40,7 +40,7 @@ Rectangles are a poor fit for some patterns. If the true boundary runs diagonall
 ## Split criteria
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#split-criteria" data-from="mistakes can miss real progress" data-to="scores the two questions 0.375 and 0.333.">Why don't trees simply choose the question that leaves the fewest mistakes?</p>
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#split-criteria" data-from="mistakes can miss real progress" data-to="scores the two questions 0.375 and 0.333.">Why do trees split on Gini impurity or entropy instead of accuracy?</p>
 </aside>
 
 A tree could ask thousands of different questions first, so we need a way to rank them. A good question sorts the examples into groups that are less mixed than before. We measure how mixed a group is with a number called its **impurity**.
@@ -51,9 +51,15 @@ $$
 \text{Gini} = 1 - \sum_c p_c^2.
 $$
 
-Suppose you draw two examples from the group at random, putting the first one back before the second draw. Gini is the chance that their labels differ. It's 0 when everybody in the group has the same label. With two classes it is largest at 0.5, when the group is split evenly.
+Suppose you draw two examples from the group at random, putting the first one back before the second draw. The chance that both have label $c$ is $p_c^2$, so taking all of those away from 1 leaves the chance that their labels differ. That's the Gini impurity. It's 0 when everybody in the group has the same label. With two classes it is largest at 0.5, when the group is split evenly.
 
-To score a question, compute the impurity of the two groups it creates and take their average, weighted by how many examples each one holds. The best question has the lowest score. For a number such as income, one cutoff between each pair of neighboring values is enough.
+To score a question, compute the impurity of the two groups it creates and take their average, weighted by how many examples each one holds. If the question sends $n_L$ of the $n$ examples left and $n_R$ right,
+
+$$
+\text{score} = \frac{n_L}{n} \, \text{Gini}_L + \frac{n_R}{n} \, \text{Gini}_R
+$$
+
+The best question has the lowest score. For a number such as income, one cutoff between each pair of neighboring values is enough, because moving the cutoff within that gap doesn't change who goes left or right.
 
 Let's score one cutoff on ten made-up applicants. Five of them repaid and five defaulted.
 
@@ -65,25 +71,29 @@ We ask whether income is at most \$48,000. That puts five people in each group, 
 
 To find the best question, the tree simply tries every cutoff for a feature and keeps the best one. A full tree repeats this for all the features, and then does the same inside each of the two groups.
 
-Entropy is another common measure of impurity.
+**Entropy** is another common measure of impurity. It says how uncertain you'd be about the label of an example drawn from the group. Each label contributes $-\log_2 p_c$, which is larger for rarer labels, weighted by how often that label comes up.
 
 $$
 \text{Entropy} = -\sum_c p_c \log_2 p_c
 $$
 
-A class with no examples in the group adds zero. Entropy is also 0 for a pure group, and an even split between two classes gives 1. In our example it falls from 1 to 0.72, and that drop of 0.28 is called the **information gain**. The two measures usually pick similar questions.
+A class with no examples in the group adds zero. Entropy is also 0 for a pure group, and an even split between two classes gives 1. The **information gain** of a question is the drop from the entropy before the split to the weighted average of the entropies after it. In our example entropy falls from 1 to 0.72, a gain of 0.28. The two measures usually pick similar questions.
 
 You might wonder why we don't just count mistakes. The trouble is that mistakes can miss real progress. Say 40 people repaid and 40 defaulted. One question makes groups of 30/10 and 10/30. Another makes 20/40 and 20/0. Both leave 20 people misclassified. The second question is still better, because everyone in its group of 20 repaid and the tree has nothing left to sort out there. Gini sees the difference and scores the two questions 0.375 and 0.333. In the first question, both groups have an impurity of 0.375. In the second, the mixed group of 60 has 0.444 and the pure group of 20 has 0, which averages to 0.333.
 
-Regression has no classes to mix, so a tree looks at how spread out the labels are. It picks the question that lowers their variance the most, which is called **variance reduction**. For example, rents of \$1,500, \$1,600, \$2,000 and \$2,200 have a variance of 81,875. Separate the two cheap ones from the two expensive ones and the weighted average drops to 6,250. Since each leaf predicts a mean, this is the same as minimizing [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions).
+Regression has no classes to mix, so a tree looks at how spread out the labels are. It picks the question with the largest **variance reduction**, the drop from the variance before the split to the weighted average of the variances after it. For example, rents of \$1,500, \$1,600, \$2,000 and \$2,200 have a variance of 81,875. Separate the two cheap ones from the two expensive ones and the weighted average drops to 6,250. Since each leaf predicts a mean, this is the same as minimizing [squared error](/tutorials/machine-learning-basics/learning-from-data/#loss-functions).
 
-All of this is greedy. The tree takes the best question available now and never goes back, even if a worse first question would have led to a better tree.
+This way of building a tree is **greedy**, which means it takes the best question available now and never goes back. A worse first question might have led to a better tree, but there are far too many possible trees to check them all.
 
 ## Tree depth and pruning
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#tree-depth-and-pruning" data-from="The thin strips are there to catch" data-to="fewer than, say, 20 examples.">Why do deep decision trees overfit, and how do you prevent it?</p>
+</aside>
+
 A tree can keep asking questions until every leaf is pure. By then it's often describing individual people, and the next applicant won't share their quirks.
 
-The **depth** of a tree is the largest number of questions anyone has to answer. We let the loan tree grow until it got every training example right, which took a depth of 10 and 55 leaves.
+The **depth** of a tree is the largest number of questions anyone has to answer. We let the loan tree grow until it got every training example right, which took a depth of 10 and 55 leaves. The left panel below shows its regions, and the right panel shows the error of trees grown to different depths.
 
 ![Overfitting in a deep tree](/images/machine-learning-basics/18h-tree-depth.png)
 
@@ -93,7 +103,7 @@ Deep trees are also unstable. We grew another full tree on 300 different loans f
 
 You can hold a tree back by limiting its depth or by refusing to make leaves with fewer than, say, 20 examples. The risk is stopping too soon, since a question that barely helps on its own sometimes sets up a very good one underneath.
 
-**Pruning** avoids that by growing the big tree first and then cutting the branches that don't help enough. A common version, cost-complexity pruning, looks for the smallest value of
+**Pruning** avoids that by growing the big tree first and then cutting the branches that don't help enough. A common version, cost-complexity pruning, compares the trees you can get by cutting branches and keeps the one with the smallest value of
 
 $$
 \text{impurity of the leaves} + \alpha \times \text{number of leaves}
@@ -104,14 +114,20 @@ where the first term is averaged over the training examples. It works like the p
 ## Bagging
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#bagging" data-from="More trees shrink the second part" data-to="it never goes below 0.5.">Why can't adding more trees to a bagged ensemble remove all of its variance?</p>
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#bagging" data-from="More trees shrink the second part" data-to="the average misses in that direction too.">Why does averaging many trees reduce variance but not bias?</p>
 </aside>
 
 Deep trees are wrong in an erratic way. Each one picks up real patterns along with accidents of its own training set, and the accidents vary from tree to tree. If we average many of them, the accidents partly cancel while the shared patterns stay.
 
-We only have one training set, though. The [bootstrap](/tutorials/machine-learning-basics/evaluation-in-practice/#bootstrap-confidence-intervals) gets around that by drawing rows from it with replacement until we have a new table of the same size. Grow a deep tree on each resampled table, then average the predictions. For classification, average the probabilities or let the trees vote. This is **bagging**, short for bootstrap aggregating, and a group of models that predict together is called an **ensemble**.
+We only have one training set, though. The [bootstrap](/tutorials/machine-learning-basics/evaluation-in-practice/#bootstrap-confidence-intervals) gets around that by drawing rows from it with replacement until we have a new table of the same size. Each new table repeats some rows and leaves others out, which is enough to make an unstable deep tree come out differently. Grow one on each resampled table, then average the predictions. With $B$ trees, where tree $b$ predicts $\hat{f}_b(x)$, the result is
 
-How much does averaging help? Suppose each tree's prediction has variance $\sigma^2$, and any two trees have [correlation](/tutorials/machine-learning-basics/probability-and-statistics/#independence) $\rho$, which says how strongly their predictions move together. A correlation of 1 means they always go wrong in the same way, and at 0 there is no such tendency. The average of $B$ trees has variance
+$$
+\hat{y} = \frac{1}{B} \sum_{b=1}^{B} \hat{f}_b(x)
+$$
+
+For classification, average the probabilities or let the trees vote. The whole method is called **bagging**, short for bootstrap aggregating. Its result is an **ensemble**, a group of models that make predictions together.
+
+How much does averaging help? Suppose each tree's prediction has variance $\sigma^2$, and any two trees have [correlation](/tutorials/machine-learning-basics/probability-and-statistics/#independence) $\rho$, which says how strongly their predictions move together. A correlation of 1 means they always go wrong in the same way, and at 0 there is no such tendency. The share $\rho \sigma^2$ of the variance is common to all the trees, so averaging can't cancel it. The rest, $(1 - \rho) \sigma^2$, is particular to each tree, and averaging $B$ trees divides it by $B$. Together, the average has variance
 
 $$
 \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2.
@@ -119,9 +135,13 @@ $$
 
 More trees shrink the second part and do nothing to the first. With $\sigma^2 = 1$ and $\rho = 0.5$, ten trees bring the variance down to 0.55. A hundred get it to 0.505, and it never goes below 0.5. If the trees are all fooled by the same few rows, adding more of them won't outvote the mistake.
 
-Averaging doesn't reduce bias either. If every tree misses something in the same direction, so does the average. That's why bagging uses deep trees, which have low bias and plenty of variance to remove. You do lose the ability to read the model, since nobody can go through hundreds of trees.
+Averaging doesn't reduce bias either. If every tree misses in the same direction, the average misses in that direction too. That's why bagging uses deep trees, which have low bias and plenty of variance to remove. You do lose the ability to read the model, since nobody can go through hundreds of trees.
 
 ## Random forests
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#random-forests" data-from="If one feature is clearly the strongest" data-to="has to find another way in.">Why does a random forest hide some features at each split?</p>
+</aside>
 
 Bagging stalls when its trees look alike, and they often do. If one feature is clearly the strongest, nearly every resampled table puts it at the root, and the trees go on to make similar mistakes.
 
@@ -140,14 +160,14 @@ A single tree grown on all the training rows gets about 15% of the test images w
 
 Taken one at a time, the forest's trees are clearly worse. They disagree more about which images to get wrong, though, so averaging cancels more of their mistakes and the forest ends up ahead. Hiding features doesn't always help. If only a handful of your features carry any signal, a small random pick will often contain none of them, and letting the trees see more features works better.
 
-The curves flatten out after 100 trees or so. Extra trees don't make a forest overfit more. They do cost time, so you pick a number large enough for the error to settle.
+The curves flatten out after 100 trees or so. Extra trees don't make a forest overfit more, because every tree is grown independently in the same way and adding one only makes the average steadier. They do cost time, so you pick a number large enough for the error to settle.
 
-The bootstrap also gives us a nearly free test. Each tree misses about 37% of the rows, because that's the chance a row never gets drawn. So we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same limits as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the [grouped or time-ordered splits](/tutorials/machine-learning-basics/generalization/#cross-validation) from chapter 4.
+The bootstrap also lets us estimate the error on new data without setting any rows aside. One draw misses a given row with probability $1 - 1/n$, so all $n$ draws miss it with probability $(1 - 1/n)^n$, which is about 37% for a large table. Each tree therefore never sees about 37% of the rows, and we can predict each row using only the trees that never saw it. The error we get is called the **out-of-bag error**. For the digits forest it was 2.5%, close to the 2.4% on the test set. It has the same limits as an ordinary random split. If one patient has several rows, or the job is to predict the future, you still need the [grouped or time-ordered splits](/tutorials/machine-learning-basics/generalization/#cross-validation) from chapter 4.
 
 ## Gradient boosting
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#gradient-boosting" data-from="Its slope with respect to the prediction" data-to="what each tree learns to do.">What does fitting residuals have to do with gradients?</p>
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#gradient-boosting" data-from="Forests grow their trees independently" data-to="fitted to what remains.">What is the difference between a random forest and gradient boosting?</p>
 </aside>
 
 Forests grow their trees independently, so no tree knows what the others got wrong. We could also build them in order and have each new tree work on the mistakes that remain.
@@ -205,6 +225,10 @@ With that view we can swap in another loss. For yes-or-no labels the trees add u
 
 ## Boosting controls
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#boosting-controls" data-from="Each boosted tree chases" data-to="if you keep adding trees.">Why can gradient boosting overfit when you add more trees?</p>
+</aside>
+
 Each boosted tree chases whatever error is left, and after a while what's left is mostly noise. Unlike a forest, a boosted model can overfit if you keep adding trees.
 
 The learning rate and the number of trees have to be chosen together, since smaller steps need more of them. We tried three learning rates on 500 made-up house sales, with trees of depth 3, and checked each one on 500 other sales. Errors are RMSE in thousands of dollars.
@@ -215,11 +239,11 @@ The learning rate and the number of trees have to be chosen together, since smal
 | 0.1 | 47 | 32.9 | 37.5 |
 | 0.01 | 526 | 33.0 | 34.5 |
 
-The prices include random noise with a standard deviation of 30, so 33 is close to as good as it gets. Full-size steps do badly even at their best. Going from 0.1 to 0.01 gains nothing here and takes eleven times as many trees. People often fix a rate around 0.05 or 0.1 and let the data pick the number of trees.
+The prices include random noise with a standard deviation of 30, so 33 is close to as good as it gets. Full-size steps do badly even at their best. Going from 0.1 to 0.01 gains nothing here and takes eleven times as many trees. People often fix a rate around 0.05 or 0.1 and then choose the number of trees with a validation set.
 
-[Early stopping](/tutorials/machine-learning-basics/generalization/#hyperparameter-search) is how the data picks. Watch the error on a validation set while trees are being added, and stop once it hasn't improved for a while, say 50 trees.
+[Early stopping](/tutorials/machine-learning-basics/generalization/#hyperparameter-search) does this in a single training run. Watch the error on a validation set while trees are being added, and stop once it hasn't improved for a while, say 50 trees.
 
-Tree depth controls how many features can work together. A stump looks at one feature, so a sum of stumps can't make the effect of debt depend on income. Depths of 3 to 8 are common. That's shallow next to the trees in a forest, because here it's the sequence that brings down the bias. Training each tree on a random part of the rows or columns often helps too.
+Tree depth controls how many features can work together. A stump looks at one feature, so a sum of stumps can't make the effect of debt depend on income. Depths of 3 to 8 are common. That's shallow next to the trees in a forest, because here it's the sequence that brings down the bias. Training each tree on a random part of the rows or columns often helps too, because the trees then don't all fit the same noise.
 
 If you want something decent with little tuning, a random forest is the safer start. Boosting often ends up more accurate on tables, but it's easier to get wrong.
 
@@ -254,6 +278,10 @@ Here $\lambda$ is the strength of the penalty. With $\lambda = 1$, a leaf holdin
 
 ## Feature importance
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/trees-and-ensembles/#feature-importance" data-from="Impurity importance adds up" data-to="so it also gets credit.">Why can impurity-based feature importance be misleading?</p>
+</aside>
+
 People will want to know which features an ensemble relies on, and you can't answer by reading hundreds of trees. An importance score sums it up with one number per feature.
 
 **Impurity importance** adds up how much each feature lowered the impurity, over all the questions that used it. It costs nothing extra, because those numbers were computed during training. The drawback is that a question that only memorized noise lowered the training impurity too, so it also gets credit.
@@ -274,7 +302,7 @@ Neither score says what would happen if you changed something in the world. A hi
 
 - A decision tree predicts by asking questions about one feature at a time. It handles cutoffs and interactions without scaling, but it's clumsy with diagonal boundaries and can't extend a trend beyond its training data.
 - Each question is chosen to leave the groups less mixed, as measured by Gini impurity or entropy. Regression trees reduce variance instead.
-- A fully grown tree memorizes its training set and can change a lot when the data changes. Limits on depth and leaf size help, and so does pruning.
+- A fully grown tree memorizes its training set and can change a lot when the data changes. You can reduce both problems by limiting depth and leaf size or by pruning.
 - Bagging averages deep trees grown on bootstrap samples. The correlation between the trees limits how far the variance can fall, and random forests lower it by hiding some features at every split.
 - In gradient boosting, small trees are added one after another to fix the remaining errors. Too many of them will overfit, so use a validation set to decide when to stop.
 - Be careful with importance scores. Noise columns often get credit for the impurity they lowered in training. Shuffling on new data fixes that, but a column with a near copy will look less important than it is. Neither score tells you about causes.

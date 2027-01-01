@@ -11,7 +11,7 @@ Labeling data takes time and money, because somebody has to read the emails, exa
 
 Clustering looks for those bunches. [Chapter 2](/tutorials/machine-learning-basics/learning-from-data/#types-of-learning) introduced it as a kind of unsupervised learning, where no column tells us the answer. That makes it easy to get going, but it's hard to know when you're done. Most clustering methods will hand you groups no matter what, and there's no test set to say whether they're the right ones.
 
-This chapter covers four methods that disagree about what a group is. We'll spend the most time on K-means, which is the one people usually try first. The last section is about deciding whether to believe the result.
+This chapter covers four methods, each with its own definition of a group. We'll spend the most time on K-means, which is the one people usually try first. The last section is about deciding whether to believe the result.
 
 ## Grouping without labels
 
@@ -19,11 +19,15 @@ A table with thousands of rows is too much to take in one row at a time. If the 
 
 What makes this odd is that there is no right answer to check. Ask one person to sort a store's customers and you might get bargain hunters and big spenders. Someone else would split them into weekday and weekend shoppers. Both are sensible, and which one is better depends on what you plan to do with the groups.
 
-A clustering method makes the same kind of choice, mostly through its features. It can only group customers by the columns we hand it. In this chapter we'll use two, the number of visits per month and the average amount spent per visit. We made up 120 customers for this, and since we built them from four kinds of shopper, we'll know when a method gets it wrong. With real data you usually can't check.
+A clustering method groups customers only by the columns we hand it, so by choosing the features we also decide what counts as similar. In this chapter we'll use two features, the number of visits per month and the average amount spent per visit. We made up 120 customers for this, and since we built them from four kinds of shopper, we'll know when a method gets it wrong. With real data you usually can't check.
 
 Spending varies by more than a hundred dollars and visits by about ten, so raw distances would mostly ignore the visits. We [standardize](/tutorials/machine-learning-basics/learning-from-data/#feature-scaling) both columns before clustering and turn the results back into visits and dollars for the plots.
 
 ## K-means
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/clustering/#k-means" data-from="Assigning a point to its nearest center can only lower" data-to="the process has to stop.">Why is K-means guaranteed to stop?</p>
+</aside>
 
 A simple way to describe a group is by its average member. If each group has a typical customer, then everyone should belong to the group whose typical customer they most resemble. But averages and groups depend on each other. You need the groups to compute the averages, and you need the averages to form the groups.
 
@@ -36,9 +40,9 @@ When a round changes nobody's group, you're done. Here $k$ is the number of clus
 
 ![K-means on 120 customers](/images/machine-learning-basics/18i-k-means-rounds.png)
 
-This run starts badly, with two centers in the same bunch and none near the customers who come often and spend little. After one round the groups still make no sense. But the centers have started to slide, and by the seventh round each one sits in the middle of its own bunch. One group visits about 10 times a month and spends around \$20. Another comes twice and spends around \$126. Those averages are what you'd show to someone who wants to know what the clusters are.
+The figure shows one run from start to finish. It starts badly, with two centers in the same bunch and none near the customers who come often and spend little. After one round the groups still make no sense. But the centers have started to slide, and by the seventh round each one sits in the middle of its own bunch. One group visits about 10 times a month and spends around \$20. Another comes twice and spends around \$126. Those averages are what you'd show to someone who wants to know what the clusters are.
 
-Both steps are chasing the same goal. Write $\mu_j$ for center $j$ and $c_i$ for the cluster that point $i$ belongs to. K-means tries to make the total squared distance from points to their centers small.
+Both steps lower the same quantity, the total squared distance from the points to their centers. Write $\mu_j$ for center $j$ and $c_i$ for the cluster that point $i$ belongs to. The total is
 
 $$
 J = \sum_{i=1}^{n} \left\lVert x^{(i)} - \mu_{c_i} \right\rVert^2
@@ -71,30 +75,30 @@ print(centers.ravel(), total)  # [ 2. 11.] 4.0
 
 This short version breaks if a center ends up with no points, because there is nothing to average. Libraries handle that by moving the empty center somewhere else.
 
-K-means is fast, even on large tables, but its idea of a cluster is narrow. Everyone goes to the nearest center, so it works best when the groups are roughly round and about equally spread out. Outliers are a problem too, since one extreme point can pull a mean a long way.
+K-means is fast, even on large tables, but its idea of a cluster is narrow. The border between two clusters always falls halfway between their centers, so a wide group next to a tight one loses some of its outer points. K-means works best when the groups are roughly round and about equally spread out. Outliers are a problem too, since one extreme point can pull a mean a long way.
 
 ## Initialization
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/clustering/#initialization" data-from="Neither step ever looks at a completely different arrangement" data-to="depends on where the centers started.">Why can two runs of K-means on the same data give different clusters?</p>
+<p data-answer="/tutorials/machine-learning-basics/clustering/#initialization" data-from="Neither step ever looks at a completely different arrangement" data-to="keep the run with the smallest">Why does K-means depend on its starting centers, and what can you do about it?</p>
 </aside>
 
 K-means only ever makes small improvements to whatever it was given. It stops when neither step helps, and that can happen well short of the best grouping.
 
 ![Two final results from different starts](/images/machine-learning-basics/18i-two-starts.png)
 
-In the second result, one center is stuck between two bunches and covers both, while two others share a bunch that only needed one. It would be better to send one of that pair over to help. But to get there, a center would have to cross empty space, and $J$ would get worse along the way. Neither step ever looks at a completely different arrangement like that, so the result depends on where the centers started.
+The left panel shows the best grouping. In the right panel, one center is stuck between two bunches and covers both, while two others share a bunch that only needed one. It would be better to send one of that pair over to help. But to get there, a center would have to cross empty space, and $J$ would get worse along the way. Neither step ever looks at a completely different arrangement like that, so the result depends on where the centers started.
 
 On our customers, we started 1,000 runs from four randomly chosen customers each. About 21% of them got stuck in a bad result. The fix is to run the method many times and keep the run with the smallest $J$. You can compare runs this way because they all use the same data and the same $k$.
 
 You can also start more carefully. **K-means++** spreads the starting centers out. The first is a random point. Each later one is also drawn at random, but a point's chance of being picked is proportional to its squared distance from the nearest center so far. Take the six numbers again and suppose the first center lands on 1. The squared distances are 0, 1, 4, 81, 100 and 121, which add up to 307, and 302 of that belongs to 10, 11 and 12. That gives a $302/307$ chance, about 98%, that the second center is one of those three.
 
-Picking the farthest point every time sounds even better, but it would chase outliers. The randomness makes that less likely. On the customers, K-means++ cut the share of bad runs from 21% to about 6%. That isn't zero, so people still use several starts.
+Picking the farthest point every time sounds even better, but the farthest point is often an outlier. With a random draw, all the points in a distant bunch add to its chance, so a single outlier is less likely to be picked. On the customers, K-means++ cut the share of bad runs from 21% to about 6%. That isn't zero, so people still use several starts.
 
 ## The number of clusters
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/clustering/#the-number-of-clusters" data-from="The best total for five centers" data-to="the total is zero.">Why not choose the number of clusters that gives the smallest total distance?</p>
+<p data-answer="/tutorials/machine-learning-basics/clustering/#the-number-of-clusters" data-from="What you can look for is the place" data-to="than to the next one over.">How do you choose the number of clusters?</p>
 </aside>
 
 K-means asks for the number of clusters up front, and often that's one of the things you hoped the data would tell you. We can't just compare $J$ for different values of $k$ and take the lowest. The best total for five centers can't be worse than the best total for four, because adding a fifth to those four does no harm. In the extreme, every point gets its own center and the total is zero.
@@ -111,13 +115,17 @@ $$
 s = \frac{b - a}{\max(a, b)}
 $$
 
-A score near 1 means the point is snug in its group. Around 0 it sits on a border, and below 0 it would be closer to the neighbors. Take the number 3 from the six we [clustered with K-means](#k-means). Its average distance to 1 and 2 is 1.5, and to 10, 11 and 12 it's 8, so it scores $6.5/8 \approx 0.81$.
+Dividing by the larger of the two keeps the score between −1 and 1. A score near 1 means the point is much closer to its own group than to any other. Around 0 it sits on a border, and below 0 it would be closer to the neighbors. Take the number 3 from the six we [clustered with K-means](#k-means). Its average distance to 1 and 2 is 1.5, and to 10, 11 and 12 it's 8, so it scores $6.5/8 \approx 0.81$.
 
 Averaged over all 120 customers, the silhouette peaks at four clusters with 0.70. Like K-means, it prefers compact, round groups, and it will mark down a long thin cluster that is perfectly real. It also can't score $k = 1$, since there is no other cluster to compare with, so it never gets to say that there's only one group.
 
 Neither number takes into account what the clusters are for. If a store has the staff to run three campaigns, three slightly rougher groups may be the better choice.
 
 ## Gaussian mixtures
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/clustering/#gaussian-mixtures" data-from="Many points sit between groups" data-to="have to be worked out together.">How does a Gaussian mixture differ from K-means?</p>
+</aside>
 
 Many points sit between groups, and putting each one fully into a single group hides that uncertainty. K-means also measures distance the same way for every cluster, even when one is tight and another is spread out.
 
@@ -143,7 +151,7 @@ and the other 36% goes to quick trips. This is called **soft clustering**. If yo
 
 With several features, each cluster gets a covariance matrix in place of a single standard deviation. That lets clusters be stretched or tilted. It also means many more numbers to estimate, so a mixture with lots of features and few rows can overfit.
 
-The number of clusters is still yours to choose, and the likelihood of the training data is no guide, since it tends to keep rising as you add curves. Because the model gives a density for any point, you can score it on held-out rows and keep the number that does best there. Another common choice is the **Bayesian information criterion**, or BIC. It starts from the training likelihood and charges for every parameter, and the charge grows with the number of rows. As libraries usually define it, lower is better.
+The number of clusters is still yours to choose, and the likelihood of the training data is no guide, since it tends to keep rising as you add curves. Because the model gives a density for any point, you can score it on held-out rows and keep the number that does best there. Another common choice is the **Bayesian information criterion**, or BIC. It combines the training likelihood with a penalty for every parameter, so an extra curve has to improve the fit enough to make up for the numbers it adds. As libraries usually define it, lower is better.
 
 <details class="cm-collapse" id="expectation-maximization">
 <summary><span class="cm-collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="cm-collapse-text"><span class="cm-collapse-kicker">Deep dive</span><span class="cm-collapse-title">Expectation maximization</span></span><span class="cm-collapse-hint" aria-hidden="true"></span></summary>
@@ -164,7 +172,7 @@ $$
 \pi_j = \frac{n_j}{n}
 $$
 
-These are ordinary means, variances and proportions, with weights. Each round leaves the likelihood of the data the same or higher, which is the [maximum likelihood](/tutorials/machine-learning-basics/logistic-regression/#maximum-likelihood) goal from logistic regression. Like K-means, EM can settle on a result that isn't the best one, so it also needs several starts.
+These are ordinary means, variances and proportions, with weights. The goal is the same as in logistic regression, to find the parameters with the [maximum likelihood](/tutorials/machine-learning-basics/logistic-regression/#maximum-likelihood). Each round of EM leaves the likelihood of the data the same or higher. Like K-means, EM can settle on a result that isn't the best one, so it also needs several starts.
 
 Force every cluster to have the same round, very narrow curve and the shares become almost all 0 or 1. At that point EM turns into K-means.
 
@@ -178,13 +186,23 @@ Sometimes you want to see groups at several levels at once, the way a country sp
 
 **Hierarchical clustering** builds all the levels in one pass. Every point starts as its own cluster. Then the two closest clusters merge, over and over, until only one is left.
 
-To find the closest pair, we have to say how far apart two clusters are, and that rule is called the **linkage**. Single linkage takes the distance between their two nearest members. Complete linkage uses the two farthest ones. Average linkage, as you'd expect, takes the mean over all the pairs between them.
+To find the closest pair, we need a distance between clusters, and a cluster has many points to measure from. The **linkage** is the rule that turns the distances between points into one distance between clusters. Single linkage takes the distance between their two nearest members. Complete linkage uses the two farthest ones. Average linkage, as you'd expect, takes the mean over all the pairs between them. For clusters $A$ and $B$, with $d(a, b)$ as the distance between two points,
+
+$$
+\begin{aligned}
+\text{single} &= \min_{a \in A,\, b \in B} d(a, b) \\
+\text{complete} &= \max_{a \in A,\, b \in B} d(a, b) \\
+\text{average} &= \frac{1}{|A| \, |B|} \sum_{a \in A} \sum_{b \in B} d(a, b)
+\end{aligned}
+$$
+
+where $|A|$ is the number of points in $A$.
 
 The choice can change the answer. Picture six towns along a straight road, at kilometers 0, 2, 4.2, 7, 12 and 13, and call them A to F. Under either rule, E and F merge first at 1 km, then A and B at 2 km. What happens to C depends on the linkage. Its nearest town in the A and B cluster is B, 2.2 km away, and that's the only distance single linkage looks at, so C joins them. Complete linkage measures all the way to A, which is 4.2 km. C is only 2.8 km from D, so those two pair up instead.
 
 ![Merge trees for six towns on one road](/images/machine-learning-basics/18i-dendrograms.png)
 
-A tree like this is called a **dendrogram**. The height of each bar shows the distance at which two clusters merged, and a cut across the tree gives you a clustering. At three clusters, single linkage has A, B and C together and D on its own. Complete linkage has A with B and C with D. A tall gap between merges suggests a natural place to cut. Both trees have their tallest one just before the last merge, which leaves two clusters, A to D and E with F.
+The figure shows the order of the merges as a tree, called a **dendrogram**, with one panel for each linkage. The height of each bar shows the distance at which two clusters merged, and a cut across the tree gives you a clustering. At three clusters, single linkage has A, B and C together and D on its own. Complete linkage has A with B and C with D. A tall gap between merges suggests a natural place to cut. Both trees have their tallest one just before the last merge, which leaves two clusters, A to D and E with F.
 
 Single linkage can follow long, winding shapes, but it also tends to chain. A few stray points between two groups act as stepping stones, and the groups get joined. Complete linkage gives tighter clusters and can cut up a long one. Another popular rule, **Ward linkage**, merges whichever pair raises the K-means total $J$ the least.
 
@@ -193,16 +211,16 @@ All of this gets expensive on big tables. The standard approach uses the distanc
 ## DBSCAN
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/clustering/#dbscan" data-from="The border between two centers is always a straight line" data-to="an end off each crescent">Why does K-means cut two interlocking crescents in the wrong place?</p>
+<p data-answer="/tutorials/machine-learning-basics/clustering/#dbscan" data-from="Groups in real data don&#x27;t have to be round." data-to="an end off each crescent">When would you choose DBSCAN over K-means?</p>
 </aside>
 
 Groups in real data don't have to be round. Stores follow roads and earthquakes follow fault lines, and the average position of points along a curve may not be near any of them. There are also points that belong to no group at all, and the methods so far put them in a cluster anyway unless you add a step to weed them out.
 
 ![Two crescents and twelve scattered points](/images/machine-learning-basics/18i-two-crescents.png)
 
-K-means puts 76 of the 300 crescent points on the wrong side here. The border between two centers is always a straight line, and no straight line separates these shapes, so it cuts an end off each crescent.
+In the left panel, K-means with two clusters puts 76 of the 300 crescent points on the wrong side. The border between two centers is always a straight line, and no straight line separates these shapes, so it cuts an end off each crescent.
 
-**DBSCAN** says that a cluster is a crowded region, with emptier space around it. It needs two settings, a radius and a minimum number of points. A point with at least that many points within the radius, counting itself, is a **core point**. From there the clusters grow on their own. Start at any core point and add everything within its radius. If some of those are core points, add everything within their radius too, and keep going until nothing new turns up. Then start again from a core point that hasn't been used.
+**DBSCAN** treats a cluster as a crowded region with emptier space around it, whatever shape the region has. It needs two settings, a radius and a minimum number of points. A point with at least that many points within the radius, counting itself, is a **core point**. From there the clusters grow on their own. Start at any core point and add everything within its radius. If some of those are core points, add everything within their radius too, and keep going until nothing new turns up. Then start again from a core point that hasn't been used.
 
 A point that gets picked up this way without being a core point sits at the edge of the cluster, and growth stops there. Whatever is never picked up is called **noise** and gets no cluster. With a radius of 0.2 and a minimum of 5 points, DBSCAN recovers both crescents exactly and leaves out all 12 stray points we scattered around them. We didn't have to tell it there were two clusters.
 
@@ -214,7 +232,7 @@ We did have to choose the radius, and the result is very sensitive to it.
 | 0.2 | 2 | 12 |
 | 0.3 | 1 | 12 |
 
-At 0.1 the crescents break into pieces, and at 0.3 they run together. It gets worse when one group is dense and another is sparse, because no single radius suits both. DBSCAN also struggles with many features. Distances between points tend to even out there, and then it's hard to find a radius that separates crowded from empty.
+At 0.1 the crescents break into pieces, and at 0.3 they run together. It gets worse when one group is dense and another is sparse, because no single radius suits both. DBSCAN also struggles with many features. As features are added, the distances between points become more and more alike, and then it's hard to find a radius that separates crowded from empty.
 
 That was the last of the four methods. Here is how they differ.
 
@@ -228,7 +246,7 @@ That was the last of the four methods. Here is how they differ.
 ## Cluster evaluation
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/clustering/#cluster-evaluation" data-from="We gave K-means 120 points scattered at random" data-to="nothing was there to find">If a method returns four tidy clusters, does that mean the data has four groups?</p>
+<p data-answer="/tutorials/machine-learning-basics/clustering/#cluster-evaluation" data-from="If the groups are real, a slightly different sample" data-to="clearly better than those.">How can you tell whether the clusters you found are real?</p>
 </aside>
 
 Most clustering methods will give you groups whether or not there are any. K-means returns as many as you ask for, whatever the data looks like. DBSCAN can call everything noise, but with a large enough radius it will find a cluster in almost anything. So we need some reason to take the groups seriously.

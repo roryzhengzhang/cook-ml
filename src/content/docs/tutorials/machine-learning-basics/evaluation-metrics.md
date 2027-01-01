@@ -16,7 +16,7 @@ Yes-or-no questions get the most space here, since most of the vocabulary comes 
 ## Metric selection
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#metric-selection" data-from="Training needs a loss" data-to="don&#x27;t have to be the same.">Why might a model be trained on one number and judged by another?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#metric-selection" data-from="Training needs a loss" data-to="don&#x27;t have to be the same.">Why don&#x27;t we train a classifier directly on accuracy?</p>
 </aside>
 
 No metric is best for every problem, because what counts as a good score depends on the decision it's used for. So it helps to ask first what someone will do with each prediction, and what it costs them when the prediction is wrong. You'll have to ask the people who will use the model, because the data won't tell you.
@@ -32,14 +32,14 @@ No metric is best for every problem, because what counts as a good score depends
 
 Most of these names are probably new. Each one is explained in its own section below, so for now just notice how much the right-hand column changes with the job.
 
-Training needs a loss that changes smoothly as the weights move, so that gradient descent has a slope to follow. Metrics that count right and wrong answers, or look only at order, don't change that way. Nudge a weight and accuracy usually stays exactly where it was. So we train on something smooth, such as cross entropy, and use the metric afterward to compare models. The number you minimize and the one you report don't have to be the same.
+Training needs a loss that changes smoothly as the weights move, so that gradient descent has a slope to follow. Metrics that count right and wrong answers, or look only at order, don't change that way. Nudge a weight slightly and usually no answer flips, so accuracy stays exactly where it was and its slope is zero. So we train on something smooth, such as cross entropy, and use the metric afterward to compare models. The number you minimize and the one you report don't have to be the same.
 
-Pick one main metric before you start comparing. With five equal ones, almost every model wins at something. The others can act as limits. For example, you might take the most accurate model among those that answer in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because 90% can be excellent or worse than doing nothing.
+Pick one main metric before you start comparing. If five metrics count equally, almost every model is best at one of them and you can't say which model to choose. The other metrics can act as limits. For example, you might take the most accurate model among those that answer in under 50 milliseconds. Write down the [baseline](/tutorials/machine-learning-basics/learning-from-data/#baselines) score too, because a score means little until you know what a trivial method gets. An accuracy of 90% is poor if giving the same answer every time already gets 95%.
 
 ## Accuracy and rare events
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#accuracy-and-rare-events" data-from="That's slightly worse than doing nothing" data-to="sixty needless phone calls.">Can the less accurate of two models be the more useful one?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#accuracy-and-rare-events" data-from="But the things we most want to detect" data-to="it never catches a thief.">Why is accuracy misleading when one class is rare?</p>
 </aside>
 
 The obvious way to score a classifier is **accuracy**, the share of its answers that are right. It works well enough when the categories are about the same size and every mistake hurts about the same. But the things we most want to detect are often rare, and then nearly all of the score comes from cases nobody was worried about.
@@ -63,13 +63,23 @@ Laid out in a table, the four counts are called a **confusion matrix**. This is 
 
 The names are easier to remember if you read them from the back. "Positive" or "negative" is what the model said, and "true" or "false" tells you whether it was right. A false negative is a payment the model called fine when it wasn't. In formulas the four are shortened to TP, FN, FP and TN.
 
-Accuracy is the two correct cells divided by everything, or $(40 + 9890) / 10000$. You can see the problem from the table, because the 9,890 swamps the other three numbers.
+Accuracy is the two correct cells divided by everything.
+
+$$
+\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN} = \frac{40 + 9890}{10000} = 99.3\%
+$$
+
+The table shows the problem. The 9,890 true negatives make up nearly the whole total, so accuracy stays high no matter how many of the 50 frauds the model catches.
 
 Check the layout before reading anybody else's confusion matrix. Here the rows are the truth and the columns are the model's answers, which is also how scikit-learn does it. Plenty of books swap them.
 
 The same table works with more than two categories. For handwritten digits it has ten rows and ten columns, and a large count in row 4, column 9 tells you that fours are being read as nines. That's far more helpful than hearing that 3% of the digits were wrong.
 
 ## Precision and recall
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#precision-and-recall" data-from="Either number is easy to push up" data-to="still going through.">What is the trade-off between precision and recall?</p>
+</aside>
 
 People usually have two questions about a detector. They want to know whether to believe an alarm, and they want to know how much gets past it. **Precision** deals with the first. It's the share of flagged cases that really are positive. **Recall** is the share of real positives that got flagged.
 
@@ -87,16 +97,16 @@ $$
 F_1 = 2 \cdot \frac{\text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}
 $$
 
-This kind of average, called a harmonic mean, stays close to the smaller of the two numbers. A filter that calls every email spam has perfect recall, and if 10% of the mail is spam, its precision is 10%. The ordinary average of those is a respectable 55%. F1 is $2 \times 0.1 \times 1 / (0.1 + 1)$, about 18%, which is closer to how useful the filter is.
+This kind of average, called a harmonic mean, stays close to the smaller of the two numbers, so a model can't get a high F1 by being good at only one of them. A filter that calls every email spam has perfect recall, and if 10% of the mail is spam, its precision is 10%. The ordinary average of those is a respectable 55%. F1 is $2 \times 0.1 \times 1 / (0.1 + 1)$, about 18%, which is closer to how useful the filter is.
 
-F1 treats precision and recall as equally important, and your problem may not. If you know what the mistakes cost, use the costs.
+F1 treats precision and recall as equally important, and your problem may not. If you know what each mistake costs, you can compare models by their total cost instead. The section on [threshold selection](#threshold-selection) shows how.
 
 If a model flags nothing at all, precision is zero divided by zero and has no value. Libraries usually report 0 with a warning.
 
 ## Several classes
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#several-classes" data-from="Macro F1 treats fraud" data-to="the twenty fraud tickets hardly register.">Why can macro F1 be far below accuracy for the same model?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#several-classes" data-from="Macro F1 treats fraud" data-to="per-class numbers is better still.">When should you use macro F1 instead of micro F1?</p>
 </aside>
 
 Precision and recall are defined for one class at a time. With more categories, each one gets its own pair, and we need a way to sum them up without hiding a class that does badly.
@@ -125,15 +135,25 @@ To describe the whole model, we have to average the three F1 scores. There are t
 | **Weighted F1** | Each class counts by its number of tickets | 91.1% |
 | **Micro F1** | The counts of all classes are pooled first | 91.3% |
 
-When every ticket gets exactly one label, as here, micro F1 is the same as accuracy.
+With $K$ classes and $n_c$ of the $n$ tickets in class $c$, the first two are
+
+$$
+\text{macro F1} = \frac{1}{K} \sum_{c=1}^{K} F_{1,c} \qquad \text{weighted F1} = \sum_{c=1}^{K} \frac{n_c}{n} \, F_{1,c}
+$$
+
+Micro F1 adds up the true positives, false positives and false negatives of all the classes and computes one F1 from the totals. When every ticket gets exactly one label, as here, it's the same as accuracy. Each misplaced ticket is one false positive for the queue it was sent to and one false negative for the queue it belonged in, so precision, recall and F1 all equal the share of tickets sent to the right place.
 
 Macro F1 treats fraud as a third of the problem, so a weak class pulls it down hard. In the other two, the twenty fraud tickets hardly register. Neither view is wrong. If a missed fraud ticket is serious, the macro score is closer to what you care about, and the table of per-class numbers is better still.
 
-Macro scores can be jumpy when a class is tiny. One more correct fraud ticket would raise that recall from 25% to 30%.
+A macro score can change a lot by chance when a class is tiny, because each case is a large share of that class. One more correct fraud ticket would raise that recall from 25% to 30%.
 
 ## Threshold selection
 
-A probability only becomes a decision when we pick a cutoff, and that choice trades one kind of mistake for the other. We saw that the [threshold can be moved](/tutorials/machine-learning-basics/logistic-regression/#decision-boundaries). A lower one flags more cases, so recall can only go up or stay the same, and the extra alarms usually bring precision down.
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#threshold-selection" data-from="The usual cutoff of 0.5 makes sense" data-to="These averages are called expected costs.">How should you choose a classification threshold?</p>
+</aside>
+
+A probability only becomes a decision when we pick a cutoff, and that choice trades one kind of mistake for the other. We saw that the [threshold can be moved](/tutorials/machine-learning-basics/logistic-regression/#decision-boundaries). A lower one flags more cases, so recall can only go up or stay the same. Precision usually goes down, because the extra cases have lower scores and fewer of them are really positive.
 
 The usual cutoff of 0.5 makes sense when both mistakes are equally bad. In disease screening they aren't. A false alarm means a second test and an anxious week. Missing a sick person can mean they go untreated until it's much harder to help.
 
@@ -163,6 +183,10 @@ Costs aren't always what limits you, either. If a clinic can only do 300 second 
 
 ## ROC curves
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#roc-curves" data-from="Pick one positive and one negative at random" data-to="a tie counting as half.">What does AUC measure?</p>
+</aside>
+
 Sometimes we have to compare models before anyone has settled on a threshold, or the threshold will change from one clinic to the next. Then it's useful to look at all of them together.
 
 For each threshold, we track two rates. The **true positive rate** is recall under another name. The **false positive rate** is the share of negatives that got flagged.
@@ -179,7 +203,11 @@ Slide the threshold down from 1 to 0 and both rates climb from 0 to 1. The path 
 
 A good model catches most of the sick people before it starts flagging many healthy ones, so its curve bends toward the top left corner. Scores handed out at random would flag both groups at the same rate and follow the diagonal. Going from a threshold of 0.2 to 0.05 raises recall from 74% to 92% here. It also raises the false positive rate from 8% to 27%.
 
-The area under the curve, or **AUC**, sums up the whole thing in one number. It's 1 for perfect ordering and about 0.5 for random scores. It also has a simple meaning. Pick one positive and one negative at random, and the AUC is the probability that the model gives the positive the higher score, with a tie counting as half.
+The area under the curve, or **AUC**, sums up the whole thing in one number. It's 1 when every positive scores higher than every negative, and about 0.5 for random scores. It also has a simple meaning. Pick one positive and one negative at random, and the AUC is the probability that the model gives the positive the higher score, with a tie counting as half. Writing $s_+$ and $s_-$ for the two scores,
+
+$$
+\text{AUC} = P(s_+ > s_-) + \tfrac{1}{2} P(s_+ = s_-)
+$$
 
 With a short list you can check every pair. Say three spam emails score 0.9, 0.6 and 0.3, and four normal ones score 0.7, 0.4, 0.2 and 0.1. That makes 12 pairs. The 0.9 beats all four normal emails, the 0.6 beats three and the 0.3 beats two. Nine wins out of 12 is an AUC of 0.75.
 
@@ -188,7 +216,7 @@ AUC only looks at order. Squash every score into the range from 0.50 to 0.51 and
 ## Precision-recall curves
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves" data-from="Recall is measured among the sick" data-to="a few true alarms get buried under them.">How can a model keep the same ROC curve and lose most of its precision?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#precision-recall-curves" data-from="Recall is measured among the sick" data-to="a few true alarms get buried under them.">Why use a precision-recall curve instead of a ROC curve when positives are rare?</p>
 </aside>
 
 When positives are rare, a small false positive rate can still mean a flood of false alarms. The ROC curve doesn't show this, because each of its rates is worked out inside one group and neither knows how big the other group is.
@@ -210,12 +238,18 @@ Use this curve when positives are rare and someone has to act on each alarm. Jus
 ## Calibration
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#calibration" data-from="The two forecasters put the days in exactly the same order" data-to="you'd plan your week around the first">Can two models have the same AUC when only one of them gives believable probabilities?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#calibration" data-from="The two forecasters put the days in exactly the same order" data-to="you&#x27;d plan your week around the first">Can a model rank cases well and still give poor probabilities?</p>
 </aside>
 
-A model can rank cases well and still give probabilities that mean very little. That's fine if all you need is the order. It's a problem once the numbers go into a decision, like the [cost formula](#threshold-selection), where 5% has to mean 5%.
+A model can put cases in the right order and still give probabilities that are far too high or too low. That's fine if all you need is the order. It's a problem once the numbers go into a decision, like the [cost formula](#threshold-selection), where 5% has to mean 5%.
 
-Probabilities are **calibrated** when they match how often things happen. Collect all the days when a forecaster said 30%, and it should have rained on about 30% of them. One rainy day can't show that a 30% forecast was wrong. You need a lot of days.
+Probabilities are **calibrated** when they match how often things happen. If $\hat{p}$ is the predicted probability, then for every value $p$ we want
+
+$$
+P(\text{yes} \mid \hat{p} = p) = p
+$$
+
+Collect all the days when a forecaster said 30%, and it should have rained on about 30% of them. One rainy day can't show that a 30% forecast was wrong. You need a lot of days.
 
 A **reliability diagram** does this check for the whole range. We group the forecasts into bins, such as 0 to 10% and 10 to 20%, and compare the average forecast in each bin with how often it rained. To try it, we simulated 5,000 days and two forecasters. One is careful, and the other takes the careful forecasts and pushes them toward 0 or 1.
 
@@ -225,16 +259,22 @@ The careful forecaster stays close to the diagonal. In the overconfident one's t
 
 The two forecasters put the days in exactly the same order, so they have the same AUC, 0.78. They even have the same accuracy at a threshold of 0.5, since pushing a forecast toward the ends never moves it across the middle. Neither number separates them, and still you'd plan your week around the first.
 
-Two scores do react to this. One is [cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy). The other is the **Brier score**, which is the average squared gap between the probability and what happened, written as 1 or 0. Lower is better. The careful forecaster gets 0.183, and the overconfident one gets 0.206. On the Brier score, both beat someone who says 38% every day, the overall share of rainy days in our data. That person scores 0.236.
+Two other scores do get worse when the probabilities are off, because they're computed from the probabilities themselves. One is [cross entropy](/tutorials/machine-learning-basics/logistic-regression/#cross-entropy). The other is the **Brier score**, which is the average squared gap between the probability and what happened, written as 1 or 0.
+
+$$
+\text{Brier score} = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{p}^{(i)} - y^{(i)} \right)^2
+$$
+
+Lower is better. The careful forecaster gets 0.183, and the overconfident one gets 0.206. On the Brier score, both beat someone who says 38% every day, the overall share of rainy days in our data. That person scores 0.236.
 
 Oddly, always saying 38% is calibrated. It's also useless for deciding when to carry an umbrella. Good forecasts need to be calibrated and also to differ from day to day.
 
-A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, and it can go out of date. If the disease becomes rarer, as it did in our [screening example](#precision-recall-curves), people who score 0.2 will be sick much less than 20% of the time.
+A badly calibrated model can often be repaired without retraining it. **Platt scaling** takes the model's scores on held-out data and fits a one-feature logistic regression that turns them into better probabilities. It can't fix a poor ranking, because the new probabilities normally keep the cases in the same order. It can also go out of date. If the disease becomes rarer, as it did in our [screening example](#precision-recall-curves), people who score 0.2 will be sick much less than 20% of the time.
 
 ## Percentage errors
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#percentage-errors" data-from="A guess that is too low" data-to="no upper limit.">Why does choosing models by MAPE favor guesses that are too low?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#percentage-errors" data-from="It breaks when a true value is zero" data-to="one that guesses low.">What are the problems with MAPE?</p>
 </aside>
 
 For predicted amounts, [MAE and RMSE](/tutorials/machine-learning-basics/linear-regression/#regression-metrics) are in the units of the label, which makes it hard to average over things of different sizes. Being off by 20 loaves is a bad day for a small bakery and nothing at all for a supermarket chain.
@@ -255,12 +295,18 @@ To see how much, we made up 20,000 days of bakery sales with a median of 100 loa
 
 RMSE picks the mean, 120, and MAE picks the median, 100. We saw the reason for those two when we compared [baselines](/tutorials/machine-learning-basics/learning-from-data/#baselines). MAPE picks 70, and a baker who followed it would run out of bread on 72% of days.
 
-One alternative is to add up all the misses and divide by the total of the true values. This is called **weighted MAPE**, or WAPE. It still reads as a percentage, single small values can't blow it up, and the best constant guess goes back to the median.
+One alternative is to add up all the misses and divide by the total of the true values. This is called **weighted MAPE**, or WAPE.
+
+$$
+\text{WAPE} = \frac{\sum_i \left| y^{(i)} - \hat{y}^{(i)} \right|}{\sum_i \left| y^{(i)} \right|}
+$$
+
+It still reads as a percentage, single small values can't blow it up, and the best constant guess goes back to the median. The total of the true values is the same whatever we guess, so only the absolute errors matter, as with MAE.
 
 ## Quantile predictions
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#quantile-predictions" data-from="Tell each customer the median" data-to="arrive late.">What goes wrong if a delivery app promises its best single guess?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#quantile-predictions" data-from="Tell each customer the median" data-to="nine times out of ten.">When would you predict a quantile instead of an average?</p>
 </aside>
 
 A single number for an amount hides how far off it might be, and some decisions depend on exactly that. Tell each customer the median delivery time and about half of the orders will arrive late. For a promise, you want a time that is long enough nine times out of ten.
@@ -273,27 +319,42 @@ $$
 
 This is the **quantile loss**, also known as pinball loss. With $q = 0.9$, a delivery that takes 10 minutes longer than predicted costs 9, and one that is 10 minutes faster costs 1. The model can lower its bill by predicting longer times, until only about one delivery in ten is later than it said. At that point, adding a minute saves 0.9 on the one late delivery in ten and costs 0.1 on each of the other nine. The two cancel, so there's nothing left to gain. At $q = 0.5$ both directions cost the same and we're back to half the absolute error.
 
-Predicting the 10% and the 90% quantile gives a range that should hold about 80% of the cases, called a **prediction interval**. We fitted straight lines for three quantiles to 1,500 made-up deliveries.
+Two quantiles together give a range. A **prediction interval** is a range that should contain the true value with a chosen probability. For example, the 10% and the 90% quantiles mark a range that should hold about 80% of the cases. We fitted straight lines for three quantiles to 1,500 made-up deliveries.
 
 ![Delivery time quantiles by distance](/images/machine-learning-basics/18e-quantile-predictions.png)
 
 At 2 km the range runs from 19 to 25 minutes, and at 9 km from 43 to 70. Long trips are harder to predict, and the interval says so. The upper part is also wider than the lower one, because a delivery can be very late but not very early.
 
-An interval has two things to check. **Coverage** is the share of new cases that land inside. Ours holds 80.0% of 20,000 new deliveries, as it should. The other is width, since a range from 0 to 500 minutes has excellent coverage and helps nobody. Check coverage on separate groups too. A band with the same width everywhere, as wide as ours is on average, covers 99% of the trips under 3 km and only 64% of those over 8 km.
+An interval has two things to check. **Coverage** is the share of new cases that land inside. Ours holds 80.0% of 20,000 new deliveries, as it should. The other is width, since a range from 0 to 500 minutes has excellent coverage and helps nobody. Check coverage on separate groups too, because a good overall figure can hide a group that is often missed. A band with the same width everywhere, as wide as ours is on average, covers 99% of the trips under 3 km and only 64% of those over 8 km.
 
 ## Ranking metrics
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#ranking-metrics" data-from="A relevant page in tenth place" data-to="as if it weren&#x27;t there.">Why isn't classification accuracy enough for a search engine?</p>
+<p data-answer="/tutorials/machine-learning-basics/evaluation-metrics/#ranking-metrics" data-from="Search engines, shops and video sites" data-to="So ranking metrics take the position of each result into account.">Why does search need its own metrics?</p>
 </aside>
 
-Search engines, shops and video sites answer with an ordered list, and most people only look at the top. A relevant page in tenth place is often as useless as if it weren't there. So these metrics care about position.
+Search engines, shops and video sites answer with an ordered list, and most people only look at the top. A relevant page in tenth place is often as useless as if it weren't there. So ranking metrics take the position of each result into account.
 
-The simplest one cuts the list off. **Precision at k** is the share of the first $k$ results that are relevant, and **recall at k** is the share of all relevant items that made it into the first $k$. Recall at k suits a system whose results are passed on to a second, more careful model, because anything missed at this stage is gone for good.
+The simplest one cuts the list off. **Precision at k** is the share of the first $k$ results that are relevant, and **recall at k** is the share of all relevant items that made it into the first $k$.
 
-Sometimes one good answer is all the user needs. Then we can look at the position of the first relevant result and take one over it. If the first relevant results of three searches are in places 1, 3 and 2, the scores are 1, 1/3 and 1/2. Their average, about 0.61, is the **mean reciprocal rank**, or MRR. Whatever comes after the first hit has no effect on it.
+$$
+\begin{aligned}
+\text{precision@}k &= \frac{\text{relevant results in the first } k}{k} \\[6pt]
+\text{recall@}k &= \frac{\text{relevant results in the first } k}{\text{all relevant items}}
+\end{aligned}
+$$
 
-When results can be more or less relevant, we need something finer. Suppose people have graded each page from 0 for useless to 3 for perfect. **Discounted cumulative gain**, or DCG, adds up the grades and shrinks each one according to its position $i$.
+Recall at k suits a system whose results are passed on to a second, more careful model, because anything missed at this stage is gone for good.
+
+Sometimes one good answer is all the user needs. Then we can look at the position of the first relevant result and take one over it. If the first relevant results of three searches are in places 1, 3 and 2, the scores are 1, 1/3 and 1/2. Their average, about 0.61, is the **mean reciprocal rank**, or MRR. For $Q$ searches,
+
+$$
+\text{MRR} = \frac{1}{Q} \sum_{q=1}^{Q} \frac{1}{\text{rank of the first relevant result for search } q}
+$$
+
+Whatever comes after the first hit has no effect on it.
+
+Precision at k, recall at k and MRR treat every result as either relevant or not. When some relevant pages are better than others, we need a metric that takes that into account. Suppose people have graded each page from 0 for useless to 3 for perfect. **Discounted cumulative gain**, or DCG, adds up the grades and shrinks each one according to its position $i$.
 
 $$
 \text{DCG@}k = \sum_{i=1}^{k} \frac{\text{grade}_i}{\log_2(i + 1)}
@@ -301,7 +362,13 @@ $$
 
 The first grade counts in full, the second counts 63%, and the third counts half. The logarithm is a convention that falls off gently, and it isn't a measurement of how people read. Some versions put $2^{\text{grade}} - 1$ in the numerator instead of the grade, which makes perfect pages count for much more, so scores from two sources may not be comparable.
 
-A search with many good pages can reach a higher DCG than one with few. To put them on the same scale, divide by the DCG of the best possible order of all the graded pages, including any the engine missed. The result is **NDCG**, where N stands for normalized. It's 1 for a perfect order.
+A search with many good pages can reach a higher DCG than one with few. To put them on the same scale, divide by the DCG of the best possible order of all the graded pages, including any the engine missed. The result is **NDCG**, where N stands for normalized.
+
+$$
+\text{NDCG@}k = \frac{\text{DCG@}k}{\text{DCG@}k \text{ of the best possible order}}
+$$
+
+It's 1 for a perfect order.
 
 All of these are computed for each search and then averaged, so a thousand easy searches can hide fifty hopeless ones.
 

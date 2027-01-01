@@ -7,16 +7,16 @@ sidebar:
 lastUpdated: 2026-12-31
 ---
 
-Logistic regression learns where two classes separate, and nothing more. You can ask it whether a message is spam, but it has no idea what a typical spam message contains.
+One way to classify a new case is to ask which class is most likely to have produced it. To decide whether an email is spam, we can learn what spam usually looks like and what normal email usually looks like, then see which description fits better.
 
-We could start from the other end. Describe each class separately, then ask which description fits a new case better. Training becomes very easy, because describing a class mostly means counting and averaging. Adding a new class later is easy too, since the descriptions of the old ones don't change.
+Logistic regression works differently. It learns where two classes separate and never describes either one. When we describe the classes instead, training becomes very easy, because describing a class mostly means counting and averaging. Adding a new class later is easy too, since the descriptions of the old ones don't change.
 
-Two things stand in the way. We need a rule for turning "this looks like something a spammer would write" into a probability of spam, and it's surprisingly easy to get that step wrong. We also need descriptions simple enough to learn from the data we have. **Naive Bayes** handles the second problem with an assumption that is almost never true, and it often works anyway.
+Two things stand in the way. We need a rule for turning "this looks like something a spammer would write" into a probability of spam, and it's surprisingly easy to get that step wrong. We also need descriptions simple enough to learn from the data we have. **Naive Bayes** handles the second problem by assuming that, within each class, the features are unrelated to one another. That's almost never true, but the method often picks the right class anyway.
 
 ## Bayes' rule
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#bayes-rule" data-from="Sick people are so rare here" data-to="swamp the correct alarms.">How can a test that catches 90% of sick people be wrong about most of the people it flags?</p>
+<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#bayes-rule" data-from="Sick people are so rare here" data-to="swamp the correct alarms.">Why can a positive result from a good test still be wrong most of the time?</p>
 </aside>
 
 Data usually tells us how often each class produces some piece of evidence. What we want to know runs the other way. Given the evidence, how likely is each class? The two are easy to mix up, and they can be very far apart.
@@ -35,9 +35,9 @@ $$
 P(\text{sick} \mid +) = \frac{P(+ \mid \text{sick})\, P(\text{sick})}{P(+)} = \frac{0.9 \times 0.01}{0.9 \times 0.01 + 0.05 \times 0.99} \approx 0.154
 $$
 
-The bottom is the overall chance of a positive test. It adds up both ways of getting one, being sick and being healthy.
+The top is the chance of being sick and testing positive. The bottom is the overall chance of a positive test, which adds up both ways of getting one, being sick and being healthy.
 
-What we believed before the test, 1%, is called the **prior**. The 15% we end up with is the **posterior**. In between sits $P(+ \mid \text{sick})$, which says how well the class explains the evidence. It's the same idea as the [likelihood](/tutorials/machine-learning-basics/logistic-regression/#maximum-likelihood) we used for coin flips.
+The **prior** is the probability of a class before we look at the evidence, here 1%. Taking the evidence into account gives the **posterior**, here 15%. The factor $P(+ \mid \text{sick})$ says how well the class explains the evidence. It's the same idea as the [likelihood](/tutorials/machine-learning-basics/logistic-regression/#maximum-likelihood) we used for coin flips.
 
 The prior can matter as much as the test. If you see a doctor because you already have symptoms, and 30% of patients like you have the disease, the same positive result means an 89% chance, since $0.9 \times 0.3 / (0.9 \times 0.3 + 0.05 \times 0.7) \approx 0.89$.
 
@@ -64,7 +64,7 @@ The hard part is $P(x \mid y)$, because a detailed description of a class can ta
 ## Gaussian discriminant analysis
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis" data-from="When both classes use the same covariance" data-to="the boundary can bend.">When does describing classes with bell curves give a straight boundary?</p>
+<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#gaussian-discriminant-analysis" data-from="When both classes use the same covariance" data-to="quadratic discriminant analysis, or QDA.">What is the difference between LDA and QDA?</p>
 </aside>
 
 Measurements can take any value in a range, so we can't just count how often each one turned up. Hardly any value repeats. We need a smooth curve that says which values are common in a class and which are rare, and the usual first choice is the [bell curve](/tutorials/machine-learning-basics/probability-and-statistics/#the-normal-distribution), or **Gaussian**.
@@ -85,19 +85,29 @@ A petal of 5 cm has a density of 0.273 under the versicolor curve and 0.437 unde
 
 That 50-50 prior only reflects how the flowers were collected. In a field where versicolor is four times as common, the two densities are weighted by 0.8 and 0.2. The same petal then has just a 29% chance of being virginica, and the cutoff moves up to 5.18 cm.
 
-With several features, we also have to say how they move together. Flowers with long petals tend to have wide ones. The **covariance matrix** holds the spread of every feature along with a number for each pair that says how strongly the two rise and fall together. In a plot of two features, it makes the bell's outline an ellipse that can stretch and tilt. Fitting one of these bells to each class is called **Gaussian discriminant analysis**.
+With several features, we also have to say how they move together. Flowers with long petals tend to have wide ones. The **covariance matrix** holds the spread of every feature along with a number for each pair that says how strongly the two rise and fall together. In a plot of two features, it makes the bell's outline an ellipse that can stretch and tilt. **Gaussian discriminant analysis** fits one of these bells to each class and then uses Bayes' rule to pick the class. With $d$ features, $\mu$ is now a list of means and $\Sigma$ is the covariance matrix, and the density is
+
+$$
+P(x \mid y) = \frac{1}{(2\pi)^{d/2} \, |\Sigma|^{1/2}} \exp\left( -\tfrac{1}{2} (x - \mu)^\top \Sigma^{-1} (x - \mu) \right)
+$$
+
+This has the same form as the one-feature version, with $\Sigma$ in place of $\sigma^2$. The fraction in front, which contains the determinant $|\Sigma|$, keeps the total probability at 1.
 
 ![Boundaries from two kinds of covariance](/images/machine-learning-basics/18f-shared-and-separate-covariances.png)
 
-To compare two classes, we can subtract the logs of their densities. Each log has a squared term in it, which is where a curve would come from. When both classes use the same covariance, those squared terms are identical and cancel, so the boundary is a straight line. That version is called **linear discriminant analysis**, or LDA. Give each class its own covariance and the boundary can bend. People call that one quadratic discriminant analysis, or QDA.
+The boundary is where both classes are equally likely. To find it, we can subtract the logs of their densities. Each log has a squared term in it, which is where a curve would come from. When both classes use the same covariance, those squared terms are identical and cancel, so the boundary is a straight line, as in the left panel. That version is called **linear discriminant analysis**, or LDA. Give each class its own covariance and the boundary can bend, as it does on the right. People call that one quadratic discriminant analysis, or QDA.
 
 In [cross validation](/tutorials/machine-learning-basics/generalization/#cross-validation), the straight line gets 93.9% of the flowers right and the curved one 95.5%. On 100 flowers that's a difference of one or two, which could easily be luck. QDA has more numbers to estimate, which makes it the riskier choice when data is short. And either one can go wrong when the values don't look like a bell at all, as with incomes, where a few people earn far more than everybody else.
 
 ## The independence assumption
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#the-independence-assumption" data-from="The assumption says that once you know" data-to="the reason the method is called naive">What does naive Bayes assume, and why is that called naive?</p>
+</aside>
+
 Describing how every feature moves with every other one gets expensive fast. With 100 features, a covariance matrix has 5,050 different numbers in it, and each class may need its own. Yes-or-no features are worse. Twenty of them can combine in over a million ways, and a full description needs a probability for each combination. Most of those you'd never see even once in the training data.
 
-Naive Bayes gets out of this by assuming that, within a class, the features have nothing to do with each other. The probability of the whole example is then a product with one factor per feature.
+Naive Bayes gets out of this by assuming that, within a class, the features are **independent**, which means that knowing one tells you nothing about the others. The probability of the whole example is then a product with one factor per feature.
 
 $$
 P(x \mid y) = P(x_1 \mid y)\, P(x_2 \mid y) \cdots P(x_d \mid y) = \prod_{j=1}^{d} P(x_j \mid y)
@@ -111,7 +121,7 @@ Flowers break the assumption too. Within each species, longer sepals come with l
 
 ![Naive Bayes on two related measurements](/images/machine-learning-basics/18f-independence-on-iris.png)
 
-Naive Bayes can't tilt its ellipses, so it expects flowers in corners where there are none. The boundary ends up sloping the wrong way, and accuracy in cross validation drops from 93.7% to 86.0%. We picked these two measurements because they make it look bad. Still, 86% is a lot better than guessing. To pick the right class, the model only needs the right class to come out ahead, and that can happen even when the description is badly wrong.
+Naive Bayes can't tilt its ellipses, because a tilt would mean that the two features rise and fall together. So in the right panel it expects flowers in corners where there are none. The boundary ends up sloping the wrong way, and accuracy in cross validation drops from 93.7% to 86.0%. We picked these two measurements because they make it look bad. Still, 86% is a lot better than guessing. To pick the right class, the model only needs the right class to come out ahead, and that can happen even when the description is badly wrong.
 
 ## Word count models
 
@@ -134,7 +144,7 @@ For two classes, subtract one score from the other. Each word then adds a fixed 
 ## Additive smoothing
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#additive-smoothing" data-from="A single zero wipes out the whole product" data-to="however strong the other evidence is.">What happens when an email contains a word the model never saw in spam?</p>
+<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#additive-smoothing" data-from="A single zero wipes out the whole product" data-to="happens to lack.">Why does naive Bayes need smoothing?</p>
 </aside>
 
 Plain counting goes wrong when a word is missing from the examples. A word that never showed up in the spam we collected gets a probability of zero, as if no spammer could ever use it. All we really know is that we haven't seen it yet.
@@ -147,9 +157,9 @@ $$
 P(\text{word } j \mid y) = \frac{c_j + \alpha}{N + \alpha V}
 $$
 
-The bottom grows by $\alpha V$ because we've added $\alpha$ for each of the $V$ words, and that keeps the probabilities adding up to 1. With $\alpha = 1$ this is often called Laplace smoothing. In a large vocabulary that can be too much, because all those pretend words start to outnumber the real ones. People often try smaller values and choose one on [validation data](/tutorials/machine-learning-basics/generalization/#validation-sets). The Bernoulli model uses a slightly different formula, since it counts emails instead of words.
+The bottom grows by $\alpha V$ because we've added $\alpha$ for each of the $V$ words, and that keeps the probabilities adding up to 1. With $\alpha = 1$ this is often called Laplace smoothing. In a large vocabulary that can be too much, because all those pretend words start to outnumber the real ones. People often try smaller values and choose one on [validation data](/tutorials/machine-learning-basics/generalization/#validation-sets). The Bernoulli model counts emails instead of words. It adds $\alpha$ to the number of emails that contain the word and divides by the number of emails plus $2\alpha$, because each word has two outcomes, present or absent.
 
-Smoothing matters most for rare words. Adding 1 to a count of 5,000 changes almost nothing, while going from 0 to 1 turns "impossible" into "unlikely". A word that appears in neither class is usually just skipped.
+Smoothing matters most for rare words. Adding 1 to a count of 5,000 changes almost nothing, while going from 0 to 1 turns "impossible" into "unlikely". A word that appears in neither class is usually just skipped, because the training data can't say which class it points to.
 
 Everything a small filter needs to know fits in one table. We made up ten training emails with a vocabulary of five words. Four of the emails are spam and six are normal, so the priors are 0.4 and 0.6. The table counts how often each word appears.
 
@@ -207,7 +217,7 @@ You may hear that lasso believes many weights are exactly zero. The Laplace prio
 ## Overconfident probabilities
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#overconfident-probabilities" data-from="Counting the same evidence again" data-to="pushes the probability further toward the side it was already on.">Why can naive Bayes pick the right class and still give a poor probability?</p>
+<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#overconfident-probabilities" data-from="Features that say the same thing should count once." data-to="pushes the probability further toward the side it was already on.">Why are naive Bayes probabilities often too close to 0 or 1?</p>
 </aside>
 
 Features that say the same thing should count once. Naive Bayes can't tell that they're related, so it treats each one as fresh evidence and ends up far too sure of its answer.
@@ -221,7 +231,7 @@ It's like hearing a rumor from five friends who all got it from the same person.
 | 3 | 98.5% | 80% |
 | 5 | 99.9% | 80% |
 
-Counting the same evidence again usually pushes the probability further toward the side it was already on. The predicted class often survives, and so does much of the ranking. Problems start when the repeated evidence points one way and several separate clues point the other. Then the phrase can outvote them.
+Counting the same evidence again usually pushes the probability further toward the side it was already on. The predicted class and much of the ranking often stay the same. Problems start when the repeated evidence points one way and several separate clues point the other. Counted several times, the phrase can then outweigh those clues and change the predicted class.
 
 We can see this on images, where neighboring pixels tend to be dark together. We took the [handwritten digits](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5, kept only the 3s and the 8s, and turned each pixel into "ink" or "no ink". A Bernoulli naive Bayes and a logistic regression were both scored by cross validation on the 357 images.
 
@@ -234,13 +244,17 @@ We can see this on images, where neighboring pixels tend to be dark together. We
 
 Judged by accuracy or [AUC](/tutorials/machine-learning-basics/evaluation-metrics/#roc-curves), they're nearly the same. But on one of its 14 mistakes, naive Bayes was 99.996% sure. If it meant that, it would be wrong about once in 25,000 such cases, and it had only 357 images to go wrong on.
 
-So use the ranking if you like, and be suspicious of the probability. If a decision depends on the number itself, [check the calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) on held-out data first. Platt scaling can repair a lot of this.
+So use the ranking if you like, and be suspicious of the probability. If a decision depends on the number itself, [check the calibration](/tutorials/machine-learning-basics/evaluation-metrics/#calibration) on held-out data first. Platt scaling, described in the same section, can often make the probabilities less extreme.
 
 ## Generative and discriminative models
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/naive-bayes/#generative-and-discriminative-models" data-from="Models that go straight for" data-to="that won&#x27;t go away.">What is the difference between a generative and a discriminative model?</p>
+</aside>
+
 Naive Bayes and logistic regression can end up with the same kind of linear score, and still they often disagree, because they choose the weights for different reasons. Naive Bayes sets a word's weight from how often it turns up in each class, without checking which words turn up together. Logistic regression adjusts all its weights together, until the predicted labels fit as well as possible. When two words always appear together, it can split the credit between them.
 
-Models that go straight for $P(y \mid x)$, as logistic regression does, are called **discriminative**. They assume less about the data, and in return they usually need more of it before they settle down. A generative model's assumptions make up for having few examples. That's a good deal while the assumptions are roughly right. Once there's plenty of data, a wrong assumption is just a source of error that won't go away.
+Models that go straight for $P(y \mid x)$, as logistic regression does, are called **discriminative**. They assume less about the data, and in return they usually need more of it before they settle down. A generative model's assumptions leave less to learn from the data, so it can do well with few examples. That works while the assumptions are roughly right. Once there's plenty of data, a wrong assumption is just a source of error that won't go away.
 
 The table sums up the difference.
 
@@ -255,9 +269,9 @@ To test this, we made up emails from a vocabulary of 100 words. In the first ver
 
 ![Naive Bayes and logistic regression as data grows](/images/machine-learning-basics/18f-error-by-training-size.png)
 
-With independent words, naive Bayes learns fastest. After 250 emails its error is 19.8%, against 26.3% for logistic regression without much of a penalty. All three end up around 16%. The tuned penalty closes most of that early gap, with 21.4% at 250 emails. Holding the weights down is another way to cope with too few examples.
+In the left panel, where the words are independent, naive Bayes learns fastest. After 250 emails its error is 19.8%, against 26.3% for logistic regression without much of a penalty. All three end up around 16%. The tuned penalty closes most of that early gap, with 21.4% at 250 emails. Holding the weights down is another way to cope with too few examples.
 
-Once the words come in phrases, the tuned logistic regression is ahead at every size we tried. With 4,000 emails its error is 13.4%, and naive Bayes is at 14.8%. More emails don't cure that, because it goes on counting each phrase several times over. The two panels are separate problems of different difficulty, so their error rates can't be compared with each other.
+In the right panel, where some words come in phrases, the tuned logistic regression is ahead at every size we tried. With 4,000 emails its error is 13.4%, and naive Bayes is at 14.8%. More emails don't cure that, because it goes on counting each phrase several times over. The two panels are separate problems of different difficulty, so their error rates can't be compared with each other.
 
 Real data doesn't always give naive Bayes its early lead. When we trained on just ten of the 3s and 8s, the two models were level, at about 9.5% error. With 200 images, logistic regression was down to 2.6% and naive Bayes had stopped at 4.4%.
 

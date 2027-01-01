@@ -1,15 +1,17 @@
 ---
 title: "Machine Learning Fundamentals"
-description: "The core ideas of a first machine learning course, explained in plain language with examples small enough to work by hand."
+description: "The core ideas of machine learning, explained in plain language with examples small enough to work by hand."
 sidebar:
   order: 0
   label: "Overview"
 lastUpdated: 2026-12-31
 ---
 
-Some problems are hard to solve by writing down rules. Most of us can read a messy handwritten 7 at a glance, but it's surprisingly difficult to spell out how we do it. Machine learning takes another route and lets a program work out the pattern from past examples.
+**Machine learning** is a way of building programs that learn how to do a task from data. In traditional programming, a person works out the rules and writes them as code. That's the right choice when the rules are known, as in converting miles to kilometers.
 
-This tutorial covers the core ideas of a first machine learning course. It explains how a model learns from data, how to tell whether it learned anything useful, and how the common methods differ. That second question gets a lot of attention here, because a model can look great on the data it was trained on and still fail on anything new.
+For many useful tasks, though, nobody can write down rules that work well enough. Most of us can read a messy handwritten 7 at a glance, but we couldn't list every way people draw one. With machine learning, we collect many images of handwritten digits, each marked with the correct number, and the computer finds the patterns that tell the digits apart. What it learns is called a **model**, and we can use it to read digits it has never seen. The same approach can filter spam, predict house prices, recommend movies and detect credit card fraud.
+
+This tutorial introduces the core ideas of machine learning, built around three questions. The first is how a model learns from data. Once you know what happens during training, it's easier to see what a model can pick up and why it sometimes goes wrong. We also need to tell whether it learned anything useful, because a model can look great on the data it was trained on and still fail on anything new. The last question is how the common methods differ. Each one makes its own assumptions about the data, so a method that works well on one problem can do poorly on another.
 
 We start with a little probability, then make some simple predictions and see how to test them. From there we go through the classic methods, including linear models, decision trees and clustering, and look at when each one is a good choice. The last chapter is about neural networks, which are also where [Deep Learning Fundamentals](/tutorials/deep-learning-fundamentals/) and [LLM Fundamentals](/tutorials/llm-fundamentals/) pick up.
 

@@ -7,7 +7,7 @@ sidebar:
 lastUpdated: 2026-12-29
 ---
 
-Many useful predictions depend on patterns that nobody can fully spell out. People pick them up from experience, by seeing enough past cases to judge a new one. Machine learning gives a program a way to do the same with data.
+Machine learning makes predictions about new cases by learning from old ones. If we know the size, age and rent of many apartments, we can use them to predict the rent of another one, without anyone having to work out a pricing formula first.
 
 Before a program can learn this way, we have to decide what to record about each case, what makes two cases similar, and how to score a wrong prediction. Then we have to find out whether it does well on cases it has never seen. A program can get every old case right just by memorizing the answers, so only new cases show whether it has learned anything.
 
@@ -40,21 +40,21 @@ Before a program can learn from past cases, each case has to be written down in 
 
 Each row is one **example**. The columns we use to make a prediction, here size and age, are called **features**. The column we want to predict is the **label**, or target.
 
-In formulas, $x$ stands for the features of one example and $y$ for its label. Apartment A has $x = (740, 45)$ and $y = 1500$. A prediction gets a hat, so $\hat{y}$ is our guess at $y$. A **model** is whatever turns $x$ into $\hat{y}$.
+In formulas, $x$ stands for the features of one example and $y$ for its label. Apartment A has $x = (740, 45)$ and $y = 1500$. A prediction gets a hat, so $\hat{y}$ is our guess at $y$. A **model** is a function that turns $x$ into $\hat{y}$, which we can write as $\hat{y} = f(x)$.
 
-Someone has to choose the features, and the choice matters a lot. A and B are about the same size as C, yet they rent for hundreds of dollars less. Size can't explain that gap, but age gives a likely reason. A and B are at least 40 years old, while C is only 8. Plenty of other things affect the rent and aren't in the table at all, such as a nice view or a noisy bar downstairs. That's why two apartments of the same size and age can still rent for different amounts.
+Someone has to choose the features, and the model can only use what they record. A and B are about the same size as C, yet they rent for hundreds of dollars less. Size can't explain that gap, but age gives a likely reason. A and B are at least 40 years old, while C is only 8. Plenty of other things affect the rent and aren't in the table at all, such as a nice view or a noisy bar downstairs. That's why two apartments of the same size and age can still rent for different amounts.
 
 A feature is also no use if we won't know its value when we need the prediction. The number of days a listing stayed online might say a lot about the rent, but for a new listing that number doesn't exist yet.
 
 ## Types of learning
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#types-of-learning" data-from="A label can be a number and still name a category." data-to="so this is classification.">Is predicting a postal code from a photo of an envelope a regression problem?</p>
+<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#types-of-learning" data-from="Learning from them is called" data-to="with no right answers to learn from.">What is the difference between supervised and unsupervised learning?</p>
 </aside>
 
 Learning problems differ in what the program has to learn from. Often we already have labels for our old cases, like the rents in the [rent table](#rent-table). Learning from them is called **supervised learning**.
 
-There are two main kinds of supervised learning. In **regression**, the model predicts an amount, so a guess can be close or far off. Rent is one example, and so is tomorrow's temperature or the number of minutes a delivery will take. **Classification** means picking a category from a fixed list. A spam filter chooses between spam and not spam, and a photo app might decide whether a picture shows a cat, a dog or a rabbit.
+There are two main kinds of supervised learning. In **regression**, the model predicts an amount, so a guess can be close or far off. Examples include the rent of an apartment, tomorrow's temperature and the number of minutes a delivery will take. **Classification** means picking a category from a fixed list. A spam filter chooses between spam and not spam, and a photo app might decide whether a picture shows a cat, a dog or a rabbit.
 
 A label can be a number and still name a category. The postal code 90211 comes right after 90210, but it isn't "one more" of anything, and a guess that lands between two codes is useless. The digits are names for places, so this is classification.
 
@@ -64,7 +64,7 @@ The most common kind is **clustering**, which puts similar cases into the same g
 
 ![Three types of learning problem](/images/machine-learning-basics/18a-types-of-learning.png)
 
-In the first plot, the line gives a predicted rent for any size. The line in the second plot separates the messages that look like spam from the ones that don't.
+The first plot in the figure shows regression, where the line gives a predicted rent for any size. The second shows classification, and its line separates the messages that look like spam from the ones that don't.
 
 Three groups look obvious in the last plot because we made the data that way. With real customers, two people could reasonably disagree about how many there are, and there'd be no answer key to settle it.
 
@@ -88,6 +88,10 @@ The rest of this chapter stays with supervised learning, and with regression in 
 
 ## Nearest neighbors
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#nearest-neighbors" data-from="Most methods have a" data-to="millions of rows.">Why is k-nearest neighbors cheap to train but slow to predict?</p>
+</aside>
+
 If similar cases tend to have similar answers, we can predict a new case by looking up old ones. The **nearest neighbors** method finds the few examples closest to the new one and averages their labels. In classification the labels are categories, which can't be averaged, so the neighbors vote and the new case gets the most common label among them. For example, if three of the five emails most similar to a new one are spam, we predict that the new one is spam too.
 
 The number of examples we look up is written $k$, which is why the method is often called k-nearest neighbors, or KNN. The prediction is
@@ -106,7 +110,7 @@ $$
 
 where $x_1$ is the size and $x_2$ is the age. A third feature would add a third squared difference under the root.
 
-Most methods study the examples ahead of time and adjust themselves to fit, which is called **training**. KNN skips that part. It keeps the table and does all the work when a question comes in. That makes it easy to set up, but it can get slow when the table has millions of rows. The next chapter goes the other way and squeezes the whole table into a few numbers.
+Most methods have a **training** step, where they go through the examples ahead of time and adjust themselves to fit. KNN skips that step. It keeps the table and does all the work when a question comes in. That makes it easy to set up, but each prediction has to measure the distance to every stored example, which gets slow when the table has millions of rows. The next chapter goes the other way and squeezes the whole table into a few numbers.
 
 Let's use the [rent table](#rent-table) to price an apartment that isn't in it. Ours has 750 square feet and is 5 years old. We'll take $k = 3$ and look only at size to begin with. The three closest are A with 740 square feet, B with 760 and C with 700. They rent for \$1,500, \$1,600 and \$2,000, so our prediction is the average, \$1,700.
 
@@ -115,7 +119,7 @@ That guess is probably too low, because A and B are 45 and 40 years old and ours
 ## Feature scaling
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#feature-scaling" data-from="Distance adds up differences" data-to="the feature whose values are more spread out usually wins.">Why can adding a useful feature leave a nearest neighbor prediction unchanged?</p>
+<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#feature-scaling" data-from="Distance adds up differences" data-to="the feature whose values are more spread out usually wins.">Why do distance-based methods need feature scaling?</p>
 </aside>
 
 Distance adds up differences without knowing what the numbers mean or what units they're in. A gap of 40 square feet and a gap of 40 years count the same, even though the first is the size of a large closet and the second is most of a building's life. The units we happen to choose matter too. If we recorded age in months, every age gap would become 12 times larger and age would suddenly count for much more, though nothing about the apartments has changed.
@@ -130,7 +134,13 @@ $$
 
 D is exactly as old as ours and 60 square feet larger, so its distance is 60. By this measure, 35 years matter less than 60 square feet, about the size of a small bathroom. B still counts as closer than D. The three nearest are A, B and C again, and the prediction stays at \$1,700. We gave the model a useful feature and it made no difference.
 
-**Feature scaling** puts the features on a similar footing before we measure anything. One simple way is to divide each feature by its range in the table. Sizes run from 500 to 1,000, a range of 500. Ages run from 5 to 45, a range of 40. B's 10 square feet now count as $10/500 = 0.02$, and its 35 years count as $35/40 = 0.875$. The distance formula stays the same, and it gives B a distance of about 0.88. Here is what happens to all six.
+**Feature scaling** puts the features on a similar footing before we measure anything. One simple way is to divide each feature by its range, the largest value in the table minus the smallest. A gap between two apartments then becomes a fraction of that range, whatever units we started with.
+
+$$
+x_{\text{scaled}} = \frac{x}{x_{\max} - x_{\min}}
+$$
+
+Sizes run from 500 to 1,000, a range of 500. Ages run from 5 to 45, a range of 40. B's 10 square feet now count as $10/500 = 0.02$, and its 35 years count as $35/40 = 0.875$. The distance formula stays the same, and it gives B a distance of about 0.88. Here is what happens to all six.
 
 | Apartment | Distance in raw units | Distance after scaling |
 | --- | --- | --- |
@@ -145,7 +155,7 @@ D is exactly as old as ours and 60 square feet larger, so its distance is 60. By
 
 The nearest three are now D, C and E, and their average rent is \$1,900. A and B have dropped to the bottom because of their age. E is a bit of a stretch, since it is much smaller than ours. With only six rows, the third neighbor often won't be a great match.
 
-Another common choice is **standardization**, which subtracts a feature's mean and divides by its [standard deviation](/tutorials/machine-learning-basics/probability-and-statistics/#variance-and-standard-deviation). In a table with hundreds of rows, one 6,000-square-foot penthouse throws it off less than it throws off the range. Either way, scaling is a decision about what counts as similar. Dividing by the range says that the full spread in age matters as much as the full spread in size, and that may or may not be true of rents in your city.
+Another common choice is **standardization**, which subtracts a feature's mean and divides by its [standard deviation](/tutorials/machine-learning-basics/probability-and-statistics/#variance-and-standard-deviation). In a table with hundreds of rows, one 6,000-square-foot penthouse changes the standard deviation less than it changes the range, because the standard deviation uses every row and the range uses only the two most extreme ones. Either way, scaling is a decision about what counts as similar. Dividing by the range says that the full spread in age matters as much as the full spread in size, and that may or may not be true of rents in your city.
 
 The whole method fits in a few lines of NumPy.
 
@@ -167,9 +177,13 @@ feature_range = X.max(axis=0) - X.min(axis=0)       # [500, 40]
 print(knn_predict(X / feature_range, y, new / feature_range, k=3))  # 1900.0
 ```
 
-Our apartment is divided by the same ranges as the ones in the table. If it had its own scaling, the distances would mean nothing.
+Our apartment is divided by the same ranges as the ones in the table. If it were divided by something else, the same size would turn into two different numbers and the distances would mean nothing.
 
 ## Loss functions
+
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#loss-functions" data-from="The two disagree most about large misses." data-to="every extra minute costs about the same.">When would you choose absolute error over squared error?</p>
+</aside>
 
 To say that one model is better than another, we need to put a number on how wrong a prediction is. A **loss function** does this. It takes the prediction and the true label and returns a penalty, with zero for a perfect guess.
 
@@ -179,25 +193,23 @@ $$
 \text{absolute error} = |y - \hat{y}| \qquad \text{squared error} = (y - \hat{y})^2
 $$
 
-The two disagree most about large misses. For example, suppose one rent prediction is off by \$100 and another by \$300. By absolute error the second mistake is three times as bad. Square the misses, though, and it's nine times as bad, 90,000 against 10,000. A model trained on squared error will try hard to avoid a few huge misses, even if that makes many of its ordinary predictions slightly worse.
+The two disagree most about large misses. For example, suppose one rent prediction is off by \$100 and another by \$300. By absolute error the second mistake is three times as bad. Square the misses, though, and it's nine times as bad, 90,000 against 10,000. Training on squared error therefore favors a model that avoids a few huge misses, even if many of its ordinary predictions get slightly worse.
 
-Which one is right depends on what a mistake costs you. Being an hour late might be far worse than being ten minutes late six times, say because you miss a flight. Squared error is closer to how you'd feel about that. Absolute error makes more sense when every extra minute costs about the same.
+Which one is right depends on what a mistake costs you. Being an hour late might be far worse than being ten minutes late six times, say because you miss a flight. Squared error fits that case, because one 60-minute delay counts as 3,600 and six 10-minute delays add up to only 600. Absolute error makes more sense when every extra minute costs about the same.
 
 Classification needs something else, because "spam" minus "not spam" means nothing. The simplest choice is to count 1 for a wrong answer and 0 for a right one. Averaged over many emails, that gives the share the model got wrong.
 
 ## Baselines
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#baselines" data-from="An average error of $150 a month" data-to="has learned very little.">Is an average error of $150 good?</p>
+<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#baselines" data-from="An error means little until" data-to="has learned very little.">Why should you compare a model with a simple baseline?</p>
 </aside>
 
 An error means little until there is something to compare it with. An average error of \$150 a month sounds decent. If you could get \$155 by quoting the same rent for every apartment in the city, though, your model has learned very little.
 
-A **baseline** is a simple prediction that a real model ought to beat. With rents, that usually means ignoring the features and predicting the same number every time. A spam filter has an even lazier option, which is to call every email fine. If 95% of them are, it's already right 95% of the time.
+A **baseline** is a simple prediction that a real model ought to beat. With rents, that usually means ignoring the features and predicting the same number every time. For a spam filter, the baseline can be to call every email fine. If 95% of them are, that's already right 95% of the time.
 
-Predicting one number for everything still leaves the question of which number, and that depends on the loss.
-
-The mean and the median are the two natural candidates for a single guess, and each one suits a different loss. Say a restaurant's last three deliveries took 20, 25 and 60 minutes, and its app shows every customer the same estimate. The mean is 35 minutes and has the lowest squared error. The median is 25, and it has the lowest absolute error.
+When the baseline is one number for every case, the best number depends on the loss. The mean suits squared error, and the median suits absolute error. Say a restaurant's last three deliveries took 20, 25 and 60 minutes, and its app shows every customer the same estimate. The mean is 35 minutes and has the lowest squared error. The median is 25, and it has the lowest absolute error.
 
 ![Best constant prediction under two losses](/images/machine-learning-basics/18a-best-constant-predictions.png)
 
@@ -206,14 +218,20 @@ The same thing happens with any list of numbers. No single guess has a lower squ
 ## Training and test sets
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets" data-from="Its nearest neighbor is itself" data-to="the error is zero.">Why does a nearest neighbor model with k = 1 get a perfect score on its own training data?</p>
+<p data-answer="/tutorials/machine-learning-basics/learning-from-data/#training-and-test-sets" data-from="Checking it on the examples it learned from" data-to="the error is zero.">Why can&#x27;t you judge a model by its training error?</p>
 </aside>
 
 We want a model that does well on cases it hasn't seen. Checking it on the examples it learned from can't tell us that, because it may simply remember them.
 
 A model that only memorizes can look perfect. Nearest neighbors with $k = 1$ does exactly that. Ask it about apartment A, which is already in the table. Its nearest neighbor is itself, so the model reads back A's own rent and the error is zero. The same goes for every other row, as long as no two apartments with the same features have different rents.
 
-To find out how it does on new cases, we hide some of the data. The examples the model learns from are the **training set**. The ones we hold back are the **test set**, and the model sees them only when we want to know how good it is. When training error is far below test error, the model has probably memorized much of its training data.
+To find out how it does on new cases, we hide some of the data. The examples the model learns from are the **training set**. The ones we hold back are the **test set**, and the model sees them only when we want to know how good it is. Training error and test error use the same formula, the average loss over $n$ examples, and differ only in which examples go into it:
+
+$$
+\text{error} = \frac{1}{n} \sum_{i=1}^{n} \text{loss}\left(y_i, \hat{y}_i\right)
+$$
+
+When training error is far below test error, the model has probably memorized much of its training data.
 
 The gap between the two errors is easier to see with more data, so we made up 200 apartments. Rent rises with size, and then a random amount is added or taken away, standing in for everything size doesn't tell us. The model learns from 150 apartments and is tested on the other 50.
 
@@ -231,7 +249,7 @@ Even the best of these models is off by about \$145. We know why, since we added
 
 The split itself needs some care. Shuffling the rows first is usually enough. If the data is sorted by price and you hold back the last quarter, you end up testing on nothing but expensive apartments. When the job is to predict the future, it makes more sense to train on older data and test on newer data. Watch out for apartments listed twice, too. Both copies belong on the same side, or the model gets to peek at the answer.
 
-We also have to be careful with the table we just made, because it makes 12 neighbors look like a good choice. If we pick 12 because it did well on the test set, then the test set helped build the model, and its score is no longer a fair check. Chapter 4 deals with this by setting aside a third group of examples just for making choices.
+We also have to be careful with the table we just made, because it makes 12 neighbors look like a good choice. If we pick 12 because it did well on the test set, some of that good result may be luck with those 50 apartments. The score then tends to look better than the model really is, so it's no longer a fair check. Chapter 4 deals with this by setting aside a third group of examples just for making choices.
 
 ## Key takeaways
 

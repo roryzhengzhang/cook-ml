@@ -16,7 +16,7 @@ A neural network learns the combinations along with the final prediction. It sta
 ## The perceptron
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/neural-networks/#the-perceptron" data-from="With both switches down, the score is just" data-to="so no choice of weights can work.">Why can't one linear score describe a light controlled by two switches?</p>
+<p data-answer="/tutorials/machine-learning-basics/neural-networks/#the-perceptron" data-from="With both switches down, the score is just" data-to="so no choice of weights can work.">Why can&#x27;t a single linear unit learn XOR?</p>
 </aside>
 
 Networks are built from small parts, so it helps to know what one part can and can't do alone. The **perceptron**, from the 1950s, computes the linear score $z = w \cdot x + b$ and answers 1 if the score is above zero and 0 otherwise.
@@ -52,7 +52,7 @@ The light is on when $h_1$ is 1 and $h_2$ is 0. That's easy to write as one more
 
 ![The switch problem before and after a hidden layer](/images/machine-learning-basics/18k-two-switches-and-a-hidden-layer.png)
 
-The final step is still a straight line. It works now because $h_1$ and $h_2$ put both "on" cases in the same spot, where a line can cut them off from the rest. A group of units that all read the same inputs is called a **layer**. This one sits between the input and the output, so it's a **hidden layer**, and a model with at least one of them is a **neural network**.
+The final step, in the right panel, is still a straight line. It works now because $h_1$ and $h_2$ put both "on" cases in the same spot, where a line can cut them off from the rest. A group of units that all read the same inputs is called a **layer**. This one sits between the input and the output, so it's a **hidden layer**, and a model with at least one of them is a **neural network**.
 
 We could have fixed XOR by adding $x_1 x_2$ as [a nonlinear feature](/tutorials/machine-learning-basics/linear-regression/#nonlinear-features), but we'd have to know that the product was the thing to add. In a network, the weights that define $h_1$ and $h_2$ can be learned from examples.
 
@@ -60,12 +60,22 @@ In theory, one layer with enough hidden units can get as close as you like to an
 
 ## Activation functions
 
-Extra layers add nothing if all they do is take weighted sums. When one layer doubles its input and the next triples it, you could have multiplied by six and skipped a layer. Full weight matrices collapse in the same way, so something between the layers has to bend the numbers.
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/neural-networks/#activation-functions" data-from="Extra layers add nothing" data-to="whose graph is not a straight line.">Why does a neural network need nonlinear activation functions?</p>
+</aside>
 
-The function applied to each score before it's passed on is the **activation function**. Our hidden units used a hard jump from 0 to 1. That was fine for weights chosen by hand, but it's useless for [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent). The jump is flat on both sides, so a small change in a weight usually changes nothing and the slope is zero. Three smoother choices are common.
+Extra layers add nothing if all they do is take weighted sums. When one layer doubles its input and the next triples it, you could have multiplied by six and skipped a layer. Full weight matrices collapse in the same way, because $(X W_1) W_2 = X (W_1 W_2)$ and the product $W_1 W_2$ is just one more weight matrix. So between the layers we need a nonlinear function, which is one whose graph is not a straight line.
 
-- **Sigmoid** is the curve from [logistic regression](/tutorials/machine-learning-basics/logistic-regression/#the-sigmoid-function). It squeezes any score into the range from 0 to 1.
-- **Tanh** has the same S shape but runs from −1 to 1, so its outputs can be centered on zero.
+The function applied to each score before it's passed on is the **activation function**, written $\phi$. A unit's output is then
+
+$$
+h = \phi(z), \qquad z = w \cdot x + b
+$$
+
+Our hidden units used a hard jump from 0 to 1. That was fine for weights chosen by hand, but it's useless for [gradient descent](/tutorials/machine-learning-basics/linear-regression/#gradient-descent). The jump is flat on both sides, so a small change in a weight usually changes nothing and the slope is zero. Three smoother choices are common.
+
+- **Sigmoid** is the curve from [logistic regression](/tutorials/machine-learning-basics/logistic-regression/#the-sigmoid-function). It squeezes any score into the range from 0 to 1, with $\sigma(z) = 1 / (1 + e^{-z})$.
+- **Tanh** has the same S shape but runs from −1 to 1, so its outputs can be centered on zero. Its formula is $(e^z - e^{-z}) / (e^z + e^{-z})$.
 - **ReLU**, short for rectified linear unit, is $\max(0, z)$. Positive scores pass through untouched and negative ones become zero.
 
 ![Three activation functions and their slopes](/images/machine-learning-basics/18k-activation-functions.png)
@@ -97,7 +107,7 @@ The shapes have to line up from one step to the next. Say we process 50 images o
 ## Backpropagation
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/neural-networks/#backpropagation" data-from="We could nudge each weight a little" data-to="about as much work as the forward pass.">Why not find each weight's slope by nudging it and measuring the loss again?</p>
+<p data-answer="/tutorials/machine-learning-basics/neural-networks/#backpropagation" data-from="We could nudge each weight a little" data-to="about as much work as the forward pass.">Why is backpropagation faster than testing each weight on its own?</p>
 </aside>
 
 Gradient descent needs to know how the loss would change if each weight moved a little. That's harder here than in linear regression, because a weight in the first layer affects the loss only through everything that comes after it.
@@ -153,11 +163,15 @@ print([g.item() for g in grads])   # [-9.0, -3.0, -12.0, -6.0]
 
 ## The training loop
 
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/neural-networks/#the-training-loop" data-from="Plain gradient descent can be slow" data-to="its own step size.">How does Adam differ from plain gradient descent?</p>
+</aside>
+
 Knowing the slopes gets us one step, and a useful network may need thousands. Each one takes a mini-batch forward, computes the loss, runs backpropagation and updates the weights. Going once through all the training data is an **epoch**. With 1,000 examples in batches of 50, that's 20 steps.
 
-Linear and logistic regression have no false bottoms for gradient descent to get stuck in. A network's loss has many low spots, and where you end up depends on the random starting weights. In large networks, most of those places tend to be about equally good. Small networks get stuck in poor ones more often. Either way, try several random seeds before you trust a small improvement.
+In linear and logistic regression, every low spot of the loss is as low as it gets, so gradient descent can't get stuck in a poor one. A network's loss has many low spots of different depths, and where you end up depends on the random starting weights. In large networks, most of those places tend to be about equally good. Small networks get stuck in poor ones more often. Either way, try several random seeds before you trust a small improvement.
 
-Plain gradient descent can be slow, because it forgets everything between steps. If the loss is shaped like a long, narrow valley, the slope mostly points across it, so the weights bounce around and creep forward. **Momentum** keeps a running velocity $v$ and moves along that instead:
+Plain gradient descent can be slow, because it forgets everything between steps. If the loss is shaped like a long, narrow valley, the slope mostly points across it, so the weights bounce around and creep forward. **Momentum** makes use of the earlier gradients too. It keeps a running total of them, called the velocity $v$, in which older gradients count less and less. Each step then moves along $v$:
 
 $$
 v \leftarrow \beta v + g \qquad w \leftarrow w - \eta v
@@ -165,13 +179,13 @@ $$
 
 where $g$ is the current gradient and $\beta$ is often 0.9. Sideways pushes that keep changing sign cancel out, while steady ones build up.
 
-**Adam** also averages recent gradients, and on top of that it gives every weight its own step size. It does this by tracking the average square of each weight's gradient and dividing by the square root:
+Gradients can also be much larger for some weights than for others, so one learning rate rarely suits them all. **Adam** averages recent gradients much as momentum does, and it also gives every weight its own step size. It does this by tracking the average square of each weight's gradient and dividing by the square root:
 
 $$
 w \leftarrow w - \eta\,\frac{\hat{m}}{\sqrt{\hat{s}} + \epsilon}
 $$
 
-Here $\hat{m}$ is the running average of the gradient and $\hat{s}$ that of its square. Both start at zero, and the hats mean they've been corrected for that. The tiny $\epsilon$ prevents division by zero. A weight whose gradients stay around 0.001 then moves about as fast as one whose gradients are around 1.
+Here $\hat{m}$ is the running average of the gradient and $\hat{s}$ that of its square. Both averages start at zero, which makes them too small in the first steps, and the hats mean they've been corrected for that. The tiny $\epsilon$ prevents division by zero. A weight whose gradients stay around 0.001 then moves about as fast as one whose gradients are around 1.
 
 We trained the digit network on 1,000 of the [small scans](/tutorials/machine-learning-basics/logistic-regression/#softmax-regression) from chapter 5. The table shows cross entropy on 400 validation images, averaged over five random starts.
 
@@ -187,14 +201,14 @@ At the same learning rate of 0.1, momentum is far ahead of the plain version fro
 ## Stable training
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/neural-networks/#stable-training" data-from="When two hidden units match" data-to="so no weight ever moves.">What goes wrong if every weight in a network starts at zero?</p>
+<p data-answer="/tutorials/machine-learning-basics/neural-networks/#stable-training" data-from="When those factors are mostly below 1" data-to="can ruin the weights.">What causes vanishing and exploding gradients?</p>
 </aside>
 
 Backpropagation multiplies one factor after another, layer by layer. When those factors are mostly below 1, the product shrinks toward nothing by the time it reaches the early layers, which then barely learn. That's a **vanishing gradient**. Factors above 1 cause the opposite trouble, an **exploding gradient**, where a single huge step can ruin the weights. Ten sigmoid layers can shrink a slope by $0.25^{10}$, about one in a million, before we've even counted the weights.
 
 A lot depends on the starting weights. For one thing, they can't all be equal. When two hidden units match in both the weights coming in and the weights going out, they compute the same value and receive the same gradient, so they stay identical forever. Start every weight at the same number and a whole layer ends up doing the work of one unit. Starting everything at zero is worse still with ReLU. The hidden values and the slopes coming back to them are all zero, so no weight ever moves. Random starting weights avoid both problems.
 
-Their size matters as well. A score adds up $n_{\text{in}}$ products, one for each input to the unit. If the weights average zero and have standard deviation $\sigma$, the typical squared score is $n_{\text{in}}\,\sigma^2$ times the typical squared input. ReLU then throws away about half of that by zeroing the negative scores. To come out the same size as we went in, we need $n_{\text{in}}\,\sigma^2 / 2 = 1$, or
+The size of the starting weights matters as well, because it decides whether the numbers grow or shrink from layer to layer. A score adds up $n_{\text{in}}$ products, one for each input to the unit. If the weights average zero and have standard deviation $\sigma$, the typical squared score is $n_{\text{in}}\,\sigma^2$ times the typical squared input. ReLU then throws away about half of that by zeroing the negative scores. To come out the same size as we went in, we need $n_{\text{in}}\,\sigma^2 / 2 = 1$, or
 
 $$
 \sigma = \sqrt{2 / n_{\text{in}}}
@@ -212,12 +226,12 @@ With sigmoid, the first layer gets essentially nothing. The last two rows differ
 
 A weight's gradient is the value coming in times the slope coming back. The layers before the weight have enlarged the value, and the layers after it have enlarged the slope. Counting the output layer, that's 20 layers between them, wherever in the network the weight sits. Twenty doublings make the square of the gradient about a million times larger. Take the square root, and the gradient itself is about a thousand times larger. The table shows somewhat more than that, because the larger scores also change the slopes at the output, where the backward pass starts.
 
-A good start doesn't last by itself, since the weights move during training. **Normalization** keeps the sizes in check by rescaling the scores inside the network. Layer normalization takes all the values one example has in a layer, subtracts their mean and divides by their standard deviation. In the last network of the table, that brings the first layer's gradient from 960 down to 0.40. Batch normalization does the same for each unit across the examples in the batch, and at prediction time it uses averages saved during training. For the occasional explosion that still happens, **gradient clipping** scales the whole gradient down whenever its size passes a limit.
+A good start doesn't last by itself, since the weights move during training. **Normalization** keeps the sizes in check by rescaling the scores inside the network. Layer normalization takes all the values one example has in a layer, subtracts their mean and divides by their standard deviation, which turns each score $z$ into $(z - \mu) / \sigma$. In the last network of the table, that brings the first layer's gradient from 960 down to 0.40. Batch normalization does the same for each unit across the examples in the batch, and at prediction time, when there may be only one example, it uses averages saved during training. For the occasional explosion that still happens, **gradient clipping** scales the whole gradient down whenever its size passes a limit.
 
 ## Regularization
 
 <aside class="cm-iq" aria-label="Check yourself">
-<p data-answer="/tutorials/machine-learning-basics/neural-networks/#regularization" data-from="During training, dropout sets" data-to="nothing is dropped.">Should dropout be switched on when a trained network makes predictions?</p>
+<p data-answer="/tutorials/machine-learning-basics/neural-networks/#regularization" data-from="During training, dropout sets" data-to="nothing is dropped.">How does dropout help against overfitting?</p>
 </aside>
 
 Networks often have more weights than training examples, so they can memorize the noise along with the pattern. Two of the usual remedies for [overfitting](/tutorials/machine-learning-basics/generalization/#overfitting-and-underfitting) carry over from earlier models, and a third was made for networks.
@@ -226,13 +240,19 @@ Networks often have more weights than training examples, so they can memorize th
 
 [Early stopping](/tutorials/machine-learning-basics/generalization/#hyperparameter-search) watches the validation loss and keeps the weights from the step where it was lowest.
 
-The third is [dropout](/tutorials/llm-fundamentals/pretraining-at-scale/#dropout). During training, dropout sets a random share of the hidden values to zero at each step, with a fresh draw every time. That discourages features that only work in one exact combination. The values that survive are divided by the share kept, so their expected total stays the same. When the trained network makes predictions, nothing is dropped.
+The remedy made for networks is [dropout](/tutorials/llm-fundamentals/pretraining-at-scale/#dropout). During training, dropout sets a random share of the hidden values to zero at each step, with a fresh draw every time. Any value a unit relies on may be missing at the next step, so the network has to spread what it learns over many units. The values that survive are divided by the share kept, so their expected total stays the same. If each hidden value $h$ is dropped with probability $p$, it becomes
+
+$$
+\tilde{h} = \begin{cases} 0 & \text{with probability } p \\ h / (1 - p) & \text{otherwise} \end{cases}
+$$
+
+When the trained network makes predictions, nothing is dropped.
 
 To compare them, we made up 80 points from two crescents, like the ones in [chapter 12](/tutorials/machine-learning-basics/clustering/#dbscan) but overlapping, and trained a network with two hidden layers of 128 units, far more than the job needs. Every version used plain Adam, and for weight decay we added the penalty to the loss.
 
 ![Overfitting and weight decay in a network](/images/machine-learning-basics/18k-overfitting-and-weight-decay.png)
 
-Left alone, the network bends its boundary until it has all 80 points right. Its validation loss bottoms out early and then climbs. Weight decay leaves some training points on the wrong side and draws a smoother boundary. The table shows accuracy on 4,000 new points, averaged over six random starts.
+In the left panel, with no regularization, the network bends its boundary until it has all 80 points right. The right panel shows its validation loss, which bottoms out early and then climbs. With weight decay, in the middle panel, some training points end up on the wrong side and the boundary is smoother. The table shows accuracy on 4,000 new points, averaged over six random starts.
 
 | Setting | Training accuracy | Test accuracy |
 | --- | --- | --- |
@@ -245,9 +265,19 @@ Dropout hardly helped here, while stopping early did best. Both of the top two h
 
 ## Convolutional networks
 
-A layer that connects every pixel to every unit ignores the fact that the input is a picture. An edge learned in one corner has to be learned all over again in the others.
+<aside class="cm-iq" aria-label="Check yourself">
+<p data-answer="/tutorials/machine-learning-basics/neural-networks/#convolutional-networks" data-from="A layer that connects every pixel" data-to="however large the image is.">Why use a convolutional layer for images instead of an ordinary one?</p>
+</aside>
 
-A **convolutional layer** fixes that by using one small set of weights at every position. The set is called a **filter**. A 3 × 3 filter looks at a 3 × 3 patch of the image, multiplies the nine pixels by its nine weights, adds them up with an intercept, then slides over by one pixel and does it again. The grid of results is a **feature map**, and it shows where in the image the filter found what it responds to.
+A layer that connects every pixel to every unit ignores the fact that the input is a picture. Every position has its own weights, so an edge learned in one corner has to be learned all over again in the others.
+
+A **convolutional layer** fixes that by using one small set of weights at every position. The set is called a **filter**. A 3 × 3 filter looks at a 3 × 3 patch of the image, multiplies the nine pixels by its nine weights, adds them up with an intercept, then slides over by one pixel and does it again. For the patch whose top left pixel is in row $i$ and column $j$, the output is
+
+$$
+z_{i,j} = b + \sum_{r=0}^{2} \sum_{c=0}^{2} w_{r,c} \, x_{i+r,\, j+c}
+$$
+
+The grid of results is a **feature map**, and it shows where in the image the filter found what it responds to.
 
 In the images here, larger numbers mean more ink. This filter responds where the ink gets heavier from left to right:
 
@@ -259,7 +289,7 @@ On a patch whose rows are all 0, 0, 9, it gives $3 \cdot 9 = 27$. On a patch tha
 
 ![Two hand-written filters on a handwritten 7](/images/machine-learning-basics/18k-filters-on-a-digit.png)
 
-Purple is a positive response and green a negative one. The left-to-right filter reaches 44 along the left edge of the stem and drops to −42 on its right edge, where the ink fades out again. The other filter is the same one turned on its side, and it picks up the crossbar.
+The figure shows a handwritten 7 and the feature maps of two filters. Purple is a positive response and green a negative one. The left-to-right filter, in the middle panel, reaches 44 along the left edge of the stem and drops to −42 on its right edge, where the ink fades out again. The other filter is the same one turned on its side, and it picks up the crossbar.
 
 We wrote these two filters ourselves. In a real network the filter weights start out random and are learned like any others. Each layer has many filters, and each filter reads all the feature maps of the layer before. The first layers tend to pick up edges and spots, and later ones combine them into larger shapes.
 
@@ -275,7 +305,7 @@ We trained three small networks on the same 1,000 digits, then tested them on 39
 | One convolution, pooling, ordinary output layer | 1,610 | 98% | 59% |
 | Two convolutions, one maximum per final map | 2,510 | 98% | 80% |
 
-On an image only eight pixels wide, one pixel is a big move, and the ordinary network drops from 97% to 44%. The second network's output layer is still tied to positions. The third keeps just the strongest response anywhere in each final map, so it holds up best, and it still loses 18 points. Adding shifted copies of the images to the training data, called **data augmentation**, usually closes more of the gap.
+On an image only eight pixels wide, one pixel is a big move, and the ordinary network drops from 97% to 44%. The second network's output layer has separate weights for each position in the pooled maps, so a pattern that moves to a new position meets different weights. The third keeps just the strongest response anywhere in each final map, so it holds up best, and it still loses 18 points. Adding shifted copies of the images to the training data, called **data augmentation**, usually closes more of the gap.
 
 Convolution works well when nearby inputs belong together and the same pattern can appear anywhere, as in images and sound. The columns of a customer table have no such order.
 
