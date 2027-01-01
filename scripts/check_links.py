@@ -14,6 +14,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dist')
 NOTEBOOKS = {
@@ -58,7 +59,8 @@ def main():
             checked += 1
             path, frag = href.split('#', 1)
             target = path or url
-            if target in ids and frag not in ids[target]:
+            # Non-ASCII ids such as τ-bench-20 are percent-encoded in links, and browsers decode them.
+            if target in ids and frag not in ids[target] and unquote(frag) not in ids[target]:
                 problems.append(f'{url}: broken link {href}')
         if 'katex-error' in html:
             problems.append(f'{url}: KaTeX error')
@@ -67,7 +69,7 @@ def main():
     sidebar = pages.get('/tutorials/llm-fundamentals/', '')
     for path, frag in re.findall(r'href="(/tutorials/[^"#]+/)#([^"]+)"', sidebar):
         checked += 1
-        if frag not in ids.get(path, set()):
+        if not {frag, unquote(frag)} & ids.get(path, set()):
             problems.append(f'sidebar: broken link {path}#{frag}')
 
     for series, filename in NOTEBOOKS.items():
